@@ -17,6 +17,10 @@ What worked, what didn't, and prompts worth reusing.
 - A pale colour that glows turns white on screen. Paint lamp glass deeper than it should look, and put a soft orange haze around it.
 - Amber lamplight pushes every colour toward orange. Maude's browns are mixed duller and greyer than the photo so that she looks right once the lamp is on her, and her pale parts lean grey or pink so nothing reads as gold.
 - `maude.html` shows hens on a table under the lamp, from the tilt of the game's camera. Look at a puppet there from the front, both sides and behind, not only from its best side.
+- Let the lamp throw a character's shadow on a wall. Reginald's is bigger than he is, so his speech card hangs above it, not over it.
+- A white speech card outshines the lamp. Paper on screen should be as dark as paper in that light.
+- Seen from the side, a wing lifted sideways shows only its thin edge. Throw it up and back so the feathers face the player.
+- Fingers down do not count as a tap on a touch screen, so sound has to be woken when the finger lifts.
 
 ## Prompts: before and after
 

@@ -1,0 +1,128 @@
+import * as THREE from 'three/webgpu';
+import type { Sound } from '../../core/sound';
+import { palette } from '../../light/palette';
+import { buildReginald, ROOSTER_HEIGHT, type Rooster } from '../../puppet/reginald';
+import { reginaldPose, setPose } from '../../puppet/reginaldPoses';
+import { voice, type ReginaldSound } from '../../puppet/reginaldVoice';
+import { failedCrow, type CrowBeat } from '../../story/failedCrow';
+import { Performance, type CardText } from '../../story/performance';
+import { card, random, rod, uneven } from '../craft';
+import type { RoosterPlace } from './layout';
+
+const POSES_PER_SECOND = 12;
+
+const sounds: Partial<Record<CrowBeat, ReginaldSound>> = { crow: 'crow', crowLouder: 'crowLouder', mutter: 'mutter' };
+
+/** Reginald on his cotton reel, and the morning he fails to make. */
+export class Reginald {
+  readonly group = new THREE.Group();
+  private readonly rooster: Rooster;
+  private readonly scene: Performance<CrowBeat>;
+  private readonly speechPoint = new THREE.Vector3();
+  private seconds = 0;
+  private shown = -1;
+  private failed = false;
+  private held: number | null = null;
+  /** Crows that could be heard, for tests. */
+  heard = 0;
+
+  constructor(place: RoosterPlace, sound: Sound) {
+    this.group.position.set(...place.position);
+    this.group.add(cottonReel(place.reel));
+    this.rooster = buildReginald();
+    this.rooster.root.scale.setScalar(place.height / ROOSTER_HEIGHT);
+    this.rooster.root.position.y = place.reel.height;
+    this.rooster.root.rotation.y = place.turn;
+    this.group.add(this.rooster.root);
+    this.speechPoint.set(...place.position);
+    this.speechPoint.y += place.reel.height + place.height + 0.6;
+    this.scene = new Performance(failedCrow, ({ id }) => {
+      const name = sounds[id];
+      if (name && sound.play(name, (rate) => voice(name, rate))) this.heard += 1;
+    });
+    this.step(true);
+  }
+
+  /**
+   * Crow at the dark, twice. Returns false if he is already at it. `done` runs
+   * after his last line, which is the moment for Maude to get off her potato.
+   */
+  crow(done?: () => void): boolean {
+    this.held = null;
+    return this.scene.start(() => {
+      this.failed = true;
+      done?.();
+    });
+  }
+
+  /** Freezes the scene at a time, so a screenshot can be taken of it. */
+  hold(seconds: number): void {
+    this.held = seconds;
+    this.step(true);
+  }
+
+  update(seconds: number): void {
+    if (this.held !== null) return;
+    this.seconds += seconds;
+    this.scene.advance(seconds);
+    this.step();
+  }
+
+  get beat(): CrowBeat | null {
+    return this.moment()?.beat.id ?? null;
+  }
+
+  get words(): CardText | null {
+    return this.moment()?.beat.card ?? null;
+  }
+
+  /** The number of the pose on show. */
+  get pose(): number {
+    return this.shown;
+  }
+
+  /** Where his card hangs, in the room. It stays put while he moves. */
+  get speech(): THREE.Vector3 {
+    return this.speechPoint;
+  }
+
+  isUnder(ray: THREE.Raycaster): boolean {
+    return ray.intersectObject(this.group, true).length > 0;
+  }
+
+  private moment() {
+    return this.held === null ? this.scene.now() : this.scene.at(this.held);
+  }
+
+  /** Changes his pose only when the next one is due. */
+  private step(now = false): void {
+    const number = Math.floor((this.held ?? this.seconds) * POSES_PER_SECOND);
+    if (number === this.shown && !now) return;
+    this.shown = number;
+    setPose(this.rooster, reginaldPose(this.moment(), number, this.failed), number);
+  }
+}
+
+/** An empty-ish cotton reel, which he thinks of as a stage. */
+function cottonReel({ height, radius }: RoosterPlace['reel']): THREE.Group {
+  const rand = random(91);
+  const group = new THREE.Group();
+  const rim = 0.075;
+  for (const y of [rim / 2, height - rim / 2]) {
+    const disc = rod(rim, radius, uneven(palette.paleWood, rand));
+    disc.geometry = new THREE.CylinderGeometry(radius * 0.98, radius, rim, 32);
+    disc.position.y = y;
+    group.add(disc);
+  }
+  const thread = card(palette.doorBlue);
+  const turns = 9;
+  const gap = (height - rim * 2) / turns;
+  for (let i = 0; i < turns; i++) {
+    const loop = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.72 + rand() * 0.012, gap * 0.62, 6, 32), thread);
+    loop.rotation.set(Math.PI / 2 + (rand() - 0.5) * 0.04, (rand() - 0.5) * 0.04, 0);
+    loop.position.y = rim + gap * (i + 0.5);
+    loop.castShadow = loop.receiveShadow = true;
+    group.add(loop);
+  }
+  return group;
+}

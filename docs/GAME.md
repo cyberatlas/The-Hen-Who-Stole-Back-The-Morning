@@ -42,6 +42,8 @@ Every friend Maude makes joins the heist, so each one needs a skill, a flaw and 
 
 **Maude** is a Rhode Island Red, drawn from one of our own hens: a warm chestnut body with a darker red-brown neck, pale tips on the tail, a few small white flecks and one white streak on the wing, a red face, comb and wattles, a horn-yellow beak and pale yellow legs. Her comb sits slightly crooked and she looks stubborn.
 
+**Reginald** is tall where Maude is low, and silver, slate and bottle green where she is russet, with a comb a size too big. He crows from an old cotton reel, which he considers a stage.
+
 | Character | Who they are | What they bring | Running joke |
 | --- | --- | --- | --- |
 | Maude | A red hen, broody and impossible to argue with | The player | Tries to sit on every round object |

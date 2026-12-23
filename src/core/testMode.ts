@@ -9,15 +9,33 @@ export interface GameState {
   /** Where the top of its handle is. */
   lantern: { x: number; y: number; z: number; intensity: number };
   fog: { near: number; far: number };
+  reginald: {
+    /** The step of his scene that is playing, or null when he is only standing there. */
+    beat: string | null;
+    /** The number of the pose on show; 12 a second. */
+    pose: number;
+    /** The words on his card. */
+    words: string[];
+    /** How many of his sounds could be heard. */
+    heard: number;
+  };
+}
+
+export interface TestTools {
+  state(): GameState;
+  /** Starts Reginald's crow. */
+  crow(): boolean;
+  /** Freezes Reginald's scene at a number of seconds. */
+  holdCrow(seconds: number): void;
 }
 
 declare global {
   interface Window {
     /** Present only with `?test=1`. */
-    __game?: { state(): GameState };
+    __game?: TestTools;
   }
 }
 
-export function exposeState(state: () => GameState): void {
-  window.__game = { state };
+export function exposeGame(tools: TestTools): void {
+  window.__game = tools;
 }

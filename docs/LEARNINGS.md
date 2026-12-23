@@ -9,6 +9,12 @@ What worked, what didn't, and prompts worth reusing.
 - Three.js 0.188 removed `PCFSoftShadowMap`; it now warns, and the browser test treats warnings as failures.
 - A screenshot in both orientations caught the room's corners being cut off on an upright screen.
 
+## Stage 1
+
+- Fit the camera to the room's corners, each at its own depth. Fitting a flat width and height cut off the near corner of the floor.
+- Hang the main lamp on the camera's side of whatever matters. With the lamp behind it, the potato was a dark blob.
+- Amber light turns tan into gold. Straw and pale wood need greyer colours than they seem to.
+
 ## Prompts: before and after
 
 None yet worth keeping.

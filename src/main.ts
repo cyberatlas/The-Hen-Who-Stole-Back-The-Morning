@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { framingDistance } from './core/camera';
+import { frameCorners } from './core/camera';
 import { frameSeconds } from './core/loop';
 import { readParams } from './core/params';
 import { exposeState } from './core/testMode';
@@ -31,9 +31,9 @@ async function start(): Promise<void> {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    const distance = framingDistance({ halfWidth: room.halfWidth, halfHeight: room.halfHeight, fov: FOV, aspect: camera.aspect });
-    camera.position.copy(VIEW).multiplyScalar(distance).add(room.focus);
-    camera.lookAt(room.focus);
+    const { target, distance } = frameCorners(room.corners, { view: VIEW, fov: FOV, aspect: camera.aspect, margin: 0.06 });
+    camera.position.copy(VIEW).multiplyScalar(distance).add(target);
+    camera.lookAt(target);
     camera.updateProjectionMatrix();
     // Fog starts just past the room, however far back the camera has to stand.
     const fog = room.scene.fog as THREE.Fog;

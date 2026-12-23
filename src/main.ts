@@ -2,12 +2,14 @@ import * as THREE from 'three/webgpu';
 import { Attention } from './core/attention';
 import { framingDistance } from './core/camera';
 import { Follow } from './core/follow';
+import { addCrowPicker } from './core/crowPicker';
 import { ControlsTag } from './core/controlsTag';
 import { Input } from './core/input';
 import { frameSeconds } from './core/loop';
 import { readParams } from './core/params';
 import { paperBehind } from './core/paper';
 import { Sound } from './core/sound';
+import { addSoundTag } from './core/soundTag';
 import { exposeGame, type GameState } from './core/testMode';
 import { flicker } from './light/flicker';
 import { Hen } from './puppet/hen';
@@ -54,7 +56,14 @@ async function start(): Promise<void> {
   const away = new THREE.Vector2(-VIEW.x, -VIEW.z).normalize();
   const maude = new Hen(layout.maude, coopGround(), { x: away.x, z: away.y });
   room.scene.add(maude.puppet.root, maude.bounce);
-  if (params.compare) addCompareButton(maude);
+  const corner = document.createElement('div');
+  corner.className = 'corner';
+  document.body.append(corner);
+  addSoundTag(corner, sound, () => reginald.answer('cluck'));
+  if (params.compare) {
+    addCompareButton(corner, maude);
+    addCrowPicker(corner, (throat) => reginald.tryThroat(throat));
+  }
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
 
   // The game opens on both of them, because he is about to crow. Tests start on Maude.
@@ -162,7 +171,7 @@ async function start(): Promise<void> {
 }
 
 /** For choosing between the two versions of art rule 2 on a real device. */
-function addCompareButton(maude: Hen): void {
+function addCompareButton(parent: HTMLElement, maude: Hen): void {
   const button = document.createElement('button');
   button.className = 'tag';
   const label = () => (button.textContent = maude.stepsPosition ? 'Movement: stepped' : 'Movement: smooth');
@@ -173,7 +182,7 @@ function addCompareButton(maude: Hen): void {
     button.blur();
   });
   label();
-  document.body.append(button);
+  parent.append(button);
   paperBehind(button, 'slip');
 }
 

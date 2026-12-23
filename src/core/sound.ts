@@ -11,20 +11,42 @@ declare global {
  */
 export class Sound {
   private context: AudioContext | null = null;
+  private playing: AudioBufferSourceNode | null = null;
+  private heardAnyway = false;
   private played = 0;
   private readonly made = new Map<string, AudioBuffer>();
 
   constructor(target: Window) {
     // Lifting a finger counts as a tap. Putting one down does not, on a touch screen.
     const events = ['pointerup', 'touchend', 'click', 'keydown'] as const;
-    const wake = () => {
-      // Without this, an iPad in silent mode mutes sound made in code, though it still plays videos.
-      if (!this.context && navigator.audioSession) navigator.audioSession.type = 'playback';
-      this.context ??= new AudioContext();
-      // An iPad pauses sound after a call or a locked screen, so keep listening.
-      if (this.context.state !== 'running') this.context.resume().catch(() => {});
-    };
-    for (const event of events) target.addEventListener(event, wake, { passive: true });
+    for (const event of events) target.addEventListener(event, () => this.wake(), { passive: true });
+    this.askSession();
+  }
+
+  /** Off, the game goes quiet in silent mode, like the bell. On, the player has asked to hear it anyway. */
+  get aloud(): boolean {
+    return this.heardAnyway;
+  }
+
+  /** Change it only when the player asks, from inside their tap. */
+  set aloud(on: boolean) {
+    this.heardAnyway = on;
+    this.askSession();
+    // Starts the sound afresh, so the change holds from the very next note.
+    this.context?.close().catch(() => {});
+    this.context = null;
+    this.wake();
+  }
+
+  private askSession(): void {
+    // "ambient" obeys silent mode and leaves the player's own music alone. "playback" does neither.
+    if (navigator.audioSession) navigator.audioSession.type = this.heardAnyway ? 'playback' : 'ambient';
+  }
+
+  private wake(): void {
+    this.context ??= new AudioContext();
+    // An iPad pauses sound after a call or a locked screen, so keep listening.
+    if (this.context.state !== 'running') this.context.resume().catch(() => {});
   }
 
   get awake(): boolean {
@@ -35,6 +57,12 @@ export class Sound {
   get report(): string {
     if (!this.context) return 'Sound waits for a tap';
     return `Sound ${this.context.state}, ${navigator.audioSession?.type ?? 'no session'}, ${this.played} played`;
+  }
+
+  /** For an answer to a tap: plays as soon as that tap has woken the sound up. */
+  async answer(name: string, make: (rate: number) => Float32Array<ArrayBuffer>): Promise<void> {
+    await this.context?.resume();
+    this.play(name, make);
   }
 
   /** Plays a sound, making its samples the first time. Says whether it could be heard. */
@@ -51,6 +79,9 @@ export class Sound {
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.connect(context.destination);
+    // One voice: a new sound cuts off the last.
+    this.playing?.stop();
+    this.playing = source;
     source.start();
     this.played += 1;
     return true;

@@ -55,8 +55,29 @@ for (const [when, tap, heard] of [['before the first tap he is silent', false, 0
     expect(await page.evaluate(() => window.__game!.crow())).toBe(true);
     await page.waitForFunction(() => window.__game!.state().reginald.beat === 'crow', undefined, { timeout: 60_000 });
     expect(await page.evaluate(() => window.__game!.state().reginald.heard)).toBe(heard);
-    // Asks to be heard in silent mode, but only once there is something to hear.
-    expect(await page.evaluate(() => navigator.audioSession!.type)).toBe(tap ? 'playback' : 'auto');
+    // Silent mode is obeyed unless the player says otherwise.
+    expect(await page.evaluate(() => navigator.audioSession!.type)).toBe('ambient');
     expect(problems).toEqual([]);
   });
 }
+
+test('the sound tag asks to be heard in silent mode, and takes it back', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } }));
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.goto('/?test=1&compare=1');
+  await page.waitForFunction(() => (window.__game?.state().frame ?? 0) > 3, undefined, { timeout: 60_000 });
+  const session = () => page.evaluate(() => navigator.audioSession!.type);
+  const tag = page.getByRole('button', { name: /^Sound/ });
+  await expect(tag).toHaveText('Sound: follows the bell');
+  await page.screenshot({ path: 'screenshots/sound-tag-portrait.png' });
+  await tag.click();
+  await expect(tag).toHaveText('Sound: always on');
+  expect(await session()).toBe('playback');
+  await tag.click();
+  await expect(tag).toHaveText('Sound: follows the bell');
+  expect(await session()).toBe('ambient');
+
+  await page.getByRole('button', { name: 'Crow 2' }).click();
+  await expect(page.getByRole('button', { name: 'Crow 2' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Crow 1' })).toHaveAttribute('aria-pressed', 'false');
+});

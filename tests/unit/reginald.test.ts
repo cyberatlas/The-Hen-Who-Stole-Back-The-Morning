@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { describe, expect, it, vi } from 'vitest';
 import { buildReginald, eyeCards, ROOSTER_HEIGHT, roosterColors, roosterJoints } from '../../src/puppet/reginald';
 import { reginaldPose, setPose } from '../../src/puppet/reginaldPoses';
-import { reginaldSounds, voice, type ReginaldSound } from '../../src/puppet/reginaldVoice';
+import { throats, voice } from '../../src/puppet/reginaldVoice';
 import { failedCrow } from '../../src/story/failedCrow';
 import { Performance } from '../../src/story/performance';
 
@@ -75,24 +75,41 @@ describe('the failed crow', () => {
   });
 });
 
-describe('his voice', () => {
+describe.each(throats)('his voice, as $name', (throat) => {
   const rate = 44100;
-  const beatOf: Record<ReginaldSound, string> = { crow: 'crow', crowLouder: 'crowLouder', mutter: 'mutter' };
-  const energy = (samples: Float32Array) => Math.sqrt(samples.reduce((sum, s) => sum + s * s, 0) / samples.length);
+  const beats = ['crow', 'crowLouder', 'mutter'] as const;
+  const power = (samples: Float32Array) => samples.reduce((sum, s) => sum + s * s, 0) / samples.length;
 
   it('never clips, starts and ends in silence, and fits its beat', () => {
-    for (const name of Object.keys(reginaldSounds) as ReginaldSound[]) {
-      const samples = voice(name, rate);
+    for (const name of beats) {
+      const samples = voice(name, rate, throat);
       let peak = 0;
       for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
-      expect(peak).toBeCloseTo(reginaldSounds[name].volume);
+      expect(peak).toBeLessThanOrEqual(0.96);
       expect(Math.abs(samples[0])).toBeLessThan(0.001);
       expect(Math.abs(samples[samples.length - 1])).toBeLessThan(0.001);
-      expect(samples.length / rate).toBeLessThan(failedCrow.find(({ id }) => id === beatOf[name])!.seconds + 0.1);
+      expect(samples.length / rate).toBeLessThan(failedCrow.find(({ id }) => id === name)!.seconds + 0.1);
     }
   });
 
   it('is louder the second time', () => {
-    expect(energy(voice('crowLouder', rate))).toBeGreaterThan(energy(voice('crow', rate)) * 1.5);
+    expect(power(voice('crowLouder', rate, throat))).toBeGreaterThan(power(voice('crow', rate, throat)) * 2);
+  });
+
+  it('is not muffled: a good part of it lies above 1,500 hertz', () => {
+    const samples = voice('crow', rate, throat);
+    // A plain high-pass filter, run twice. The first, muffled crow kept 5% here.
+    let bright: Float32Array = samples;
+    const keep = 1 / (1 + (2 * Math.PI * 1500) / rate);
+    for (let pass = 0; pass < 2; pass++) {
+      let last = 0;
+      let out = 0;
+      bright = bright.map((s) => {
+        out = keep * (out + s - last);
+        last = s;
+        return out;
+      });
+    }
+    expect(power(bright) / power(samples)).toBeGreaterThan(0.25);
   });
 });

@@ -98,10 +98,21 @@ body {
 }
 
 /* A paper tag for switches that only show up while we compare things. */
-.tag {
+/* Tags stacked in the top right corner. */
+.corner {
   position: fixed;
   top: max(14px, env(safe-area-inset-top));
   right: max(14px, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  pointer-events: none; /* a tap between them belongs to the game */
+}
+
+.tag {
+  position: relative;
+  pointer-events: auto;
   padding: 11px 14px;
   border: 0;
   background: none; /* the paper is drawn in src/core/paper.ts */
@@ -115,6 +126,33 @@ body {
   content: '';
   position: absolute;
   inset: -7px;
+}
+
+/* Three crows to choose from. */
+.crows {
+  display: flex;
+  align-items: center;
+  padding: 2px 6px 2px 14px;
+}
+
+.crows::after {
+  content: none;
+}
+
+.crows button {
+  width: 44px;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 17px/1 Georgia, serif;
+  text-shadow: inherit;
+}
+
+.crows button[aria-pressed='true'] {
+  font-weight: bold;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
 }
 
 /* The controls reminder: a paper tag that unfolds. */
@@ -136,7 +174,8 @@ body {
 }
 
 /* A luggage tag with a punched hole, the same dusky paper as the speech cards. */
-.controls button {
+.controls button,
+.luggage {
   display: block;
   min-height: 50px;
   padding: 10px 18px 10px 34px;
@@ -149,11 +188,17 @@ body {
 }
 
 /* The tag is cut out, so an outline would be cut off with it. Underline the word instead. */
-.controls button:focus-visible {
+.controls button:focus-visible,
+.luggage:focus-visible {
   outline: none;
   text-decoration: underline 3px;
   text-underline-offset: 5px;
   filter: brightness(1.15);
+}
+
+.luggage {
+  color: #f7eee8;
+  text-shadow: 0 1px 3px rgb(15 10 25 / 90%);
 }
 
 .controls dl {

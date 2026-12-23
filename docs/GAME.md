@@ -267,6 +267,8 @@ tests/
 
 **Device:** an iPad on the newest iPadOS. Keep the WebGL 2 fallback anyway. Add `?debug=1` to the address to see which one is drawing, and `?webgl=1` to force the fallback.
 
+**Silent mode** is obeyed. A paper tag lets the player hear the game anyway.
+
 **Sound** is generated in code for now. Recordings of our own hens can replace it at any time.
 
 **Starting limits for the iPad**, to adjust after testing: one light that casts shadows (the main lamp; other warm spots are simple glows), screen resolution capped at 2x, background blur drawn at half size.

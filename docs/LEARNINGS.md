@@ -35,7 +35,8 @@ What worked, what didn't, and prompts worth reusing.
 - See-through paper needs pale ink. Dark ink vanishes once the night shows through.
 - Test machines take about a second to draw one picture, so clicks queue behind the drawing. In test mode the game now draws every fifth tick, and the clicking and walking tests run three times faster.
 - A thumb that only works on half the screen looks like a fault unless the game says so. Show where to touch, not only what it does.
-- An iPad in silent mode mutes sound made in code, though videos still play. Safari's `navigator.audioSession.type = 'playback'` asks to be heard anyway.
+- An iPad in silent mode mutes sound made in code, though videos still play. That is the player's choice, so the game obeys it and offers a tag to turn sound on anyway (`navigator.audioSession.type`).
+- A sound can be loud and still muffled. Measure how much of it lies between 1,500 and 5,000 hertz: the first crow had almost nothing there. A unit test now checks it.
 
 ## Prompts: before and after
 

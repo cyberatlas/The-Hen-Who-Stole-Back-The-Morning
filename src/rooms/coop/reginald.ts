@@ -4,7 +4,7 @@ import { palette } from '../../light/palette';
 import { buildReginald, ROOSTER_HEIGHT, type Rooster } from '../../puppet/reginald';
 import { reginaldPose, setPose } from '../../puppet/reginaldPoses';
 import { POSES_PER_SECOND, Stepper } from '../../puppet/stepper';
-import { voice, type ReginaldSound } from '../../puppet/reginaldVoice';
+import { throats, voice, type ReginaldSound, type Throat } from '../../puppet/reginaldVoice';
 import { failedCrow, type CrowBeat } from '../../story/failedCrow';
 import { Performance, type CardText } from '../../story/performance';
 import { card, random, rod, uneven } from '../craft';
@@ -24,7 +24,9 @@ export class Reginald {
   /** Crows that could be heard, for tests. */
   heard = 0;
 
-  constructor(place: RoosterPlace, sound: Sound) {
+  private throat = throats[0];
+
+  constructor(place: RoosterPlace, private readonly sound: Sound) {
     this.group.position.set(...place.position);
     this.group.add(cottonReel(place.reel));
     this.rooster = buildReginald();
@@ -36,7 +38,7 @@ export class Reginald {
     this.speechPoint.y += place.reel.height + place.height + 0.6;
     this.scene = new Performance(failedCrow, ({ id }) => {
       const name = sounds[id];
-      if (name && sound.play(name, (rate) => voice(name, rate))) this.heard += 1;
+      if (name && sound.play(...this.sing(name))) this.heard += 1;
     });
     this.show();
   }
@@ -51,6 +53,22 @@ export class Reginald {
       this.failed = true;
       done?.();
     });
+  }
+
+  /** Tries on another voice, and lets the player hear it at once. */
+  tryThroat(throat: Throat): void {
+    this.throat = throat;
+    this.answer('crow');
+  }
+
+  /** Makes one sound in reply to a tap, without the scene. */
+  answer(name: ReginaldSound): void {
+    this.sound.answer(...this.sing(name)).catch(() => {});
+  }
+
+  private sing(name: ReginaldSound): Parameters<Sound['play']> {
+    const { throat } = this;
+    return [`${name}, ${throat.name}`, (rate) => voice(name, rate, throat)];
   }
 
   /** Freezes the scene at a time, so a screenshot can be taken of it. */

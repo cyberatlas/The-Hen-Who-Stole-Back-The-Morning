@@ -35,3 +35,22 @@ export function frameCorners(corners: Vector3[], { view, fov, aspect, margin }: 
     distance: Math.max(across.distance, upright.distance),
   };
 }
+
+export interface FlatFraming {
+  /** Half the width and height, around the target, that must stay on screen. */
+  halfWidth: number;
+  halfHeight: number;
+  /** Vertical field of view, in degrees. */
+  fov: number;
+  /** Width divided by height of the screen. */
+  aspect: number;
+}
+
+/**
+ * How far the camera must be for a small subject to fit, when its depth hardly
+ * matters. Whole rooms need `frameCorners`.
+ */
+export function framingDistance({ halfWidth, halfHeight, fov, aspect }: FlatFraming): number {
+  const tangent = Math.tan((fov * Math.PI) / 360);
+  return Math.max(halfHeight / tangent, halfWidth / (tangent * aspect));
+}

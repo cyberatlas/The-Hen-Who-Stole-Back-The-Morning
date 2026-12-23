@@ -1,6 +1,6 @@
 import { PerspectiveCamera, Vector3 } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
-import { frameCorners } from '../../src/core/camera';
+import { frameCorners, framingDistance } from '../../src/core/camera';
 import { frameSeconds, MAX_FRAME_SECONDS } from '../../src/core/loop';
 import { readParams } from '../../src/core/params';
 import { flicker } from '../../src/light/flicker';
@@ -23,6 +23,12 @@ describe('address options', () => {
 });
 
 describe('camera framing', () => {
+  it('stands farther back when the screen is upright', () => {
+    const landscape = framingDistance({ halfWidth: 6, halfHeight: 4, fov: 30, aspect: 1.44 });
+    const portrait = framingDistance({ halfWidth: 6, halfHeight: 4, fov: 30, aspect: 0.7 });
+    expect(portrait).toBeGreaterThan(landscape);
+  });
+
   const view = new Vector3(0.62, 0.72, 1).normalize();
   const corners = [new Vector3(4, 0, 4), new Vector3(4, 2.5, -4), new Vector3(-4, 2.5, -4), new Vector3(-4, 2.5, 4), new Vector3(-4, 0, 4)];
 

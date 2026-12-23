@@ -1,0 +1,38 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0f1630; /* the night, so nothing flashes white while loading */
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#message,
+#debug {
+  position: fixed;
+  margin: 0;
+  font: 16px/1.4 Georgia, serif;
+  color: #f4e6c8;
+}
+
+#message {
+  inset: 40% 10% auto;
+  text-align: center;
+}
+
+#debug {
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+}

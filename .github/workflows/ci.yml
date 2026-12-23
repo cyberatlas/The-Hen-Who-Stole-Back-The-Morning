@@ -1,0 +1,86 @@
+name: Checks and publishing
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PAGES_REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+
+jobs:
+  check:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+        env:
+          # The runner image ships with Chrome.
+          CHROME_PATH: /usr/bin/google-chrome
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build
+          path: dist/
+
+  publish:
+    needs: check
+    # A pull request from a fork gets no write access, so it gets no preview.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+          path: dist
+      - if: github.event_name == 'push'
+        run: scripts/publish-pages.sh site dist
+      - if: github.event_name == 'pull_request'
+        run: scripts/publish-pages.sh preview "pr-${{ github.event.pull_request.number }}" dist
+      - name: Link the preview on the pull request
+        if: github.event_name == 'pull_request' && github.event.action != 'synchronize'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          url="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/pr-preview/pr-$NUMBER/"
+          gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" \
+            --body "Preview (ready a minute or two after this comment): $url"
+
+  remove-preview:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: scripts/publish-pages.sh remove "pr-${{ github.event.pull_request.number }}"

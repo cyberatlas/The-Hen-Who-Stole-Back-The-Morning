@@ -1,0 +1,64 @@
+# The Hen Who Stole Back the Morning
+
+A storybook adventure for the browser. The design is in `docs/GAME.md`, the
+current tasks in `docs/ROADMAP.md`. Read both before changing the game.
+
+Priority when documents disagree: the rules here, then `docs/GAME.md`, then anything else.
+
+## Run, test, build
+
+```sh
+npm ci                 # install the locked versions
+npm run dev            # play locally
+npm run check          # type check, unit tests, build, browser test
+npm test               # unit tests only
+npm run test:browser   # build and load the room in Chrome
+npm run build          # output in dist/
+```
+
+The browser test needs `CHROME_PATH` to point at an installed Chrome. Do not run
+`playwright install`. Screenshots are written to `screenshots/`.
+
+Address options: `?test=1` exposes `window.__game` and holds the flame still,
+`?debug=1` shows the graphics path, `?webgl=1` forces WebGL 2.
+
+## Layout
+
+`src/core/` loop, input, saving · `src/puppet/` joints, poses, stepped animation ·
+`src/light/` lantern, warmth, fog · `src/rooms/<place>/` one folder per place ·
+`src/story/` dialogue and events · `public/` sounds and textures · `tests/`
+
+Levels and dialogue are data, separate from code. Keep dependencies few and
+pinned, and commit the lockfile. No secrets in the repository.
+
+## Three rules for every decision
+
+1. **One beak.** Maude can carry one thing at a time.
+2. **Funny first, spooky second.** Never cruel.
+3. **Handmade everywhere.** If it couldn't sit on a craft table, it doesn't belong on screen.
+
+## Six art rules
+
+1. **Puppets step, the camera glides.** Poses change about 12 times a second; camera, fog and flicker run at full speed.
+2. **Maude's body steps, her position doesn't.**
+3. **Nothing bends that wouldn't bend on a table.** Rigid paper and felt pieces joined by pins.
+4. **Every pose is slightly different.** Texture and outline shift a little with each pose.
+5. **Gold belongs to the morning.** Nothing else is truly gold.
+6. **One warm light, one cold world.** One main lamp per scene; beyond it, everything fades to blue.
+
+## How we work
+
+- Claude writes all the code. The person directs, plays and merges. No coding lessons or quizzes.
+- One task, one visible change, one pull request.
+- Small, undoable changes: make them and say so. Story, look, tools, scope or process: propose first.
+- When a decision changes, update the docs, and note what was learned in `docs/LEARNINGS.md`.
+- New ideas go in `docs/PARKING.md` until the current stage has passed.
+- Record every outside file in `docs/ASSETS.md`.
+
+## Definition of done, for every task
+
+1. Checks pass.
+2. You have looked at the screenshot and fixed what is wrong with it.
+3. The pull request says what you verified and what you could not.
+
+Test machines have no graphics card: judge beauty and speed on the iPad.

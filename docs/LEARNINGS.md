@@ -22,6 +22,8 @@ What worked, what didn't, and prompts worth reusing.
 - Her first walk bobbed about six times a second, which played as too busy. A longer stride with a wider leg swing slowed the bob by a sixth at the same walking speed. Avoid exactly five poses per cycle: one foot then always gets more poses than the other, and she limps.
 - Lay the poses out in a row on one picture to check a walk. Playing it hides the bad ones.
 
+- A switch behind an address option is easy to miss: the link got opened without it. Things we want compared should show in the preview by themselves.
+- See-through paper needs pale ink. Dark ink vanishes once the night shows through.
 - A thumb that only works on half the screen looks like a fault unless the game says so. Show where to touch, not only what it does.
 
 ## Prompts: before and after

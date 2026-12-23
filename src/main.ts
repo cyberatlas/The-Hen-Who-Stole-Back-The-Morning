@@ -42,7 +42,7 @@ async function start(): Promise<void> {
   const backend = 'isWebGPUBackend' in renderer.backend ? 'webgpu' : 'webgl2';
 
   const room = buildRoom();
-  keepPageStill(window);
+  keepPageStill(window, canvas);
   const input = new Input(canvas);
   new ControlsTag(document.body);
   // Up the screen is away from the camera.

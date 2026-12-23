@@ -1,3 +1,5 @@
+import { pointOnPage } from './still';
+
 /** Which way the player pushes. x is screen right, y is up the screen, never longer than 1. */
 export interface Push {
   x: number;
@@ -71,18 +73,20 @@ export class Input {
     document.addEventListener('visibilitychange', () => this.letGo());
 
     surface.addEventListener('pointerdown', (event) => {
-      if (this.thumb || event.clientX > window.innerWidth / 2) return;
+      const { x, y } = pointOnPage(event);
+      if (this.thumb || x > document.body.offsetWidth / 2) return;
       surface.setPointerCapture(event.pointerId);
-      this.thumb = { id: event.pointerId, x: event.clientX, y: event.clientY, push: { x: 0, y: 0 } };
-      this.ring.style.left = `${event.clientX}px`;
-      this.ring.style.top = `${event.clientY}px`;
+      this.thumb = { id: event.pointerId, x, y, push: { x: 0, y: 0 } };
+      this.ring.style.left = `${x}px`;
+      this.ring.style.top = `${y}px`;
       this.button.style.transform = '';
       this.ring.hidden = false;
     });
     surface.addEventListener('pointermove', (event) => {
       if (this.thumb?.id !== event.pointerId) return;
-      const dx = event.clientX - this.thumb.x;
-      const dy = event.clientY - this.thumb.y;
+      const { x, y } = pointOnPage(event);
+      const dx = x - this.thumb.x;
+      const dy = y - this.thumb.y;
       this.thumb.push = dragToPush(dx, dy);
       const shorten = Math.min(1, STICK_REACH / Math.max(1, Math.hypot(dx, dy)));
       this.button.style.transform = `translate(${dx * shorten}px, ${dy * shorten}px)`;

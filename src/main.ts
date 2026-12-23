@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { framingDistance } from './core/camera';
 import { Follow } from './core/follow';
+import { ControlsTag } from './core/controlsTag';
 import { frameSeconds } from './core/loop';
 import { readParams } from './core/params';
 import { Input } from './core/input';
@@ -32,6 +33,7 @@ async function start(): Promise<void> {
 
   const room = buildRoom();
   const input = new Input(canvas);
+  new ControlsTag(document.body);
   // Up the screen is away from the camera.
   const away = new THREE.Vector2(-VIEW.x, -VIEW.z).normalize();
   const maude = new Hen(layout.maude, coopGround(), { x: away.x, z: away.y });

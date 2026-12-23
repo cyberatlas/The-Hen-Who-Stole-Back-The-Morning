@@ -50,6 +50,8 @@ export const layout = {
   door: { position: [1.818, 0, -4.09], width: 1.2, height: 1.62, latchHeight: 0.8 } satisfies DoorPlace as DoorPlace,
   /** The peg by the door that the lantern hangs on, within reach of a beak. */
   lanternPeg: [3.12, 1.2, -4] as [number, number, number],
+  /** Where Maude stands when the room opens, and which way she faces (0 is towards +z). */
+  maude: { x: 0.55, z: 1.75, heading: 1.35 },
   /** Maude's own nest, with the potato in it. */
   nest: { position: [-1.2, 0.07, 0.75], radius: 0.6 } satisfies Nest as Nest,
 };

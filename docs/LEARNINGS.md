@@ -17,6 +17,9 @@ What worked, what didn't, and prompts worth reusing.
 - Hang the main lamp on the camera's side of whatever matters. With the lamp behind it, the potato was a dark blob.
 - Amber light turns tan into gold. Straw and pale wood need greyer colours than they seem to.
 - A pale colour that glows turns white on screen. Paint lamp glass deeper than it should look, and put a soft orange haze around it.
+- Maude has her lamp behind her half the time, and then she is a black shape. A small shadowless light on the camera's side of her, like a photographer's white card, brings her back.
+- At 12 poses a second a fast walk only gets four poses per cycle. Matching her speed to her stride makes those four the ones that read best: two contacts, two passes.
+- Lay the poses out in a row on one picture to check a walk. Playing it hides the bad ones.
 
 ## Prompts: before and after
 

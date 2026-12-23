@@ -18,6 +18,8 @@ export type JointName = (typeof jointNames)[number];
 export interface Puppet {
   root: THREE.Group;
   joints: Record<JointName, THREE.Object3D>;
+  /** Closed eye cards, one a side. Showing them is a blink. */
+  shutEyes: THREE.Object3D[];
 }
 
 const RIGHT = 1;
@@ -56,14 +58,22 @@ export function buildMaude(design: MaudeDesign): Puppet {
   const head = joint('head', neck, 0, design.head.at[1], design.head.at[0]);
   head.scale.setScalar(design.head.size);
   head.rotation.x = design.head.pitch;
-  addHead(design, head, joint, rand);
+  const shutEyes = addHead(design, head, joint, rand);
 
   for (const side of [RIGHT, LEFT] as const) {
     const [x, y, z] = design.wing.at;
     addWing(design, joint(side === RIGHT ? 'wingRight' : 'wingLeft', body, x * side, y, z), side, rand);
     addLeg(design, root, side, joint, rand);
   }
-  return { root, joints };
+  return { root, joints, shutEyes };
+}
+
+/** A hen 1 unit tall to the top of her comb, which is the size every room is built for. */
+export function buildMaudeForRoom(design: MaudeDesign): Puppet {
+  const puppet = buildMaude(design);
+  puppet.root.updateMatrixWorld(true);
+  puppet.root.scale.setScalar(1 / new THREE.Box3().setFromObject(puppet.joints.comb, true).max.y);
+  return puppet;
 }
 
 type MakeJoint = (name: JointName, parent: THREE.Object3D, x: number, y: number, z: number) => THREE.Object3D;
@@ -122,7 +132,8 @@ function addNeck(design: MaudeDesign, neck: THREE.Object3D, rand: Random): void 
   }, rand));
 }
 
-function addHead(design: MaudeDesign, head: THREE.Object3D, joint: MakeJoint, rand: Random): void {
+function addHead(design: MaudeDesign, head: THREE.Object3D, joint: MakeJoint, rand: Random): THREE.Object3D[] {
+  const shutEyes: THREE.Object3D[] = [];
   const { eye, beak, lids } = design;
   const skull = new Form([
     { z: -0.13, y: 0, w: 0.1, h: 0.1 },
@@ -160,6 +171,11 @@ function addHead(design: MaudeDesign, head: THREE.Object3D, joint: MakeJoint, ra
     const lid = joint(side === RIGHT ? 'lidRight' : 'lidLeft', face, 0, 0, r * 0.3 + 0.017);
     lid.rotation.z = lids[i].scowl * side;
     lid.add(lidCard(r * 1.12, lids[i].cover));
+    const shut = lidCard(r * 1.1, 0.92);
+    shut.position.z = -0.004;
+    shut.visible = false;
+    lid.add(shut);
+    shutEyes.push(shut);
   }
 
   const horn = foldedCard(henColors.beak);
@@ -180,6 +196,7 @@ function addHead(design: MaudeDesign, head: THREE.Object3D, joint: MakeJoint, ra
     wattle.rotation.set(0.05, 0.35 * side, 0.12 * side);
     wattle.add(cutout([[0, 0.02], [0.035 * w, -0.05 * w], [0.03 * w, -0.11 * w], [0, -0.13 * w], [-0.035 * w, -0.1 * w], [-0.03 * w, -0.04 * w]], 0.026, red));
   }
+  return shutEyes;
 }
 
 function disc(radius: number, thickness: number, material: THREE.Material): THREE.Mesh {

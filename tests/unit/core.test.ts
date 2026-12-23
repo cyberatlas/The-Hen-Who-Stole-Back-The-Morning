@@ -1,5 +1,6 @@
+import { PerspectiveCamera, Vector3 } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
-import { framingDistance } from '../../src/core/camera';
+import { frameCorners, framingDistance } from '../../src/core/camera';
 import { frameSeconds, MAX_FRAME_SECONDS } from '../../src/core/loop';
 import { readParams } from '../../src/core/params';
 import { flicker } from '../../src/light/flicker';
@@ -26,6 +27,21 @@ describe('camera framing', () => {
     const landscape = framingDistance({ halfWidth: 6, halfHeight: 4, fov: 30, aspect: 1.44 });
     const portrait = framingDistance({ halfWidth: 6, halfHeight: 4, fov: 30, aspect: 0.7 });
     expect(portrait).toBeGreaterThan(landscape);
+  });
+
+  const view = new Vector3(0.62, 0.72, 1).normalize();
+  const corners = [new Vector3(4, 0, 4), new Vector3(4, 2.5, -4), new Vector3(-4, 2.5, -4), new Vector3(-4, 2.5, 4), new Vector3(-4, 0, 4)];
+
+  it.each([['landscape', 1180 / 820], ['portrait', 820 / 1180], ['a wide window', 2.4]])('keeps every corner inside the margin, %s', (_, aspect) => {
+    const { target, distance } = frameCorners(corners, { view, fov: 30, aspect, margin: 0.06 });
+    const camera = new PerspectiveCamera(30, aspect, 0.1, 100);
+    camera.position.copy(view).multiplyScalar(distance).add(target);
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+    const seen = corners.map((corner) => corner.clone().project(camera));
+    const reach = Math.max(...seen.flatMap(({ x, y }) => [Math.abs(x), Math.abs(y)]));
+    // Nothing crosses the margin, and the room still fills the screen up to it.
+    expect(reach).toBeCloseTo(0.94, 3);
   });
 });
 

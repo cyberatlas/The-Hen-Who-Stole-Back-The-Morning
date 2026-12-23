@@ -13,6 +13,10 @@ What worked, what didn't, and prompts worth reusing.
 
 - Amber lamplight pushes every colour toward orange. Maude's browns are mixed duller and greyer than the photo so that she looks right once the lamp is on her, and her pale parts lean grey or pink so nothing reads as gold.
 - `maude.html` shows hens on a table under the lamp, from the tilt of the game's camera. Look at a puppet there from the front, both sides and behind, not only from its best side.
+- Fit the camera to the room's corners, each at its own depth. Fitting a flat width and height cut off the near corner of the floor.
+- Hang the main lamp on the camera's side of whatever matters. With the lamp behind it, the potato was a dark blob.
+- Amber light turns tan into gold. Straw and pale wood need greyer colours than they seem to.
+- A pale colour that glows turns white on screen. Paint lamp glass deeper than it should look, and put a soft orange haze around it.
 
 ## Prompts: before and after
 

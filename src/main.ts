@@ -19,6 +19,12 @@ const VIEW = new THREE.Vector3(0.62, 0.72, 1).normalize();
 /** How much around Maude stays on screen, in units: about two hens each way. */
 const CLOSE = { halfWidth: 2.7, halfHeight: 2.3 };
 
+/**
+ * Test machines draw in software, about a second a picture. If every tick drew
+ * one, clicks would queue behind the drawing until the test ran out of time.
+ */
+const TEST_DRAW_EVERY = 5;
+
 async function start(): Promise<void> {
   const params = readParams(location.search, location.pathname);
   const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
@@ -60,6 +66,7 @@ async function start(): Promise<void> {
   resize();
   new ResizeObserver(resize).observe(canvas);
 
+  let tick = 0;
   let frame = 0;
   let seconds = 0;
   let previous = performance.now();
@@ -75,6 +82,8 @@ async function start(): Promise<void> {
     room.lamp.setLevel(params.test ? 1 : flicker(seconds));
     // The lantern has its own flame, so it never flickers in step with the lamp.
     room.lantern.flame.setLevel(params.test ? 1 : flicker(seconds * 1.3 + 40));
+    tick += 1;
+    if (params.test && frame > 6 && tick % TEST_DRAW_EVERY !== 0) return;
     renderer.render(room.scene, camera);
     frame += 1;
   });

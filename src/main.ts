@@ -25,6 +25,12 @@ const CROW_AFTER = 2;
 /** How much around Maude stays on screen, in units: about two hens each way. */
 const CLOSE = { halfWidth: 2.7, halfHeight: 2.3 };
 
+/**
+ * Test machines draw in software, about a second a picture. If every tick drew
+ * one, clicks would queue behind the drawing until the test ran out of time.
+ */
+const TEST_DRAW_EVERY = 5;
+
 async function start(): Promise<void> {
   const params = readParams(location.search, location.pathname);
   const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
@@ -87,6 +93,7 @@ async function start(): Promise<void> {
     card.place(((speech.x + 1) / 2) * canvas.clientWidth, ((1 - speech.y) / 2) * canvas.clientHeight, shake - 0.012);
   }
 
+  let tick = 0;
   let frame = 0;
   let seconds = 0;
   let previous = performance.now();
@@ -107,6 +114,8 @@ async function start(): Promise<void> {
     room.lantern.flame.setLevel(params.test ? 1 : flicker(seconds * 1.3 + 40));
     reginald.update(step);
     placeCard();
+    tick += 1;
+    if (params.test && frame > 6 && tick % TEST_DRAW_EVERY !== 0) return;
     renderer.render(room.scene, camera);
     frame += 1;
   });

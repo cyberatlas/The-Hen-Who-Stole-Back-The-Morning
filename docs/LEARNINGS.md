@@ -30,6 +30,8 @@ What worked, what didn't, and prompts worth reusing.
 - When the camera follows one character, check that anyone else who speaks is still in the picture. Reginald lost his head in landscape until the camera learned to look between the two.
 - GitHub's test machines can be five times slower than ours. Browser tests should jump to a moment, not wait for it to play.
 
+- A switch behind an address option is easy to miss: the link got opened without it. Things we want compared should show in the preview by themselves.
+- See-through paper needs pale ink. Dark ink vanishes once the night shows through.
 - A thumb that only works on half the screen looks like a fault unless the game says so. Show where to touch, not only what it does.
 
 ## Prompts: before and after

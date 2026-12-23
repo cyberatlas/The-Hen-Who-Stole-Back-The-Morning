@@ -26,7 +26,7 @@ const CROW_AFTER = 2;
 const CLOSE = { halfWidth: 2.7, halfHeight: 2.3 };
 
 async function start(): Promise<void> {
-  const params = readParams(location.search);
+  const params = readParams(location.search, location.pathname);
   const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
 
   // Uses WebGPU where the browser has it, and WebGL 2 everywhere else.

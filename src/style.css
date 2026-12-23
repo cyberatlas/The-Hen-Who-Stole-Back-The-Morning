@@ -102,13 +102,20 @@ body {
   position: fixed;
   top: max(14px, env(safe-area-inset-top));
   right: max(14px, env(safe-area-inset-right));
-  padding: 12px 18px;
+  padding: 7px 10px;
   border: 0;
   border-radius: 3px;
-  background: #e2d8d0;
-  color: #2b2030;
-  font: 18px/1.2 Georgia, serif;
-  box-shadow: 0 3px 8px rgb(0 0 0 / 50%);
+  background: rgb(226 216 208 / 22%);
+  color: rgb(247 238 232 / 85%);
+  font: 13px/1.2 Georgia, serif;
+  text-shadow: 0 1px 3px rgb(15 10 25 / 90%);
+}
+
+/* Small to look at, but still easy to hit with a thumb. */
+.tag::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
 }
 
 /* The controls reminder: a paper tag that unfolds. */
@@ -117,10 +124,11 @@ body {
   top: max(14px, env(safe-area-inset-top));
   left: max(14px, env(safe-area-inset-left));
   font: 17px/1.3 Georgia, serif;
-  color: #2b2030;
+  /* Thin paper, about 70% see-through, so the room shows. Pale ink keeps the words readable on it. */
+  color: #f7eee8;
+  text-shadow: 0 1px 3px rgb(15 10 25 / 90%);
   /* Only the tag itself catches touches, so a thumb on the open sheet still walks her. */
   pointer-events: none;
-  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 50%));
 }
 
 /* Someone speaking matters more than the reminder. */
@@ -137,8 +145,8 @@ body {
   font: 18px/1.2 Georgia, serif;
   color: inherit;
   background:
-    radial-gradient(circle at 18px 50%, #2b2030 0 4px, #8d6f78 4.5px 7px, transparent 7.5px),
-    linear-gradient(170deg, #b9a3a6, #cdb2ad 70%, #c4a49f);
+    radial-gradient(circle at 18px 50%, rgb(43 32 48 / 80%) 0 4px, rgb(247 238 232 / 45%) 4.5px 7px, transparent 7.5px),
+    linear-gradient(170deg, rgb(185 163 166 / 30%), rgb(205 178 173 / 30%) 70%, rgb(196 164 159 / 30%));
   clip-path: polygon(12px 0, 100% 3%, 98% 52%, 100% 97%, 12px 100%, 0 70%, 0 30%);
   pointer-events: auto;
   cursor: pointer;
@@ -158,7 +166,7 @@ body {
   box-sizing: border-box;
   margin: 6px 0 0;
   padding: 4px 14px 14px;
-  background: linear-gradient(170deg, #c4aaac, #cdb2ad 60%, #bd9d9a);
+  background: linear-gradient(170deg, rgb(196 170 172 / 30%), rgb(205 178 173 / 30%) 60%, rgb(189 157 154 / 30%));
   clip-path: polygon(0 1%, 22% 0, 48% 1.5%, 75% 0, 100% 1%, 99% 98%, 80% 100%, 55% 98.5%, 30% 100%, 1% 98.5%);
   transform-origin: top;
   /* Unfolds in three steps, like the puppets. */
@@ -175,7 +183,7 @@ body {
 
 .controls dl > div + div {
   margin-top: 10px;
-  border-top: 2px dashed rgb(43 32 48 / 35%); /* a line of stitches */
+  border-top: 2px dashed rgb(247 238 232 / 35%); /* a line of stitches */
 }
 
 .controls dt {
@@ -203,8 +211,8 @@ body {
 .controls kbd {
   height: 24px;
   border-radius: 3px;
-  background: #e2d8d0;
-  box-shadow: 0 2px 0 rgb(43 32 48 / 55%);
+  background: rgb(43 32 48 / 55%);
+  box-shadow: 0 2px 0 rgb(43 32 48 / 45%);
   font: 14px/24px Georgia, serif;
   text-align: center;
 }
@@ -223,9 +231,9 @@ body {
   width: 112px;
   height: 70px;
   margin-top: 8px;
-  border: 3px solid #2b2030;
+  border: 2px solid rgb(247 238 232 / 70%);
   border-radius: 6px;
-  background: linear-gradient(90deg, #a3583a 50%, #e2d8d0 50%);
+  background: linear-gradient(90deg, rgb(163 88 58 / 75%) 50%, rgb(43 32 48 / 35%) 50%);
 }
 
 /* The thumb stick, as it looks under your thumb. */

@@ -22,6 +22,13 @@ describe('address options', () => {
   });
 });
 
+describe('the movement switch', () => {
+  it('shows in previews and not on the public page', () => {
+    expect(readParams('', '/The-Hen-Who-Stole-Back-The-Morning/pr-preview/pr-6/').compare).toBe(true);
+    expect(readParams('', '/The-Hen-Who-Stole-Back-The-Morning/').compare).toBe(false);
+  });
+});
+
 describe('camera framing', () => {
   it('stands farther back when the screen is upright', () => {
     const landscape = framingDistance({ halfWidth: 6, halfHeight: 4, fov: 30, aspect: 1.44 });

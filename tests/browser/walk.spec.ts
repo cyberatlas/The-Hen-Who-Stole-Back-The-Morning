@@ -34,6 +34,9 @@ test('Maude walks with the keyboard, and stops', async ({ page }) => {
   expect(walking.x).toBeGreaterThan(start.x);
   expect(walking.z).toBeLessThan(start.z);
   expect(walking.pose).toBeGreaterThan(start.pose);
+  // The camera has come along.
+  const { x, y } = await page.evaluate(() => window.__game!.state().maudeOnScreen);
+  expect(Math.max(Math.abs(x), Math.abs(y))).toBeLessThan(0.7);
   await page.keyboard.up('ArrowRight');
   await page.waitForFunction(() => window.__game!.state().maude.speed === 0, undefined, { timeout: 20_000 });
   expect(problems).toEqual([]);

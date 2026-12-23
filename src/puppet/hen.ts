@@ -15,7 +15,7 @@ import { turnBetween, Walker } from './walk';
 const FLOOR_HEIGHT = 0.07;
 
 /** Light bounced off a card, held near her on the camera's side so she never turns into a dark blob. */
-const BOUNCE = { color: 0xffb794, strength: 2.4, reach: 3, out: 1.25, height: 0.75 };
+const BOUNCE = { color: 0xffb794, strength: 2, reach: 3, out: 1.25, height: 0.5 };
 
 /** From how far away something she could carry catches her eye, and how far she turns her head for it. */
 const NOTICES = 2.1;
@@ -84,6 +84,12 @@ export class Hen {
 
   get holding(): string | null {
     return this.beak.holding?.name ?? null;
+  }
+
+  /** Her real spot and speed, for the camera. It never follows the poses. */
+  get motion(): { spot: { x: number; z: number }; velocity: { x: number; z: number } } {
+    const { spot, velocity } = this.walker;
+    return { spot, velocity };
   }
 
   state(): GameState['maude'] {

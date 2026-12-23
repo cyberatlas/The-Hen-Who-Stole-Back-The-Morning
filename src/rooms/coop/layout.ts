@@ -52,6 +52,8 @@ export const layout = {
   lanternPeg: [3.12, 1.2, -4] as [number, number, number],
   /** Where Maude stands when the room opens, and which way she faces (0 is towards +z). */
   maude: { x: 0.55, z: 1.75, heading: 1.35 },
+  /** How far from the middle the camera may look, so it never stares at empty night. */
+  view: { minX: -1.9, maxX: 1.9, minZ: -2.3, maxZ: 1.7 },
   /** Maude's own nest, with the potato in it. */
   nest: { position: [-1.2, 0.07, 0.75], radius: 0.6 } satisfies Nest as Nest,
 };

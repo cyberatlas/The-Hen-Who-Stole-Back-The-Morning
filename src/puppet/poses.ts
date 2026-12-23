@@ -11,6 +11,8 @@ export interface Pose {
   spread: number;
   /** How far the body is lifted off the legs. */
   lift: number;
+  /** How far all of her is off the floor. */
+  hop: number;
   eyesShut: boolean;
 }
 
@@ -22,11 +24,72 @@ export interface Pose {
 export const STRIDE = 0.76;
 const LEG_SWING = 0.72;
 
+/** What her head and beak are busy with. */
+export interface Doing {
+  /** Something hangs from her beak. */
+  carrying: boolean;
+  /** Turn of the head towards something that has caught her eye, or null. */
+  noticing: number | null;
+  /** The peck under way, or null. `step` counts its poses from 0. */
+  peck: { aim: PeckAim; step: number } | null;
+}
+
+/** At the floorboards, at something standing on them, or up at a peg. */
+export type PeckAim = 'floor' | 'low' | 'high';
+
+interface PeckFrame {
+  body: number;
+  neck: number;
+  head: number;
+  jaw: number;
+  hop?: number;
+  wings?: number;
+  /** How much of the carrying posture shows through. */
+  carry: number;
+}
+
+const WIND_UP: PeckFrame = { body: -0.16, neck: -0.3, head: 0.14, jaw: 0, carry: 1 };
+const RECOVER: PeckFrame = { body: -0.07, neck: -0.12, head: 0.05, jaw: 0, carry: 1 };
+
+/** Wind up, dive, touch, come away, settle. Pitches in radians, measured against her beak's height. */
+const PECKS: Record<PeckAim, PeckFrame[]> = {
+  floor: [
+    WIND_UP,
+    { body: 0.32, neck: 0.5, head: 0.1, jaw: 0.2, carry: 0 },
+    { body: 0.6, neck: 0.9, head: 0.3, jaw: 0.1, carry: 0 },
+    { body: 0.25, neck: 0.3, head: 0, jaw: 0, carry: 0.6 },
+    RECOVER,
+  ],
+  low: [
+    WIND_UP,
+    { body: 0.12, neck: 0.15, head: 0, jaw: 0.45, carry: 0 },
+    { body: 0.23, neck: 0.29, head: 0.02, jaw: 0.4, carry: 0 },
+    { body: 0.05, neck: 0.05, head: 0, jaw: 0, carry: 0.6 },
+    RECOVER,
+  ],
+  // Too high for her, so she flaps up to it.
+  high: [
+    { body: 0.12, neck: 0.12, head: -0.22, jaw: 0, wings: 0.2, carry: 0 },
+    { body: -0.06, neck: 0.1, head: -0.1, jaw: 0.3, hop: 0.24, wings: 0.95, carry: 0 },
+    { body: 0.02, neck: 0.06, head: -0.08, jaw: 0.45, hop: 0.42, wings: 0.45, carry: 0 },
+    { body: 0, neck: 0, head: 0, jaw: 0, hop: 0.2, wings: 0.9, carry: 0.7 },
+    { body: 0.1, neck: 0.08, head: -0.08, jaw: 0, wings: 0.25, carry: 1 },
+  ],
+};
+/** The pose in which her beak lands. */
+export const PECK_LANDS = 2;
+export const PECK_POSES = 5;
+
+/** The neck reaches out to hold a thing clear of her chest, with the beak shut on its handle. */
+const CARRY = { body: 0.06, neck: 0.24, head: -0.24, jaw: 0.1 };
+
+const IDLE: Doing = { carrying: false, noticing: null, peck: null };
+
 /**
  * One pose of Maude's walk. `travelled` places her feet, `effort` is 0 standing
  * to 1 at full speed. The same inputs always give the same pose.
  */
-export function maudePose(pose: number, travelled: number, effort: number): Pose {
+export function maudePose(pose: number, travelled: number, effort: number, { carrying, noticing, peck }: Doing = IDLE): Pose {
   const touch = seeded(pose * 7919 + 101);
   // The first numbers from neighbouring seeds are alike.
   for (let i = 0; i < 3; i++) touch();
@@ -50,24 +113,33 @@ export function maudePose(pose: number, travelled: number, effort: number): Pose
   const rightLeg = leg(right, -passing);
   const leftLeg = leg(-right, passing);
 
-  const glance = standingGlance(pose) * (1 - effort);
+  const frame = peck && PECKS[peck.aim][peck.step];
+  // Looking about would fling the lantern around, so with a full beak she mostly looks ahead.
+  const idleGlance = standingGlance(pose) * (1 - effort) * (carrying ? 0.3 : 1);
+  const glance = frame ? 0 : (noticing ?? idleGlance);
+  const carry = carrying ? (frame?.carry ?? 1) : 0;
+  /** Her neck pumps less with something swinging from it. */
+  const pump = bob * (1 - 0.5 * carry);
+  const wings = frame?.wings ?? 0;
   return {
     spread: Math.abs(rightLeg.hip),
     lift: (0.02 * Math.abs(passing) * effort) + nudge(0.004),
-    eyesShut: pose % 41 < 2 || pose % 97 === 50,
+    hop: frame?.hop ?? 0,
+    eyesShut: !frame && (pose % 41 < 2 || pose % 97 === 50),
     turns: {
       hipRight: [rightLeg.hip, 0, 0], ankleRight: [rightLeg.ankle, 0, 0], footRight: [rightLeg.foot, 0, 0],
       hipLeft: [leftLeg.hip, 0, 0], ankleLeft: [leftLeg.ankle, 0, 0], footLeft: [leftLeg.foot, 0, 0],
       // She rocks onto whichever foot is on the ground, and leads with her chest.
-      body: [0.05 * effort + nudge(0.012), -0.07 * right * effort, 0.1 * waddle + nudge(0.012)],
-      neck: [0.12 * effort + 0.24 * bob + nudge(0.02), glance * 0.45, -0.06 * waddle],
+      body: [0.05 * effort + CARRY.body * carry + (frame?.body ?? 0) + nudge(0.012), -0.07 * right * effort, 0.1 * waddle + nudge(0.012)],
+      neck: [0.12 * effort + 0.24 * pump + CARRY.neck * carry + (frame?.neck ?? 0) + nudge(0.02), glance * 0.45, -0.06 * waddle],
       // The head stays level while the neck pumps under it.
-      head: [-0.12 * effort - 0.2 * bob + nudge(0.02), glance * 0.55, -0.05 * waddle + nudge(0.02)],
+      head: [-0.12 * effort - 0.2 * pump + CARRY.head * carry + (frame?.head ?? 0) + nudge(0.02), glance * 0.55, -0.05 * waddle + nudge(0.02)],
+      jaw: [CARRY.jaw * carry + (frame?.jaw ?? 0), 0, 0],
       comb: [0, 0, -0.14 * waddle + nudge(0.05)],
       wattleRight: [-0.35 * bob + nudge(0.06), 0, 0.12 * waddle],
       wattleLeft: [-0.35 * bob + nudge(0.06), 0, 0.12 * waddle],
-      wingRight: [-0.05 * bob + nudge(0.015), 0, 0.09 * effort + 0.05 * waddle],
-      wingLeft: [-0.05 * bob + nudge(0.015), 0, -0.09 * effort + 0.05 * waddle],
+      wingRight: [-0.05 * bob + nudge(0.015), 0, 0.09 * effort + 0.05 * waddle + wings],
+      wingLeft: [-0.05 * bob + nudge(0.015), 0, -0.09 * effort + 0.05 * waddle - wings],
       tail: [-0.08 * bob + nudge(0.02), -0.14 * waddle, 0],
     },
   };
@@ -100,7 +172,7 @@ export class Poser {
     });
   }
 
-  show({ turns, spread, lift, eyesShut }: Pose): void {
+  show({ turns, spread, lift, eyesShut }: Omit<Pose, 'hop'>): void {
     for (const { name, x, y, z } of this.rest) {
       const [pitch, yaw, roll] = turns[name] ?? [0, 0, 0];
       this.puppet.joints[name].rotation.set(x + pitch, y + yaw, z + roll);

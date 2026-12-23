@@ -5,6 +5,8 @@ import { frameSeconds } from './core/loop';
 import { readParams } from './core/params';
 import { Input } from './core/input';
 import { paperBehind } from './core/paper';
+import { PeckButton } from './core/peckButton';
+import { Beckon } from './core/beckon';
 import { exposeState } from './core/testMode';
 import { flicker } from './light/flicker';
 import { Hen } from './puppet/hen';
@@ -33,8 +35,10 @@ async function start(): Promise<void> {
   new ControlsTag(document.body);
   // Up the screen is away from the camera.
   const away = new THREE.Vector2(-VIEW.x, -VIEW.z).normalize();
-  const maude = new Hen(layout.maude, coopGround(), { x: away.x, z: away.y });
+  const maude = new Hen(layout.maude, coopGround(), { x: away.x, z: away.y }, [room.lantern.prop]);
   room.scene.add(maude.puppet.root, maude.bounce);
+  const peckButton = new PeckButton(document.body, () => input.peck());
+  const beckon = new Beckon(document.body, room.lantern);
   if (params.compare) addCompareButton(maude);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
 
@@ -63,11 +67,13 @@ async function start(): Promise<void> {
     const step = frameSeconds(now, previous);
     seconds += step;
     previous = now;
-    maude.update(input.push(), step);
+    maude.update(input.push(), step, input.takePeck());
     // Test mode holds the flame still, so screenshots can be compared.
     room.lamp.setLevel(params.test ? 1 : flicker(seconds));
     // The lantern has its own flame, so it never flickers in step with the lamp.
     room.lantern.flame.setLevel(params.test ? 1 : flicker(seconds * 1.3 + 40));
+    peckButton.invite(maude.inReach !== null);
+    beckon.update(maude, camera, step);
     renderer.render(room.scene, camera);
     frame += 1;
   });

@@ -14,6 +14,11 @@ export interface GameState {
     pose: number;
     /** Where she is drawn, which trails her real spot when her position is stepped. */
     drawn: { x: number; z: number };
+    /** The name of what is in her beak. */
+    holding: string | null;
+    /** The name of what she could pick up from here. */
+    inReach: string | null;
+    pecking: boolean;
   };
   fog: { near: number; far: number };
 }

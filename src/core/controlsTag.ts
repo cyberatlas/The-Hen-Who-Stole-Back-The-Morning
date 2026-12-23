@@ -1,4 +1,5 @@
 import { CONTROLS, type ControlPicture, type Way } from '../story/controls';
+import { followWay } from './way';
 import { paperBehind } from './paper';
 
 /**
@@ -8,7 +9,6 @@ import { paperBehind } from './paper';
 export class ControlsTag {
   private readonly button = document.createElement('button');
   private readonly sheet = document.createElement('dl');
-  private way: Way = matchMedia('(pointer: coarse)').matches ? 'touch' : 'keyboard';
 
   constructor(parent: HTMLElement) {
     const holder = document.createElement('div');
@@ -24,7 +24,7 @@ export class ControlsTag {
     paperBehind(this.sheet, 'sheet');
 
     this.fold(true);
-    this.write();
+    followWay((way) => this.write(way));
 
     this.button.addEventListener('click', (event) => {
       this.fold(!this.sheet.hidden);
@@ -33,11 +33,6 @@ export class ControlsTag {
     });
     window.addEventListener('keydown', (event) => {
       if (event.code === 'Escape') this.fold(true);
-      this.use('keyboard');
-    });
-    // A mouse says nothing either way: people with a mouse still walk with keys.
-    window.addEventListener('pointerdown', (event) => {
-      if (event.pointerType !== 'mouse') this.use('touch');
     });
   }
 
@@ -46,16 +41,10 @@ export class ControlsTag {
     this.button.setAttribute('aria-expanded', String(!away));
   }
 
-  private use(way: Way): void {
-    if (way === this.way) return;
-    this.way = way;
-    this.write();
-  }
-
-  private write(): void {
+  private write(way: Way): void {
     this.sheet.replaceChildren(
       ...CONTROLS.map((control) => {
-        const { words, picture } = control[this.way];
+        const { words, picture } = control[way];
         const row = document.createElement('div');
         const action = document.createElement('dt');
         action.textContent = control.action;
@@ -73,15 +62,21 @@ export class ControlsTag {
 function draw(picture: ControlPicture): HTMLElement {
   const drawing = document.createElement('dd');
   drawing.setAttribute('aria-hidden', 'true');
+  if (picture.kind === 'peckButton') {
+    drawing.className = 'press';
+    drawing.append(document.createElement('i'));
+    return drawing;
+  }
   if (picture.kind === 'leftHalf') {
     drawing.className = 'halves';
     drawing.append(document.createElement('i'));
     return drawing;
   }
-  drawing.className = 'keys';
+  // Four keys are the walking ones; fewer stand in a row.
+  drawing.className = picture.groups.every((keys) => keys.length === 4) ? 'keys' : 'keys row';
   drawing.append(
     ...picture.groups.map((keys) => {
-      // Four keys, laid out as on a keyboard: one on top, three below.
+      // Walking keys are laid out as on a keyboard: one on top, three below.
       const group = document.createElement('span');
       group.append(
         ...keys.map((key) => {

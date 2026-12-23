@@ -7,6 +7,11 @@ export class Stepper {
   pose = 0;
   private waiting = 0;
 
+  /** Shows the next pose at the very next tick, so a press is answered at once. */
+  hurry(): void {
+    this.waiting = 1;
+  }
+
   /** Moves time on. True when a new pose is due. */
   tick(seconds: number): boolean {
     this.waiting += seconds * POSES_PER_SECOND;

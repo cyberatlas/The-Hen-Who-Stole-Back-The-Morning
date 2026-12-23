@@ -23,4 +23,5 @@ export const palette = {
   russet: 0xa3583a,
   tin: 0x3a3440,
   lanternTin: 0x5a4d58,
+  tagPaper: 0xcbb9b4,
 } as const;

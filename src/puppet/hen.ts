@@ -1,19 +1,25 @@
 import * as THREE from 'three/webgpu';
-import type { Ground } from '../core/collide';
+import { AHEAD, Beak, type Fixture, type Peck } from '../core/beak';
+import type { Ground, Solid } from '../core/collide';
 import type { Push } from '../core/input';
 import type { GameState } from '../core/testMode';
 import { seeded, shiftGrain } from './craft';
 import { CHOSEN, designs } from './designs';
 import { buildMaudeForRoom, type Puppet } from './maude';
-import { effortAt, maudePose, Poser } from './poses';
+import { effortAt, maudePose, PECK_LANDS, PECK_POSES, Poser, type PeckAim } from './poses';
+import type { Prop } from './prop';
 import { Stepper } from './stepper';
-import { Walker } from './walk';
+import { turnBetween, Walker } from './walk';
 
 /** The top of the floorboards. */
 const FLOOR_HEIGHT = 0.07;
 
 /** Light bounced off a card, held near her on the camera's side so she never turns into a dark blob. */
 const BOUNCE = { color: 0xffb794, strength: 2.4, reach: 3, out: 1.25, height: 0.75 };
+
+/** From how far away something she could carry catches her eye, and how far she turns her head for it. */
+const NOTICES = 2.1;
+const NECK_TURN = 1.1;
 
 /** Maude in the game: her body changes pose 12 times a second, her position glides. */
 export class Hen {
@@ -26,40 +32,146 @@ export class Hen {
   private readonly stepper = new Stepper();
   private readonly poser: Poser;
   private readonly grain = seeded(97);
+  private readonly beak: Beak;
+  private pecking: { peck: Peck; aim: PeckAim; startedAt: number; landed: boolean } | null = null;
+  /** What she has put down is in her way, until she picks it up again. */
+  private readonly standing = new Map<Prop, Solid>();
+  private readonly grip = new THREE.Vector3();
+  private hop = 0;
 
-  constructor(start: { x: number; z: number; heading: number }, ground: Ground, private readonly up: { x: number; z: number }) {
+  constructor(
+    start: { x: number; z: number; heading: number },
+    private readonly ground: Ground,
+    private readonly up: { x: number; z: number },
+    private readonly props: Prop[] = [],
+    fixtures: Fixture[] = [],
+  ) {
     this.puppet = buildMaudeForRoom(designs.find(({ id }) => id === CHOSEN)!);
     this.poser = new Poser(this.puppet);
     this.walker = new Walker(start, start.heading, ground, up);
+    this.beak = new Beak(props, fixtures);
     this.pose();
     this.place();
   }
 
-  update(push: Push, seconds: number): void {
-    this.walker.move(push, seconds);
+  /** `wantsPeck` is true on the frame the player presses Peck. */
+  update(push: Push, seconds: number, wantsPeck = false): void {
+    // Once her beak has landed she is free to peck again.
+    if (wantsPeck && (!this.pecking || this.pecking.landed)) this.startPeck();
+
+    const target = this.pecking && !this.pecking.landed ? whereTo(this.pecking.peck) : null;
+    if (target) this.walker.lunge(target.spot, AHEAD, seconds);
+    // She plants her feet for a peck.
+    else this.walker.move(this.pecking && !this.pecking.landed ? { x: 0, y: 0 } : push, seconds);
+
     const newPose = this.stepper.tick(seconds);
-    if (newPose) this.pose();
+    if (newPose) {
+      this.movePeckOn();
+      this.pose();
+    }
     if (newPose || !this.stepsPosition) this.place();
+
+    this.puppet.joints.beakTip.updateWorldMatrix(true, false);
+    // A little behind the tip, so the beak closes on it.
+    this.puppet.joints.beakTip.localToWorld(this.grip.set(0, 0.005, -0.05));
+    for (const prop of this.props) prop.update(seconds, newPose, { grip: this.grip, spot: this.walker.spot, heading: this.walker.heading });
+  }
+
+  /** What she could pick up from here, if her beak is empty. */
+  get inReach(): string | null {
+    return this.pecking ? null : (this.beak.inReach(this.walker.spot)?.name ?? null);
+  }
+
+  get holding(): string | null {
+    return this.beak.holding?.name ?? null;
   }
 
   state(): GameState['maude'] {
     const { spot, heading, speed } = this.walker;
     const { x, z } = this.puppet.root.position;
-    return { x: spot.x, z: spot.z, heading, speed, pose: this.stepper.pose, drawn: { x, z } };
+    return {
+      x: spot.x, z: spot.z, heading, speed, pose: this.stepper.pose, drawn: { x, z },
+      holding: this.holding, inReach: this.inReach, pecking: this.pecking !== null,
+    };
+  }
+
+  private startPeck(): void {
+    const { spot, heading } = this.walker;
+    const peck = this.beak.choose(spot, heading, this.ground);
+    const height = whereTo(peck)?.height ?? 0;
+    const aim = height > 0.95 ? 'high' : height > 0.25 || peck.kind === 'putDown' ? 'low' : 'floor';
+    this.stepper.hurry();
+    this.pecking = { peck, aim, startedAt: this.stepper.pose + 1, landed: false };
+  }
+
+  private movePeckOn(): void {
+    if (!this.pecking) return;
+    const step = this.stepper.pose - this.pecking.startedAt;
+    if (step >= PECK_LANDS && !this.pecking.landed) {
+      this.pecking.landed = true;
+      this.land(this.pecking.peck);
+    }
+    if (step >= PECK_POSES) this.pecking = null;
+  }
+
+  private land(peck: Peck): void {
+    const before = this.beak.holding;
+    this.beak.finish(peck);
+    const after = this.beak.holding;
+    const taken = this.props.find((prop) => prop === after && after !== before);
+    if (taken) {
+      taken.pickUp(this.walker.spot);
+      const solid = this.standing.get(taken);
+      if (solid) this.ground.solids.splice(this.ground.solids.indexOf(solid), 1);
+      this.standing.delete(taken);
+    }
+    if (peck.kind === 'putDown') {
+      const left = this.props.find((prop) => prop === peck.thing)!;
+      left.putDown(peck.spot, FLOOR_HEIGHT);
+      const solid: Solid = { kind: 'circle', ...peck.spot, radius: left.radius };
+      this.ground.solids.push(solid);
+      this.standing.set(left, solid);
+    }
+    this.walker.front = after ? { ahead: AHEAD, radius: after.radius } : null;
   }
 
   private pose(): void {
     const { speed, travelled, heading } = this.walker;
-    this.poser.show(maudePose(this.stepper.pose, travelled, effortAt(speed)));
+    const pose = maudePose(this.stepper.pose, travelled, effortAt(speed), {
+      carrying: this.beak.holding !== null,
+      noticing: this.noticing(),
+      peck: this.pecking && { aim: this.pecking.aim, step: this.stepper.pose - this.pecking.startedAt },
+    });
+    this.poser.show(pose);
+    this.hop = pose.hop;
     // Turning is part of the pose, so it steps.
     this.puppet.root.rotation.y = heading;
     // Standing still she is left alone, or she would seem to crawl with static.
     if (speed > 0 || this.stepper.pose % 6 === 0) shiftGrain(this.grain);
   }
 
+  /** Her head turns towards something she could carry, if it is not behind her. */
+  private noticing(): number | null {
+    const { spot, heading } = this.walker;
+    const thing = this.beak.inReach(spot, NOTICES);
+    if (!thing) return null;
+    const turn = turnBetween(heading, Math.atan2(thing.spot.x - spot.x, thing.spot.z - spot.z));
+    return Math.abs(turn) < 2 ? Math.max(-NECK_TURN, Math.min(NECK_TURN, turn)) : null;
+  }
+
   private place(): void {
     const { x, z } = this.walker.spot;
-    this.puppet.root.position.set(x, FLOOR_HEIGHT, z);
+    this.puppet.root.position.set(x, FLOOR_HEIGHT + this.hop, z);
     this.bounce.position.set(x - this.up.x * BOUNCE.out, BOUNCE.height, z - this.up.z * BOUNCE.out);
+  }
+}
+
+/** Where a peck is aimed: the spot, and the height of what her beak meets there. */
+function whereTo(peck: Peck): { spot: { x: number; z: number }; height: number } | null {
+  switch (peck.kind) {
+    case 'pickUp': return { spot: peck.thing.spot, height: peck.thing.gripHeight };
+    case 'use': return { spot: peck.fixture.spot, height: peck.fixture.gripHeight };
+    case 'putDown': return { spot: peck.spot, height: 0 };
+    case 'nothing': return null;
   }
 }

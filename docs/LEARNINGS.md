@@ -26,6 +26,10 @@ What worked, what didn't, and prompts worth reusing.
 - Fading a flat colour turns paper into glass. What still says paper at 30% is the detail: fibres, a pale torn edge, a fold and a small shadow.
 - See-through paper needs pale ink. Dark ink vanishes once the night shows through.
 - A thumb that only works on half the screen looks like a fault unless the game says so. Show where to touch, not only what it does.
+- Let the tin of a carried lantern step with her poses, but let its light glide. A light that jumps 12 times a second makes the whole room twitch.
+- When something changes hands, measure its glide from the new holder at once. Leaving that out for one frame threw the lantern's light across the floor. A row of stills showed it, and now a test does.
+- A lantern held out in front goes through walls unless it pushes her back. Slide her back a little each frame, so turning at a wall is no jolt.
+- The controls reminder grows with every control. Test it unfolded, on a phone held sideways, with the longest list.
 
 ## Prompts: before and after
 

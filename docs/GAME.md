@@ -284,6 +284,7 @@ Claude writes all the code, including Maude’s walk and the camera. The person 
 
 ## Decisions made
 
+- **Maude’s look** is The Loaf: low, long and covered in paper feathers, picked from three versions.
 - **The hen** is Maude, a Rhode Island Red (see Characters).
 - **How spooky:** fine for a brave eight-year-old, with one or two real shivers.
 - **License:** MIT for the code, Creative Commons Attribution 4.0 for art, story and sound.

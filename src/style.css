@@ -72,3 +72,41 @@ body {
   font-size: clamp(22px, 2.7vmax, 34px);
   font-weight: bold;
 }
+
+/* The thumb stick: a stitched felt ring with a button in it. */
+.stick {
+  position: fixed;
+  width: 116px;
+  height: 116px;
+  margin: -58px 0 0 -58px;
+  border: 3px dashed rgb(222 206 200 / 55%);
+  border-radius: 50%;
+  background: rgb(70 48 62 / 35%);
+  pointer-events: none;
+}
+
+.stick > div {
+  position: absolute;
+  inset: 32px;
+  border-radius: 50%;
+  background: #a3583a;
+  box-shadow: 0 3px 6px rgb(0 0 0 / 45%), inset 0 0 0 3px rgb(0 0 0 / 14%);
+}
+
+.stick[hidden] {
+  display: none;
+}
+
+/* A paper tag for switches that only show up while we compare things. */
+.tag {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 3px;
+  background: #e2d8d0;
+  color: #2b2030;
+  font: 18px/1.2 Georgia, serif;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 50%);
+}

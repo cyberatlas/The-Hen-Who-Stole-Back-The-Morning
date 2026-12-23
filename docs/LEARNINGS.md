@@ -11,6 +11,8 @@ What worked, what didn't, and prompts worth reusing.
 
 ## Stage 1
 
+- Amber lamplight pushes every colour toward orange. Maude's browns are mixed duller and greyer than the photo so that she looks right once the lamp is on her, and her pale parts lean grey or pink so nothing reads as gold.
+- `maude.html` shows hens on a table under the lamp, from the tilt of the game's camera. Look at a puppet there from the front, both sides and behind, not only from its best side.
 - Fit the camera to the room's corners, each at its own depth. Fitting a flat width and height cut off the near corner of the floor.
 - Hang the main lamp on the camera's side of whatever matters. With the lamp behind it, the potato was a dark blob.
 - Amber light turns tan into gold. Straw and pale wood need greyer colours than they seem to.
@@ -21,6 +23,10 @@ What worked, what didn't, and prompts worth reusing.
 - A white speech card outshines the lamp. Paper on screen should be as dark as paper in that light.
 - Seen from the side, a wing lifted sideways shows only its thin edge. Throw it up and back so the feathers face the player.
 - Fingers down do not count as a tap on a touch screen, so sound has to be woken when the finger lifts.
+- Maude has her lamp behind her half the time, and then she is a black shape. A small shadowless light on the camera's side of her, like a photographer's white card, brings her back.
+- At 12 poses a second a fast walk only gets four poses per cycle. Matching her speed to her stride makes those four the ones that read best: two contacts, two passes.
+- Lay the poses out in a row on one picture to check a walk. Playing it hides the bad ones.
+- When the camera follows one character, check that anyone else who speaks is still in the picture. Reginald lost his head in landscape until the camera learned to look between the two.
 
 ## Prompts: before and after
 

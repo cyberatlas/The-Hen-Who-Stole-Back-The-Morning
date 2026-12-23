@@ -1,10 +1,16 @@
 import * as THREE from 'three/webgpu';
-import { frameCorners } from './core/camera';
+import { Attention } from './core/attention';
+import { framingDistance } from './core/camera';
+import { Follow } from './core/follow';
+import { Input } from './core/input';
 import { frameSeconds } from './core/loop';
 import { readParams } from './core/params';
 import { Sound } from './core/sound';
 import { exposeGame, type GameState } from './core/testMode';
 import { flicker } from './light/flicker';
+import { Hen } from './puppet/hen';
+import { coopGround } from './rooms/coop/ground';
+import { layout } from './rooms/coop/layout';
 import { buildRoom } from './rooms/coop/room';
 import { PaperCard } from './story/card';
 
@@ -14,6 +20,9 @@ const VIEW = new THREE.Vector3(0.62, 0.72, 1).normalize();
 
 /** How long Reginald gathers himself after the room appears. */
 const CROW_AFTER = 2;
+
+/** How much around Maude stays on screen, in units: about two hens each way. */
+const CLOSE = { halfWidth: 2.7, halfHeight: 2.3 };
 
 async function start(): Promise<void> {
   const params = readParams(location.search);
@@ -30,7 +39,19 @@ async function start(): Promise<void> {
   const room = buildRoom(new Sound(window));
   const { reginald } = room;
   const card = new PaperCard(document.body);
+  const input = new Input(canvas);
+  // Up the screen is away from the camera.
+  const away = new THREE.Vector2(-VIEW.x, -VIEW.z).normalize();
+  const maude = new Hen(layout.maude, coopGround(), { x: away.x, z: away.y });
+  room.scene.add(maude.puppet.root, maude.bounce);
+  if (params.compare) addCompareButton(maude);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
+
+  // The game opens on both of them, because he is about to crow. Tests start on Maude.
+  const attention = new Attention(params.test ? 0 : 1);
+  const stage = { x: layout.reginald.position[0], z: layout.reginald.position[2] };
+  const follow = new Follow(attention.between(maude.motion.spot, stage), 0.55, layout.view);
+  let distance = 1;
 
   function resize(): void {
     const width = canvas.clientWidth;
@@ -38,14 +59,12 @@ async function start(): Promise<void> {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    const { target, distance } = frameCorners(room.corners, { view: VIEW, fov: FOV, aspect: camera.aspect, margin: 0.06 });
-    camera.position.copy(VIEW).multiplyScalar(distance).add(target);
-    camera.lookAt(target);
     camera.updateProjectionMatrix();
-    // Fog starts just past the room, however far back the camera has to stand.
+    distance = framingDistance({ ...CLOSE, fov: FOV, aspect: camera.aspect });
+    // Fog starts past Maude, so the far walls soften and the night behind them goes blue.
     const fog = room.scene.fog as THREE.Fog;
-    fog.near = distance - 1;
-    fog.far = distance + 14;
+    fog.near = distance + 1.5;
+    fog.far = distance + 16;
   }
   resize();
   new ResizeObserver(resize).observe(canvas);
@@ -75,6 +94,11 @@ async function start(): Promise<void> {
     if (!params.test && seconds < CROW_AFTER && seconds + step >= CROW_AFTER) reginald.crow();
     seconds += step;
     previous = now;
+    maude.update(input.push(), step);
+    attention.turn(reginald.performing || (!params.test && seconds < CROW_AFTER), step);
+    follow.update(attention.between(maude.motion.spot, stage), maude.motion.velocity, step);
+    camera.position.copy(VIEW).multiplyScalar(distance).add(follow.target);
+    camera.lookAt(follow.target);
     // Test mode holds the flame still, so screenshots can be compared.
     room.lamp.setLevel(params.test ? 1 : flicker(seconds));
     // The lantern has its own flame, so it never flickers in step with the lamp.
@@ -95,6 +119,7 @@ async function start(): Promise<void> {
     const state = (): GameState => {
       const fog = room.scene.fog as THREE.Fog;
       const { x, y, z } = camera.position;
+      const onScreen = maude.puppet.root.position.clone().setY(0.5).project(camera);
       const { light } = room.lamp;
       const lantern = room.lantern.group.position;
       return {
@@ -103,14 +128,31 @@ async function start(): Promise<void> {
         backend,
         frame,
         camera: { x, y, z },
+        maudeOnScreen: { x: onScreen.x, y: onScreen.y },
         lamp: { x: light.position.x, y: light.position.y, z: light.position.z, intensity: light.intensity },
         lantern: { x: lantern.x, y: lantern.y, z: lantern.z, intensity: room.lantern.flame.light.intensity },
+        maude: maude.state(),
         fog: { near: fog.near, far: fog.far },
         reginald: { beat: reginald.beat, pose: reginald.pose, words: reginald.words?.lines.slice() ?? [], heard: reginald.heard },
       };
     };
     exposeGame({ state, crow: () => reginald.crow(), holdCrow: (at) => reginald.hold(at) });
   }
+}
+
+/** For choosing between the two versions of art rule 2 on a real device. */
+function addCompareButton(maude: Hen): void {
+  const button = document.createElement('button');
+  button.className = 'tag';
+  const label = () => (button.textContent = maude.stepsPosition ? 'Movement: stepped' : 'Movement: smooth');
+  button.addEventListener('click', () => {
+    maude.stepsPosition = !maude.stepsPosition;
+    label();
+    // Otherwise the space bar would press it again.
+    button.blur();
+  });
+  label();
+  document.body.append(button);
 }
 
 start().catch((error: unknown) => {

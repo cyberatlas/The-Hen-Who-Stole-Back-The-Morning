@@ -3,13 +3,12 @@ import type { Sound } from '../../core/sound';
 import { palette } from '../../light/palette';
 import { buildReginald, ROOSTER_HEIGHT, type Rooster } from '../../puppet/reginald';
 import { reginaldPose, setPose } from '../../puppet/reginaldPoses';
+import { POSES_PER_SECOND, Stepper } from '../../puppet/stepper';
 import { voice, type ReginaldSound } from '../../puppet/reginaldVoice';
 import { failedCrow, type CrowBeat } from '../../story/failedCrow';
 import { Performance, type CardText } from '../../story/performance';
 import { card, random, rod, uneven } from '../craft';
 import type { RoosterPlace } from './layout';
-
-const POSES_PER_SECOND = 12;
 
 const sounds: Partial<Record<CrowBeat, ReginaldSound>> = { crow: 'crow', crowLouder: 'crowLouder', mutter: 'mutter' };
 
@@ -19,8 +18,7 @@ export class Reginald {
   private readonly rooster: Rooster;
   private readonly scene: Performance<CrowBeat>;
   private readonly speechPoint = new THREE.Vector3();
-  private seconds = 0;
-  private shown = -1;
+  private readonly stepper = new Stepper();
   private failed = false;
   private held: number | null = null;
   /** Crows that could be heard, for tests. */
@@ -40,7 +38,7 @@ export class Reginald {
       const name = sounds[id];
       if (name && sound.play(name, (rate) => voice(name, rate))) this.heard += 1;
     });
-    this.step(true);
+    this.show();
   }
 
   /**
@@ -58,18 +56,22 @@ export class Reginald {
   /** Freezes the scene at a time, so a screenshot can be taken of it. */
   hold(seconds: number): void {
     this.held = seconds;
-    this.step(true);
+    this.show();
   }
 
   update(seconds: number): void {
     if (this.held !== null) return;
-    this.seconds += seconds;
     this.scene.advance(seconds);
-    this.step();
+    if (this.stepper.tick(seconds)) this.show();
   }
 
   get beat(): CrowBeat | null {
     return this.moment()?.beat.id ?? null;
+  }
+
+  /** True from winding up to his last word. */
+  get performing(): boolean {
+    return this.moment() !== null;
   }
 
   get words(): CardText | null {
@@ -78,7 +80,7 @@ export class Reginald {
 
   /** The number of the pose on show. */
   get pose(): number {
-    return this.shown;
+    return this.held === null ? this.stepper.pose : Math.floor(this.held * POSES_PER_SECOND);
   }
 
   /** Where his card hangs, in the room. It stays put while he moves. */
@@ -94,12 +96,8 @@ export class Reginald {
     return this.held === null ? this.scene.now() : this.scene.at(this.held);
   }
 
-  /** Changes his pose only when the next one is due. */
-  private step(now = false): void {
-    const number = Math.floor((this.held ?? this.seconds) * POSES_PER_SECOND);
-    if (number === this.shown && !now) return;
-    this.shown = number;
-    setPose(this.rooster, reginaldPose(this.moment(), number, this.failed), number);
+  private show(): void {
+    setPose(this.rooster, reginaldPose(this.moment(), this.pose, this.failed), this.pose);
   }
 }
 

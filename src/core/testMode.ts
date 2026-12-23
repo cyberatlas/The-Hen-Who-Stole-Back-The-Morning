@@ -5,9 +5,18 @@ export interface GameState {
   /** Frames drawn since the start. */
   frame: number;
   camera: { x: number; y: number; z: number };
+  /** Where Maude is on screen: 0, 0 is the middle and 1 is an edge. */
+  maudeOnScreen: { x: number; y: number };
   lamp: { x: number; y: number; z: number; intensity: number };
   /** Where the top of its handle is. */
   lantern: { x: number; y: number; z: number; intensity: number };
+  maude: {
+    x: number; z: number; heading: number; speed: number;
+    /** The number of the pose on show. */
+    pose: number;
+    /** Where she is drawn, which trails her real spot when her position is stepped. */
+    drawn: { x: number; z: number };
+  };
   fog: { near: number; far: number };
   reginald: {
     /** The step of his scene that is playing, or null when he is only standing there. */

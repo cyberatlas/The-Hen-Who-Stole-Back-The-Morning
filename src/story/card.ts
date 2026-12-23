@@ -34,7 +34,9 @@ export class PaperCard {
     if (!this.text) return;
     const { offsetWidth: width, offsetHeight: height } = this.element;
     const edge = 14;
-    const left = Math.min(Math.max(x - width * POINTER, edge), window.innerWidth - width - edge);
+    // With no room above, it moves to one side rather than cover the speaker's face.
+    const aside = Math.max(0, height + edge - y) * 1.5;
+    const left = Math.min(Math.max(x - width * POINTER - aside, edge), window.innerWidth - width - edge);
     const top = Math.max(y - height, edge);
     this.element.style.transform = `translate(${left}px, ${top}px) rotate(${tilt}rad)`;
   }

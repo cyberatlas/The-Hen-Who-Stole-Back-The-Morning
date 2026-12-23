@@ -19,7 +19,7 @@ export class Walker {
   /** Ground covered since the start, which drives her legs. */
   travelled = 0;
   speed = 0;
-  private velocity: Spot = { x: 0, z: 0 };
+  velocity: Spot = { x: 0, z: 0 };
 
   constructor(
     public spot: Spot,

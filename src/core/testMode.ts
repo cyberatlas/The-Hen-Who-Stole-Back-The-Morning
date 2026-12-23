@@ -5,6 +5,8 @@ export interface GameState {
   /** Frames drawn since the start. */
   frame: number;
   camera: { x: number; y: number; z: number };
+  /** Where Maude is on screen: 0, 0 is the middle and 1 is an edge. */
+  maudeOnScreen: { x: number; y: number };
   lamp: { x: number; y: number; z: number; intensity: number };
   /** Where the top of its handle is. */
   lantern: { x: number; y: number; z: number; intensity: number };

@@ -46,6 +46,8 @@ for (const [when, tap, heard] of [['before the first tap he is silent', false, 0
   test(when, async ({ page }) => {
     const problems: string[] = [];
     page.on('pageerror', (error) => problems.push(error.message));
+    // Chrome has no audio session, so this stands in for Safari's.
+    await page.addInitScript(() => Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } }));
     await page.setViewportSize({ width: 360, height: 250 });
     await page.goto('/?test=1');
     await page.waitForFunction(() => (window.__game?.state().frame ?? 0) > 3, undefined, { timeout: 60_000 });
@@ -53,6 +55,8 @@ for (const [when, tap, heard] of [['before the first tap he is silent', false, 0
     expect(await page.evaluate(() => window.__game!.crow())).toBe(true);
     await page.waitForFunction(() => window.__game!.state().reginald.beat === 'crow', undefined, { timeout: 60_000 });
     expect(await page.evaluate(() => window.__game!.state().reginald.heard)).toBe(heard);
+    // Asks to be heard in silent mode, but only once there is something to hear.
+    expect(await page.evaluate(() => navigator.audioSession!.type)).toBe(tap ? 'playback' : 'auto');
     expect(problems).toEqual([]);
   });
 }

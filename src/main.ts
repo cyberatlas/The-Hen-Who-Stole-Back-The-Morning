@@ -44,7 +44,8 @@ async function start(): Promise<void> {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const backend = 'isWebGPUBackend' in renderer.backend ? 'webgpu' : 'webgl2';
 
-  const room = buildRoom(new Sound(window));
+  const sound = new Sound(window);
+  const room = buildRoom(sound);
   const { reginald } = room;
   const card = new PaperCard(document.body);
   const input = new Input(canvas);
@@ -124,7 +125,9 @@ async function start(): Promise<void> {
   if (params.debug) {
     const debug = document.querySelector<HTMLElement>('#debug')!;
     debug.hidden = false;
-    debug.textContent = `Drawing with ${backend === 'webgpu' ? 'WebGPU' : 'WebGL 2'}`;
+    const report = () => (debug.textContent = `Drawing with ${backend === 'webgpu' ? 'WebGPU' : 'WebGL 2'}. ${sound.report}`);
+    report();
+    setInterval(report, 500);
   }
 
   if (params.test) {

@@ -1,4 +1,5 @@
 import { CONTROLS, type ControlPicture, type Way } from '../story/controls';
+import { paperBehind } from './paper';
 
 /**
  * A paper tag in the top left corner that unfolds into a reminder of the controls.
@@ -19,6 +20,8 @@ export class ControlsTag {
     this.sheet.id = 'controls-sheet';
     holder.append(this.button, this.sheet);
     parent.append(holder);
+    paperBehind(this.button, 'tag');
+    paperBehind(this.sheet, 'sheet');
 
     this.fold(true);
     this.write();

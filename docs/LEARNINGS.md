@@ -23,6 +23,7 @@ What worked, what didn't, and prompts worth reusing.
 - Lay the poses out in a row on one picture to check a walk. Playing it hides the bad ones.
 
 - A switch behind an address option is easy to miss: the link got opened without it. Things we want compared should show in the preview by themselves.
+- Fading a flat colour turns paper into glass. What still says paper at 30% is the detail: fibres, a pale torn edge, a fold and a small shadow.
 - See-through paper needs pale ink. Dark ink vanishes once the night shows through.
 - A thumb that only works on half the screen looks like a fault unless the game says so. Show where to touch, not only what it does.
 

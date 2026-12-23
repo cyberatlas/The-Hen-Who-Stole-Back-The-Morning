@@ -1,0 +1,32 @@
+/** The controls reminder's words. Only what works today: a new control adds one entry here. */
+
+export type Way = 'keyboard' | 'touch';
+
+/** A little drawing beside the words. */
+export type ControlPicture =
+  /** Paper key caps, one group after another. */
+  | { kind: 'keys'; groups: string[][] }
+  /** A small screen with its left half shaded and a thumb on it. */
+  | { kind: 'leftHalf' };
+
+export interface Control {
+  action: string;
+  keyboard: { words: string; picture?: ControlPicture };
+  touch: { words: string; picture?: ControlPicture };
+}
+
+export const CONTROLS: Control[] = [
+  {
+    action: 'Walk',
+    keyboard: {
+      words: 'WASD or arrow keys',
+      picture: { kind: 'keys', groups: [['W', 'A', 'S', 'D'], ['↑', '←', '↓', '→']] },
+    },
+    touch: { words: 'Drag anywhere on the left half', picture: { kind: 'leftHalf' } },
+  },
+  {
+    action: 'Hear Reginald again',
+    keyboard: { words: 'Click Reginald' },
+    touch: { words: 'Tap Reginald' },
+  },
+];

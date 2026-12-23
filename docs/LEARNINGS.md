@@ -25,9 +25,12 @@ What worked, what didn't, and prompts worth reusing.
 - Fingers down do not count as a tap on a touch screen, so sound has to be woken when the finger lifts.
 - Maude has her lamp behind her half the time, and then she is a black shape. A small shadowless light on the camera's side of her, like a photographer's white card, brings her back.
 - At 12 poses a second a fast walk only gets four poses per cycle. Matching her speed to her stride makes those four the ones that read best: two contacts, two passes.
+- Her first walk bobbed about six times a second, which played as too busy. A longer stride with a wider leg swing slowed the bob by a sixth at the same walking speed. Avoid exactly five poses per cycle: one foot then always gets more poses than the other, and she limps.
 - Lay the poses out in a row on one picture to check a walk. Playing it hides the bad ones.
 - When the camera follows one character, check that anyone else who speaks is still in the picture. Reginald lost his head in landscape until the camera learned to look between the two.
 - GitHub's test machines can be five times slower than ours. Browser tests should jump to a moment, not wait for it to play.
+
+- A thumb that only works on half the screen looks like a fault unless the game says so. Show where to touch, not only what it does.
 
 ## Prompts: before and after
 

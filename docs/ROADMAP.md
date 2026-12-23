@@ -16,6 +16,7 @@ opens on the iPad from the public link.
 | 1.3 | A door with a latch in one wall (closed, does nothing yet) | Stage 0 | A |
 | 1.4 | The lantern hangs by the door, glowing | Stage 0 | A |
 | 1.5 | The chosen Maude walks with keyboard and touch; poses step 12 times a second, with a switch to compare stepped position | 1.1 | B |
+| 1.5b | A paper tag that unfolds to remind you of the controls | 1.5 | B |
 | 1.6 | The camera follows her smoothly | 1.5 | C |
 | 1.7 | Peck picks up and puts down the lantern; its light follows her | 1.4, 1.5 | C |
 | 1.8 | The door opens only with an empty beak, onto the dark farm | 1.3, 1.7 | D |

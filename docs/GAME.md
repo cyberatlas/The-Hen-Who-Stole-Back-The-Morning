@@ -1,0 +1,289 @@
+# The Hen Who Stole Back the Morning
+
+Dec 23, 2026 · @Cyberatlas
+
+## The game in brief
+
+Maude is a small, stubborn red hen. One winter night the sun doesn’t come up, so she picks up a lantern in her beak and goes to get the morning back.
+
+It is a storybook adventure that runs in a browser. You explore a farm at night, solve puzzles with light, sneak past things with teeth, and pull off one heist. Everything looks built by hand from paper, felt and wax, and moves like stop motion.
+
+**Three rules for every decision**
+
+1. **One beak.** Maude can carry one thing at a time. If she wants the key, she has to put down the light.
+2. **Funny first, spooky second.** The night is strange and a little menacing, never cruel. Even the predators have opinions and bad manners.
+3. **Handmade everywhere.** If it couldn’t sit on a craft table, it doesn’t belong on screen.
+
+**Left out on purpose:** combat, health bars, skill trees, a huge open map and recorded dialogue. Each one costs a lot of work and would pull the game away from those three rules.
+
+## Story
+
+The secret at the center of the story is that morning is an egg. Each night it rests on the hill at the edge of the farm, and each dawn it hatches. Tonight someone has taken it, and it is going cold.
+
+That makes a hen the right hero. Maude is broody: she sits on everything, including doorknobs and a potato, and has never hatched a thing. The flock teases her for it. In the end it is the only skill that matters.
+
+**The story in seven beats**
+
+1. **No sunrise.** The rooster crows and nothing happens. He crows again, louder. The flock decides to wait. Maude doesn’t.
+2. **A trail.** Small handprints in the snow lead away from the hill, with flecks of gold in them.
+3. **A colder world.** The farther she goes, the more the night has settled in. Ponds have frozen, the owl hunts without stopping, and candles have become money.
+4. **The thief.** Pockets the raccoon admits to taking the egg. He was paid in candles and had no idea what it was. He is sorry, mostly.
+5. **The buyer.** Mr. Tallow, a mink who makes candles, keeps the egg in a glass lamp in the old grain elevator. A longer night is good for business.
+6. **The heist.** Maude and the friends she has made steal the morning back.
+7. **The hill.** The egg is out, but it has gone cold. Nobody can fix it, light it or frighten it into hatching. Maude sits down on it, in the wind, and waits.
+
+**The ending.** The player’s last action is to hold still. One by one the others come up the hill and lean in, Tallow last of all. He never wanted the money. He has been cold his whole life, and the egg was the first warm thing he ever owned. Maude lifts a wing and makes room. Then the shell cracks, and the game shows full daylight for the first time.
+
+**What it’s about:** patience is a kind of courage, and the odd thing you are teased for may be the thing you are for.
+
+## Characters
+
+Every friend Maude makes joins the heist, so each one needs a skill, a flaw and a voice. Names other than Maude’s are placeholders.
+
+**Maude** is a Rhode Island Red, drawn from one of our own hens: a warm chestnut body with a darker red-brown neck, pale tips on the tail, a few small white flecks and one white streak on the wing, a red face, comb and wattles, a horn-yellow beak and pale yellow legs. Her comb sits slightly crooked and she looks stubborn.
+
+| Character | Who they are | What they bring | Running joke |
+| --- | --- | --- | --- |
+| Maude | A red hen, broody and impossible to argue with | The player | Tries to sit on every round object |
+| Reginald | The rooster, sure that he makes the sun rise | Keeps the coop going; crows on cue in the heist | Is having a professional crisis |
+| Wick | A small moth who lives by the lantern | Hints, by drifting toward what matters | Flies into the glass mid-sentence |
+| The Aunties | Three hens on the top roost | Advice and gossip in the coop | Agree with each other about different things |
+| Soot | A retired barn cat | Knows every way in and out | Insists it isn’t dinnertime until morning |
+| Colonel Brant | A goose who guards the frozen creek | Noise, and a lot of it | Asks for paperwork |
+| June | A possum with stage fright | Teaches Maude to play dead | Faints at good news too |
+| Pockets | A raccoon, and the thief | Opens locks | Returns things you didn’t know were missing |
+| The Owl | Large, quiet and very hungry | The early danger; later a lookout | Always polite about it |
+| Mr. Tallow | A mink in a coat of candle wax | Has the morning | Counts candles when he is nervous |
+
+**Writing rules**
+
+- Two short lines per speech bubble, at most.
+- Characters speak in soft mumbles and clucks, with the words on a paper card.
+- Nobody explains the theme out loud.
+
+## How it plays
+
+The whole game grows out of one problem: Maude needs light to go anywhere, and carrying it uses up her only beak.
+
+**Controls**
+
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Walk | WASD or arrow keys | Left thumb, anywhere on the left half |
+| Peck: pick up, put down, talk, use | E or Enter | Right button |
+| Hop (flutter from Chapter 3) | Space | Upper right button |
+| Cluck: call a friend, distract an enemy | Q | Small right button |
+
+**Light and warmth**
+
+- Lamps, stoves and windows are warm. Snow and wind are cold.
+- Away from warmth, Maude slowly puffs up and frost creeps in at the edges of the screen. This replaces a health bar.
+- If she gets too cold or is caught, a friend carries her back to the last lamp. She loses a few steps and nothing else.
+- A lantern on the ground keeps shining. Most puzzles are about where to leave it.
+- When a friend carries Maude back, the lantern comes back too, so nobody gets stuck.
+
+**Peck with a full beak.** If something within reach takes what she is carrying, she uses it on that. Otherwise she puts it down.
+
+**The basic puzzle.** The key is across a dark room. Take the lantern and you can’t carry the key; leave it and you can’t see. So put the lantern where its light reaches the key, walk to the edge of the glow, and come back along your own light. Later puzzles add mirrors, moving lights and creatures drawn to the lantern.
+
+**One new move per chapter**
+
+| Move | Use on its own | Combined with the lantern |
+| --- | --- | --- |
+| Scratch | Dig up what the snow has covered | Uncover ice that carries light |
+| Flutter | Glide from high places | Cross a gap toward a light left on the far side |
+| Play dead | Predators lose interest | Leave the light as bait, then drop |
+| Puff up | Look twice the size; push things | Throw a huge shadow on the wall |
+| Brood | Warm something by sitting still | Used once, at the end, when the lantern is out |
+
+**Collectibles: remembered mornings.** Painted wooden eggs are hidden in every chapter. Each one opens into a tiny paper scene of a morning somebody misses. Back at the coop, each egg lights one small window, so the hub grows brighter as you play. This also makes a natural gallery for making-of art.
+
+**Minigames.** One short, silly game per chapter, replayable from the coop: sledding on a grain scoop, hide-and-seek in the hayloft, and a cup-shuffling game against Pockets, who cheats.
+
+## World and chapters
+
+The world is one small Midwestern farm and the land around it, seen from hen height. That makes it feel huge, and it stays small enough to build.
+
+*Diagram: Each place teaches one move, and the hill needs the last one (the farm at night · hub, seven chapters, daylight)*
+
++ The Coop (hub) · Warm, safe, always open · Hints, minigames, egg shelf · Reginald and the Aunties
++ 1\. The Yard · Gets the lantern · Fence, woodpile, old truck · Meets Wick and Soot
++ 2\. The Stubble · Learns to scratch · Cut corn, scarecrow, snow · Hunted by the Owl
++ 3\. The Frozen Creek · Learns to flutter · Ice, culvert, leaning willow · Meets Colonel Brant
++ 4\. The Old Barn · Learns to play dead · Hayloft, stalls, loose boards · Meets June
++ 5\. The Night Market · Learns to puff up · Stalls under a rail bridge · Catches Pockets
++ 6\. The Candleworks · Uses every move so far · The old grain elevator · The heist on Mr. Tallow
++ 7\. The Hill · Broods, and waits · Wind, snow and one cold egg · Everyone comes
++ Morning · The farm in full daylight · Free to explore afterward
++ The Coop (hub) → 1. The Yard
++ 1\. The Yard → 2. The Stubble
++ 2\. The Stubble → 3. The Frozen Creek
++ 3\. The Frozen Creek → 4. The Old Barn
++ 4\. The Old Barn → 5. The Night Market
++ 5\. The Night Market → 6. The Candleworks
++ 6\. The Candleworks → 7. The Hill
++ 7\. The Hill → Morning
+
+Maude can always return to the coop. Each finished chapter opens a shortcut to it.
+
+| Chapter | Goal | The moment people remember |
+| --- | --- | --- |
+| 1. The Yard | Light the porch lamp and find the first handprint | The coop door opens on the whole dark farm |
+| 2. The Stubble | Follow the prints across open snow without being caught | The Owl’s shadow crosses the field, and everything holds its breath |
+| 3. The Frozen Creek | Get over the ice past Colonel Brant | Looking down through clear ice at a lantern someone dropped |
+| 4. The Old Barn | Climb to the loft for a view of the lights beyond | Lying perfectly still while something sniffs her |
+| 5. The Night Market | Find who sold the handprints’ gold | A hundred tiny stalls, each lit by one candle |
+| 6. The Candleworks | Steal the morning back, one friend at a time | Everything goes wrong, and Reginald crows |
+| 7. The Hill | Warm the egg | Holding still |
+
+### Chapter 1, step by step
+
+This is the first full chapter to build, so it needs to teach everything without a tutorial screen.
+
+1. **The coop.** Reginald crows at the dark. Maude gets off her potato. The player learns to walk and peck.
+2. **The lantern.** It hangs by the door. Picking it up shows the main idea: the light follows her, and her beak is full.
+3. **The door.** The latch needs a beak. She has to put the lantern down to open it.
+4. **The yard.** Cold for the first time. Warm spots lead across: the water heater, the porch and, once Maude has warmed it, the truck hood.
+5. **The woodpile.** The jar of oil for the porch lamp is behind it, too dark to see. This is the basic lantern puzzle.
+6. **Soot.** The cat blocks the porch steps. He wants a warm spot on the truck, but the hood is cold. Maude leaves the lantern there to warm it, and it stays warm after she takes the lantern back.
+7. **The porch lamp.** She fills it and lights it from the lantern. The yard glows, and gold-flecked handprints appear, leading out to the field.
+
+## Look and sound
+
+The goal is a tabletop set filmed with a real camera: puppets that move in steps, inside a world where the light and the camera move smoothly.
+
+**Art rules**
+
+1. **Puppets step, the camera glides.** Characters change pose about 12 times a second. The camera, fog and lamp flicker run at full speed. That contrast sells the effect.
+2. **Maude’s body steps, her position doesn’t.** If her movement also jumps in steps, the controls will feel late. Test both versions in the first room.
+3. **Nothing bends that wouldn’t bend on a table.** Characters are made of rigid paper and felt pieces joined by pins. Faces change by swapping eye and beak cards.
+4. **Every pose is slightly different.** Texture and outline shift a little with each new pose, as if someone had touched the puppet.
+5. **Gold belongs to the morning.** No other object is truly gold. When the player sees gold, it matters.
+6. **One warm light, one cold world.** Each scene has one main lamp, and everything beyond it fades to blue.
+
+Rule 3 is also practical. Paper joints avoid the bending and stretching problems that [another Claude Code game](https://tympanus.net/codrops/2026/12/16/3d-chess-game-threejs-webgpu/) ran into with automatically rigged characters.
+
+**Materials**
+
+| Thing | Made of |
+| --- | --- |
+| Hens | Felt body, layered paper feathers, wire feet |
+| Snow | Torn cotton and sugar sparkle |
+| Trees and corn | Rolled brown paper, corrugated card |
+| Ice | Clear plastic wrap over painted blue card |
+| Candles and Mr. Tallow | Real-looking wax, with thumbprints |
+| Buildings | Balsa and cardboard, with visible glue |
+
+**Colors:** ink blue and lilac snow for the night, amber for lamps, barn red for home, and gold only for the morning.
+
+**Sound**
+
+- A small, slightly out-of-tune band: plucked strings, a music box, a bass clarinet for Mr. Tallow.
+- Music thins out as Maude gets cold, and returns near warmth.
+- Handmade effects: paper rustles, felt taps, a cork for footsteps.
+- After the egg hatches, the first sound is ordinary birdsong.
+
+**Things to make yourself.** These would make the game unmistakably yours, and a phone is enough:
+
+- Record your own hens clucking, and boots in snow.
+- Photograph felt, straw, cardboard, wood grain and feathers in flat light, to use as textures.
+- Build one real Maude from paper or felt. It is the best art reference Claude could have, and good material for showing the project off.
+
+## Stages
+
+Every stage ends with something you can send to a friend. If a stage doesn’t pass its test, fix it or cut something before adding more.
+
+| Stage | What gets built | Ready to move on when |
+| --- | --- | --- |
+| 0. Setup | Repository, project rules, automatic checks, a public link | An empty room opens on the iPad from that link |
+| 1. One room | The coop: Maude, the lantern, one lamp, one door | A screenshot makes someone ask what it is, and walking around is fun by itself |
+| 2. Chapter 1 | The Yard, Soot, warmth and cold, first music, title screen | We play it start to finish from the public link and never need to be told what to do. This is the first public release |
+| 3. The loop | Coop hub, saving, Chapters 2 and 3, first minigame, egg shelf | Adding a chapter means adding content, with little new code |
+| 4. The middle | Chapters 4 and 5, June, Pockets, the Night Market | The market feels busy and still runs smoothly on the iPad |
+| 5. The ending | The heist, the hill, daylight | Someone goes quiet at the hill |
+| 6. Extras | Making-of gallery, gamepad, translations, two-player lantern mode | Only if it is still fun to work on |
+
+**Rules for growing it**
+
+- Finish and polish Chapter 1 before starting Chapter 2. It sets the quality for everything after it.
+- New ideas go into a parking list. They wait until the current stage has passed.
+- Each chapter adds one place, one move, one friend and one minigame. A second of any of these needs a reason.
+- The Hill can be prototyped early with plain shapes, because the whole story depends on that moment working.
+
+**The goal for now:** a finished, playable Chapter 1 (Stages 0 to 2) in two days, counted from December 23, 2026. It is a goal, not a limit: quality comes first. If time runs short, cut title screen polish first, then music that changes with the cold. Keep the lantern puzzle, Soot and the handprints.
+
+Minigames, remembered mornings and saving wait for Stage 3, so until then a reload restarts Chapter 1.
+
+The game is for one player. Two-player lantern mode stays parked.
+
+## Technical plan
+
+Build it as a web game with Three.js, so it runs on the iPad and phone now and anyone can play it from a link.
+
+| Area | Choice | Why |
+| --- | --- | --- |
+| Engine | Three.js, with TypeScript and Vite | Plays in a browser; familiar if you know web development |
+| Graphics | Three.js WebGPU renderer, falling back to WebGL 2 | One set of code covers new and older browsers; both must look right |
+| Collisions | Simple circles and boxes, written by hand | A physics engine is more than a walking hen needs |
+| Characters | Rigid pieces built in code, joined at pins | Fits the art style and avoids rigging trouble |
+| Levels and dialogue | Data files, separate from the code | New chapters become content, not rewrites |
+| Saving | The browser’s local storage | No server or accounts |
+| Hosting | GitHub Pages | Free for a public repository, and gives a link to share |
+
+Godot is the alternative. Look at it again after Stage 3, if arranging levels without a visual editor has become the slow part.
+
+**Repository layout**
+
+```text
+AGENTS.md            rules every AI session reads
+CLAUDE.md            one line: @AGENTS.md
+README.md            what it is, a GIF, the play link, how it was made
+docs/
+  GAME.md            this document
+  ROADMAP.md         the current stage, broken into small tasks
+  PARKING.md         ideas for later
+  LEARNINGS.md       what worked, what didn't
+  ASSETS.md          every outside file: source, license, link
+src/
+  core/              game loop, input, saving
+  puppet/            joints, poses, stepped animation
+  light/             lantern, warmth, fog
+  rooms/             one folder per place
+  story/             dialogue and events
+public/              sounds and textures
+tests/
+```
+
+**Testing**
+
+- Ordinary tests cover the rules: warmth, one beak, saving, puzzle states.
+- A browser test loads each room, walks Maude to the exit and takes a screenshot.
+- The game exposes its state in test mode, so checks can read where Maude is instead of guessing from pixels.
+- Cloud test machines have no graphics card. Their screenshots catch a black screen or a missing hen. Judge beauty and speed on the iPad.
+
+**Device:** an iPad on the newest iPadOS. Keep the WebGL 2 fallback anyway. Add `?debug=1` to the address to see which one is drawing, and `?webgl=1` to force the fallback.
+
+**Sound** is generated in code for now. Recordings of our own hens can replace it at any time.
+
+**Starting limits for the iPad**, to adjust after testing: one light that casts shadows (the main lamp; other warm spots are simple glows), screen resolution capped at 2x, background blur drawn at half size.
+
+**Outside art and sound:** prefer CC0 sources such as Kenney, Poly Haven and ambientCG, and record each file in ASSETS.md. Check the license on each download. Avoid anything marked non-commercial or no redistribution, because a public repository shares the files themselves.
+
+**Security:** the game needs no secret keys, so none should ever be in the repository. Keep dependencies few, commit the lockfile, and read any change to workflows or package.json with extra care.
+
+## Working with Claude
+
+Claude writes all the code, including Maude’s walk and the camera. The person directing plays the previews, gives notes and merges. There are no coding lessons or quizzes. The working rules and the definition of done are in [AGENTS.md](../AGENTS.md), and the task list is in [ROADMAP.md](ROADMAP.md).
+
+- Before Maude is animated, show three versions side by side and wait for a choice.
+- Small changes that are easy to undo: make them and say so. Bigger ones (story, look, tools, scope, how we work): say what, why and the cost, and decide together.
+- Use Sonnet where it does the job well and Opus where it is needed. Never lower quality to save usage.
+- **Say how it was made.** A short README section on what was directed, what Claude wrote and what was made by hand.
+
+## Decisions made
+
+- **The hen** is Maude, a Rhode Island Red (see Characters).
+- **How spooky:** fine for a brave eight-year-old, with one or two real shivers.
+- **License:** MIT for the code, Creative Commons Attribution 4.0 for art, story and sound.
+- **Mr. Tallow** keeps his place on the hill.
+- **Two-player lantern mode** stays parked.

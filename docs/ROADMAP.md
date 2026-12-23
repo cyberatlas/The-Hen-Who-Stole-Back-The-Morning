@@ -1,0 +1,45 @@
+# Roadmap
+
+Each task changes one visible thing and is one pull request. Tasks in the same
+**wave** can be built at the same time; a wave starts when the one before it is
+merged, unless a task says it needs less.
+
+Stage 0 (the empty lamp-lit room, checks and public link) passes when the room
+opens on the iPad from the public link.
+
+## Stage 1: one room, the coop
+
+| # | Task (what you see) | Needs | Wave |
+| --- | --- | --- | --- |
+| 1.1 | Three versions of Maude side by side on a test page. **You choose one.** | Stage 0 | A |
+| 1.2 | The coop is dressed: roosts, nest boxes, the potato | Stage 0 | A |
+| 1.3 | A door with a latch in one wall (closed, does nothing yet) | Stage 0 | A |
+| 1.4 | The lantern hangs by the door, glowing | Stage 0 | A |
+| 1.5 | The chosen Maude walks with keyboard and touch; poses step 12 times a second, with a switch to compare stepped position | 1.1 | B |
+| 1.6 | The camera follows her smoothly | 1.5 | C |
+| 1.7 | Peck picks up and puts down the lantern; its light follows her | 1.4, 1.5 | C |
+| 1.8 | The door opens only with an empty beak, onto the dark farm | 1.3, 1.7 | D |
+| 1.9 | Reginald crows at the dark, and Maude gets off her potato | 1.2, 1.5 | D |
+
+Stage 1 passes when a screenshot makes someone ask what it is, and walking
+around is fun by itself.
+
+## Stage 2: Chapter 1, the yard
+
+| # | Task (what you see) | Needs | Wave |
+| --- | --- | --- | --- |
+| 2.1 | The yard at night: fence, woodpile, old truck, porch, snow | Stage 1 | E |
+| 2.2 | Soot, standing and talking on a paper card | Stage 1 | E |
+| 2.3 | A title screen | Stage 1 | E |
+| 2.4 | First music and handmade sound effects, generated in code | Stage 1 | E |
+| 2.5 | Warm and cold: Maude puffs up, frost creeps in, a friend carries her back | 2.1 | F |
+| 2.6 | The woodpile puzzle: find the oil jar with a lantern left behind | 2.1 | F |
+| 2.7 | Wick drifts toward what matters | 2.1 | F |
+| 2.8 | The lantern warms the truck hood, and Soot moves off the steps | 2.2, 2.5 | G |
+| 2.9 | Filling and lighting the porch lamp reveals the gold handprints | 2.6, 2.8 | H |
+| 2.10 | Music thins with the cold and returns near warmth | 2.4, 2.5 | G |
+
+Stage 2 passes when we play Chapter 1 start to finish from the public link and
+never need to be told what to do.
+
+If time runs short, cut title screen polish (2.3) first, then 2.10.

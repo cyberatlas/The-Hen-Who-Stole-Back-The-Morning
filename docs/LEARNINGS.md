@@ -27,6 +27,7 @@ What worked, what didn't, and prompts worth reusing.
 - At 12 poses a second a fast walk only gets four poses per cycle. Matching her speed to her stride makes those four the ones that read best: two contacts, two passes.
 - Lay the poses out in a row on one picture to check a walk. Playing it hides the bad ones.
 - When the camera follows one character, check that anyone else who speaks is still in the picture. Reginald lost his head in landscape until the camera learned to look between the two.
+- GitHub's test machines can be five times slower than ours. Browser tests should jump to a moment, not wait for it to play.
 
 ## Prompts: before and after
 

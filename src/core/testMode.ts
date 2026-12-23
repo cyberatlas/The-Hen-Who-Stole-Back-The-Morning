@@ -34,7 +34,7 @@ export interface TestTools {
   state(): GameState;
   /** Starts Reginald's crow. */
   crow(): boolean;
-  /** Freezes Reginald's scene at a number of seconds. */
+  /** Freezes Reginald's scene at a number of seconds, with the camera already on him. */
   holdCrow(seconds: number): void;
 }
 

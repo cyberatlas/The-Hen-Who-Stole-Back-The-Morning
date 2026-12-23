@@ -136,7 +136,13 @@ async function start(): Promise<void> {
         reginald: { beat: reginald.beat, pose: reginald.pose, words: reginald.words?.lines.slice() ?? [], heard: reginald.heard },
       };
     };
-    exposeGame({ state, crow: () => reginald.crow(), holdCrow: (at) => reginald.hold(at) });
+    const holdCrow = (at: number): void => {
+      reginald.hold(at);
+      // Long enough for the camera to be there already, so a slow machine need not wait.
+      attention.turn(true, 60);
+      follow.update(attention.between(maude.motion.spot, stage), maude.motion.velocity, 60);
+    };
+    exposeGame({ state, crow: () => reginald.crow(), holdCrow });
   }
 }
 

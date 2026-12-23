@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { palette } from '../../light/palette';
 import { box, card, random, uneven } from '../craft';
+import { buildDoor, type Door } from './door';
 import { buildNest, buildNestBoxes, buildRoosts } from './furniture';
 import { layout } from './layout';
 
@@ -9,6 +10,7 @@ export interface Room {
   scene: THREE.Scene;
   lamp: THREE.PointLight;
   lampRest: number;
+  door: Door;
   /** Corners of everything that must stay on screen. */
   corners: THREE.Vector3[];
 }
@@ -104,6 +106,11 @@ export function buildRoom(): Room {
       board.position.y = height / 2;
     }
   }
+  // Leave a gap in the back wall for the door.
+  const doorway = back.children.filter((board) => Math.abs(board.position.x - layout.door.position[0]) < layout.door.width / 2);
+  back.remove(...doorway);
+  const door = buildDoor(layout.door);
+  scene.add(door.group);
   back.position.z = -FLOOR / 2 - 0.09;
   side.position.x = -FLOOR / 2 - 0.09;
   side.rotation.y = Math.PI / 2;
@@ -143,5 +150,5 @@ export function buildRoom(): Room {
     new THREE.Vector3(-edge, 2.5, edge),
     new THREE.Vector3(-edge, -0.1, edge),
   ];
-  return { scene, lamp, lampRest, corners };
+  return { scene, lamp, lampRest, door, corners };
 }

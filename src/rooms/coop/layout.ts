@@ -23,6 +23,14 @@ export interface Nest {
   radius: number;
 }
 
+export interface DoorPlace {
+  position: [number, number, number];
+  width: number;
+  height: number;
+  /** Within reach of a hen's beak. */
+  latchHeight: number;
+}
+
 export const layout = {
   floor: 8,
   lamp: [0.5, 2.35, 0.5] as [number, number, number],
@@ -38,6 +46,8 @@ export const layout = {
   } satisfies Roosts as Roosts,
   /** Along the side wall, open towards the room. */
   nestBoxes: { position: [-3.95, 0, 1.0], count: 3, width: 1.15, height: 1.0, depth: 1.05 } satisfies NestBoxes as NestBoxes,
+  /** In the back wall. It replaces the two wall boards behind it. */
+  door: { position: [1.818, 0, -4.09], width: 1.2, height: 1.62, latchHeight: 0.8 } satisfies DoorPlace as DoorPlace,
   /** Maude's own nest, with the potato in it. */
   nest: { position: [-1.2, 0.07, 0.75], radius: 0.6 } satisfies Nest as Nest,
 };

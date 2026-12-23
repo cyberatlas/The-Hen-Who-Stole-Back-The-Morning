@@ -13,6 +13,11 @@ export const palette = {
   shade: 0x3b2a26,
   potato: 0xb58d72,
   sprout: 0xb4c09a,
+  doorBlue: 0x66788c,
+  doorTrim: 0x8d97a3,
+  paleWood: 0xcdb8a4,
+  yarn: 0xb8322a,
+  pin: 0x8b8791,
   russet: 0xa3583a,
   tin: 0x3a3440,
 } as const;

@@ -5,6 +5,7 @@ import { ControlsTag } from './core/controlsTag';
 import { frameSeconds } from './core/loop';
 import { readParams } from './core/params';
 import { Input } from './core/input';
+import { paperBehind } from './core/paper';
 import { exposeState } from './core/testMode';
 import { flicker } from './light/flicker';
 import { Hen } from './puppet/hen';
@@ -130,6 +131,7 @@ function addCompareButton(maude: Hen): void {
   });
   label();
   document.body.append(button);
+  paperBehind(button, 'slip');
 }
 
 start().catch((error: unknown) => {

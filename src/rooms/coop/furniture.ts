@@ -1,0 +1,178 @@
+import * as THREE from 'three/webgpu';
+import { palette } from '../../light/palette';
+import { box, card, random, rod, uneven } from '../craft';
+import type { Nest, NestBoxes, Roosts } from './layout';
+
+/** Three poles climbing towards the wall, on two leaning cardboard rails. */
+export function buildRoosts({ position, width, poles }: Roosts): THREE.Group {
+  const rand = random(31);
+  const group = new THREE.Group();
+  group.position.set(...position);
+
+  const low = poles[0];
+  const high = poles[poles.length - 1];
+  const rise = high.height - low.height;
+  const run = low.out - high.out;
+  const lean = Math.atan2(run, rise);
+  // The rails carry on past the lowest pole to the floor, and a little past the top.
+  const foot = low.height / Math.cos(lean);
+  const railLength = foot + Math.hypot(rise, run) + 0.16;
+  for (const end of [-1, 1]) {
+    const rail = box(0.09, railLength, 0.17, uneven(palette.cardboard, rand));
+    const middle = railLength / 2 - foot;
+    rail.position.set(
+      end * (width / 2 - 0.22),
+      low.height + Math.cos(lean) * middle,
+      low.out - Math.sin(lean) * middle,
+    );
+    rail.rotation.x = -lean;
+    group.add(rail);
+  }
+
+  for (const { height, out } of poles) {
+    const pole = rod(width + (rand() - 0.5) * 0.16, 0.062, uneven(palette.bark, rand));
+    pole.position.set((rand() - 0.5) * 0.06, height + 0.08, out + 0.06);
+    pole.rotation.set(0, (rand() - 0.5) * 0.03, Math.PI / 2 + (rand() - 0.5) * 0.03);
+    group.add(pole);
+  }
+  return group;
+}
+
+/** A row of open boxes under one sloping lid, each with straw and a front lip. */
+export function buildNestBoxes({ position, count, width, height, depth }: NestBoxes): THREE.Group {
+  const rand = random(47);
+  const group = new THREE.Group();
+  group.position.set(...position);
+  // Built facing +z, then turned to face into the room.
+  group.rotation.y = Math.PI / 2;
+
+  const wood = () => uneven(palette.cardboard, rand);
+  const lift = 0.22;
+  const total = count * width;
+  const front = height * 0.86;
+
+  const base = box(total + 0.1, 0.07, depth, wood());
+  base.position.set(0, lift, depth / 2);
+  const back = box(total, height, 0.05, card(palette.shade));
+  back.position.set(0, lift + height / 2, 0.04);
+  group.add(base, back);
+
+  for (let i = 0; i <= count; i++) {
+    const x = -total / 2 + i * width;
+    const wall = box(0.07, front, depth - 0.06, wood());
+    wall.position.set(x, lift + front / 2, depth / 2);
+    const leg = box(0.12, lift, 0.12, wood());
+    leg.position.set(x * 0.97, lift / 2, depth - 0.12);
+    group.add(wall, leg);
+  }
+
+  for (let i = 0; i < count; i++) {
+    const x = -total / 2 + (i + 0.5) * width;
+    const lip = box(width - 0.05, 0.24 + rand() * 0.04, 0.06, uneven(palette.balsa, rand));
+    lip.position.set(x, lift + 0.14, depth + 0.01);
+    lip.rotation.z = (rand() - 0.5) * 0.05;
+    const bed = strawRing(0.36, 90, rand);
+    bed.position.set(x, lift + 0.12, depth * 0.55);
+    group.add(lip, bed);
+  }
+
+  // Two lid boards that don't quite line up.
+  const slope = Math.atan2(height - front, depth);
+  for (const [z, w] of [[0.27, total + 0.2], [0.82, total + 0.26]] as const) {
+    const lid = box(w, 0.06, 0.6, uneven(palette.barnRed, rand));
+    lid.position.set((rand() - 0.5) * 0.05, lift + height - Math.tan(slope) * z + 0.05 + (z > 0.5 ? 0.03 : 0), z);
+    lid.rotation.set(slope, (rand() - 0.5) * 0.02, 0);
+    group.add(lid);
+  }
+  return group;
+}
+
+/** Loose straw heaped in a ring with a hollow in the middle. */
+function strawRing(radius: number, count: number, rand: () => number): THREE.InstancedMesh {
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.34, 0.012, 0.022), card(palette.straw), count);
+  const piece = new THREE.Object3D();
+  piece.rotation.order = 'YXZ';
+  for (let i = 0; i < count; i++) {
+    const angle = rand() * Math.PI * 2;
+    const across = rand();
+    const heap = Math.sin(across * Math.PI);
+    const r = radius * (0.5 + across * 0.6);
+    piece.position.set(Math.cos(angle) * r, 0.01 + rand() * heap * radius * 0.42, Math.sin(angle) * r);
+    // Mostly wound round the ring, with some sticking out.
+    piece.rotation.set((rand() - 0.5) * 0.5, Math.PI / 2 - angle + (rand() - 0.5) * 1.1, (rand() - 0.5) * 0.5);
+    piece.scale.setScalar(0.7 + rand() * 0.6);
+    piece.updateMatrix();
+    mesh.setMatrixAt(i, piece.matrix);
+  }
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+/** Maude's nest: straw, a few of her feathers, and the potato she is hatching. */
+export function buildNest({ position, radius }: Nest): THREE.Group {
+  const rand = random(83);
+  const group = new THREE.Group();
+  group.position.set(...position);
+  group.add(strawRing(radius, 260, rand));
+
+  const potato = buildPotato();
+  potato.position.y = 0.2;
+  potato.rotation.set(0.1, 0.5, 0.12);
+  group.add(potato);
+
+  const feather = featherShape();
+  for (const [angle, distance] of [[0.5, 1.5], [2.3, 1.25], [5.3, 1.45]] as const) {
+    const paper = uneven(palette.russet, rand);
+    paper.side = THREE.DoubleSide;
+    const mesh = new THREE.Mesh(feather, paper);
+    mesh.position.set(Math.cos(angle) * radius * distance, 0.05, Math.sin(angle) * radius * distance);
+    mesh.rotation.set(-Math.PI / 2 + 0.12, 0, rand() * Math.PI * 2);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+  return group;
+}
+
+/** A lumpy felt potato with eyes and two hopeful sprouts. */
+function buildPotato(): THREE.Group {
+  const potato = new THREE.Group();
+  const shape = new THREE.SphereGeometry(1, 40, 28);
+  const points = shape.getAttribute('position') as THREE.BufferAttribute;
+  const point = new THREE.Vector3();
+  for (let i = 0; i < points.count; i++) {
+    point.fromBufferAttribute(points, i);
+    const lump = 1 + 0.07 * Math.sin(point.x * 3.1 + 1) * Math.cos(point.z * 2.7) + 0.05 * Math.sin(point.y * 4.3 + point.x * 2);
+    point.multiplyScalar(lump);
+    points.setXYZ(i, point.x * 0.4, point.y * 0.29, point.z * 0.3);
+  }
+  shape.computeVertexNormals();
+  const body = new THREE.Mesh(shape, card(palette.potato));
+  body.castShadow = true;
+  body.receiveShadow = true;
+  potato.add(body);
+
+  const dark = card(palette.shade);
+  for (const [x, y, z] of [[0.18, 0.14, 0.2], [-0.15, 0.19, 0.14], [0.02, 0.04, 0.3], [0.31, 0.07, 0.12]] as const) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), dark);
+    eye.position.set(x, y, z);
+    eye.scale.set(1.4, 0.7, 1);
+    potato.add(eye);
+  }
+  for (const [x, tilt] of [[-0.05, 0.35], [0.06, -0.4]] as const) {
+    const sprout = rod(0.15, 0.016, card(palette.sprout));
+    sprout.position.set(x, 0.34, 0);
+    sprout.rotation.z = tilt;
+    potato.add(sprout);
+  }
+  return potato;
+}
+
+function featherShape(): THREE.ShapeGeometry {
+  const outline = new THREE.Shape();
+  outline.moveTo(0, -0.16);
+  outline.quadraticCurveTo(0.09, -0.02, 0, 0.17);
+  outline.quadraticCurveTo(-0.08, 0, 0, -0.16);
+  return new THREE.ShapeGeometry(outline, 6);
+}

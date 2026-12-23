@@ -31,6 +31,7 @@ What worked, what didn't, and prompts worth reusing.
 - GitHub's test machines can be five times slower than ours. Browser tests should jump to a moment, not wait for it to play.
 
 - A switch behind an address option is easy to miss: the link got opened without it. Things we want compared should show in the preview by themselves.
+- Fading a flat colour turns paper into glass. What still says paper at 30% is the detail: fibres, a pale torn edge, a fold and a small shadow.
 - See-through paper needs pale ink. Dark ink vanishes once the night shows through.
 - Test machines take about a second to draw one picture, so clicks queue behind the drawing. In test mode the game now draws every fifth tick, and the clicking and walking tests run three times faster.
 - A thumb that only works on half the screen looks like a fault unless the game says so. Show where to touch, not only what it does.

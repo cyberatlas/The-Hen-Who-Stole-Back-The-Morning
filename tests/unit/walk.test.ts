@@ -5,7 +5,7 @@ import { dragToPush, keysToPush, STICK_REACH } from '../../src/core/input';
 import { CHOSEN, designs } from '../../src/puppet/designs';
 import { buildMaudeForRoom } from '../../src/puppet/maude';
 import { effortAt, maudePose, Poser, STRIDE } from '../../src/puppet/poses';
-import { Stepper } from '../../src/puppet/stepper';
+import { POSES_PER_SECOND, Stepper } from '../../src/puppet/stepper';
 import { BODY_RADIUS, turnBetween, WALK_SPEED, Walker } from '../../src/puppet/walk';
 import { coopGround } from '../../src/rooms/coop/ground';
 import { layout } from '../../src/rooms/coop/layout';
@@ -116,6 +116,12 @@ describe('her poses', () => {
       expect(lowest).toBeGreaterThan(-0.05);
       expect(lowest).toBeLessThan(0.04);
     }
+  });
+  it('give both feet the same number of poses, so she never limps', () => {
+    const perCycle = (STRIDE / WALK_SPEED) * POSES_PER_SECOND;
+    let right = 0;
+    for (let i = 0; i < 240; i++) if ((i / perCycle) % 1 < 0.5) right += 1;
+    expect(Math.abs(right - 120)).toBeLessThan(8);
   });
   it('rest her legs when she stands', () => {
     expect(effortAt(0)).toBe(0);

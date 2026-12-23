@@ -14,9 +14,13 @@ export interface Pose {
   eyesShut: boolean;
 }
 
-/** Ground covered by one step of each foot, in units of a hen 1 unit tall. */
-export const STRIDE = 0.64;
-const LEG_SWING = 0.62;
+/**
+ * Ground covered by one step of each foot, in units of a hen 1 unit tall. A longer
+ * stride slows her bob without slowing her down. `LEG_SWING` has to grow with it,
+ * or her feet slide.
+ */
+export const STRIDE = 0.76;
+const LEG_SWING = 0.72;
 
 /**
  * One pose of Maude's walk. `travelled` places her feet, `effort` is 0 standing
@@ -49,7 +53,7 @@ export function maudePose(pose: number, travelled: number, effort: number): Pose
   const glance = standingGlance(pose) * (1 - effort);
   return {
     spread: Math.abs(rightLeg.hip),
-    lift: (0.045 * Math.abs(passing) * effort) + nudge(0.004),
+    lift: (0.02 * Math.abs(passing) * effort) + nudge(0.004),
     eyesShut: pose % 41 < 2 || pose % 97 === 50,
     turns: {
       hipRight: [rightLeg.hip, 0, 0], ankleRight: [rightLeg.ankle, 0, 0], footRight: [rightLeg.foot, 0, 0],

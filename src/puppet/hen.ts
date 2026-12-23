@@ -13,7 +13,7 @@ import { Walker } from './walk';
 const FLOOR_HEIGHT = 0.07;
 
 /** Light bounced off a card, held near her on the camera's side so she never turns into a dark blob. */
-const BOUNCE = { color: 0xffb794, strength: 2.4, reach: 3, out: 1.25, height: 0.75 };
+const BOUNCE = { color: 0xffb794, strength: 2, reach: 3, out: 1.25, height: 0.5 };
 
 /** Maude in the game: her body changes pose 12 times a second, her position glides. */
 export class Hen {
@@ -40,6 +40,12 @@ export class Hen {
     const newPose = this.stepper.tick(seconds);
     if (newPose) this.pose();
     if (newPose || !this.stepsPosition) this.place();
+  }
+
+  /** Her real spot and speed, for the camera. It never follows the poses. */
+  get motion(): { spot: { x: number; z: number }; velocity: { x: number; z: number } } {
+    const { spot, velocity } = this.walker;
+    return { spot, velocity };
   }
 
   state(): GameState['maude'] {

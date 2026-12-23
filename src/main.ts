@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
-import { frameCorners } from './core/camera';
+import { framingDistance } from './core/camera';
+import { Follow } from './core/follow';
 import { frameSeconds } from './core/loop';
 import { readParams } from './core/params';
 import { Input } from './core/input';
@@ -13,6 +14,9 @@ import { buildRoom } from './rooms/coop/room';
 const FOV = 30;
 /** Three-quarter view: turned to one side and looking down. */
 const VIEW = new THREE.Vector3(0.62, 0.72, 1).normalize();
+
+/** How much around Maude stays on screen, in units: about two hens each way. */
+const CLOSE = { halfWidth: 2.7, halfHeight: 2.3 };
 
 async function start(): Promise<void> {
   const params = readParams(location.search);
@@ -35,20 +39,21 @@ async function start(): Promise<void> {
   if (params.compare) addCompareButton(maude);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
 
+  const follow = new Follow(maude.motion.spot, 0.55, layout.view);
+  let distance = 1;
+
   function resize(): void {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    const { target, distance } = frameCorners(room.corners, { view: VIEW, fov: FOV, aspect: camera.aspect, margin: 0.06 });
-    camera.position.copy(VIEW).multiplyScalar(distance).add(target);
-    camera.lookAt(target);
     camera.updateProjectionMatrix();
-    // Fog starts just past the room, however far back the camera has to stand.
+    distance = framingDistance({ ...CLOSE, fov: FOV, aspect: camera.aspect });
+    // Fog starts past Maude, so the far walls soften and the night behind them goes blue.
     const fog = room.scene.fog as THREE.Fog;
-    fog.near = distance - 1;
-    fog.far = distance + 14;
+    fog.near = distance + 1.5;
+    fog.far = distance + 16;
   }
   resize();
   new ResizeObserver(resize).observe(canvas);
@@ -61,6 +66,9 @@ async function start(): Promise<void> {
     seconds += step;
     previous = now;
     maude.update(input.push(), step);
+    follow.update(maude.motion.spot, maude.motion.velocity, step);
+    camera.position.copy(VIEW).multiplyScalar(distance).add(follow.target);
+    camera.lookAt(follow.target);
     // Test mode holds the flame still, so screenshots can be compared.
     room.lamp.setLevel(params.test ? 1 : flicker(seconds));
     // The lantern has its own flame, so it never flickers in step with the lamp.
@@ -79,6 +87,7 @@ async function start(): Promise<void> {
     exposeState(() => {
       const fog = room.scene.fog as THREE.Fog;
       const { x, y, z } = camera.position;
+      const onScreen = maude.puppet.root.position.clone().setY(0.5).project(camera);
       const { light } = room.lamp;
       const lantern = room.lantern.group.position;
       return {
@@ -87,6 +96,7 @@ async function start(): Promise<void> {
         backend,
         frame,
         camera: { x, y, z },
+        maudeOnScreen: { x: onScreen.x, y: onScreen.y },
         lamp: { x: light.position.x, y: light.position.y, z: light.position.z, intensity: light.intensity },
         lantern: { x: lantern.x, y: lantern.y, z: lantern.z, intensity: room.lantern.flame.light.intensity },
         maude: maude.state(),

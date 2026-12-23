@@ -19,6 +19,7 @@ What worked, what didn't, and prompts worth reusing.
 - A pale colour that glows turns white on screen. Paint lamp glass deeper than it should look, and put a soft orange haze around it.
 - Maude has her lamp behind her half the time, and then she is a black shape. A small shadowless light on the camera's side of her, like a photographer's white card, brings her back.
 - At 12 poses a second a fast walk only gets four poses per cycle. Matching her speed to her stride makes those four the ones that read best: two contacts, two passes.
+- Her first walk bobbed about six times a second, which played as too busy. A longer stride with a wider leg swing slowed the bob by a sixth at the same walking speed. Avoid exactly five poses per cycle: one foot then always gets more poses than the other, and she limps.
 - Lay the poses out in a row on one picture to check a walk. Playing it hides the bad ones.
 
 ## Prompts: before and after

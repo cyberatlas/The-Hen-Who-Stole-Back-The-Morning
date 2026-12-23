@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { describe, expect, it, vi } from 'vitest';
 import { buildReginald, eyeCards, ROOSTER_HEIGHT, roosterColors, roosterJoints } from '../../src/puppet/reginald';
 import { reginaldPose, setPose } from '../../src/puppet/reginaldPoses';
-import { throats, voice } from '../../src/puppet/reginaldVoice';
+import { voice } from '../../src/puppet/reginaldVoice';
 import { failedCrow } from '../../src/story/failedCrow';
 import { Performance } from '../../src/story/performance';
 
@@ -75,14 +75,14 @@ describe('the failed crow', () => {
   });
 });
 
-describe.each(throats)('his voice, as $name', (throat) => {
+describe('his voice', () => {
   const rate = 44100;
   const beats = ['crow', 'crowLouder', 'mutter'] as const;
   const power = (samples: Float32Array) => samples.reduce((sum, s) => sum + s * s, 0) / samples.length;
 
   it('never clips, starts and ends in silence, and fits its beat', () => {
     for (const name of beats) {
-      const samples = voice(name, rate, throat);
+      const samples = voice(name, rate);
       let peak = 0;
       for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
       expect(peak).toBeLessThanOrEqual(0.96);
@@ -93,11 +93,11 @@ describe.each(throats)('his voice, as $name', (throat) => {
   });
 
   it('is louder the second time', () => {
-    expect(power(voice('crowLouder', rate, throat))).toBeGreaterThan(power(voice('crow', rate, throat)) * 2);
+    expect(power(voice('crowLouder', rate))).toBeGreaterThan(power(voice('crow', rate)) * 2);
   });
 
   it('is not muffled: a good part of it lies above 1,500 hertz', () => {
-    const samples = voice('crow', rate, throat);
+    const samples = voice('crow', rate);
     // A plain high-pass filter, run twice. The first, muffled crow kept 5% here.
     let bright: Float32Array = samples;
     const keep = 1 / (1 + (2 * Math.PI * 1500) / rate);

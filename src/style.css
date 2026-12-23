@@ -128,33 +128,6 @@ body {
   inset: -7px;
 }
 
-/* Three crows to choose from. */
-.crows {
-  display: flex;
-  align-items: center;
-  padding: 2px 6px 2px 14px;
-}
-
-.crows::after {
-  content: none;
-}
-
-.crows button {
-  width: 44px;
-  height: 40px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: 17px/1 Georgia, serif;
-  text-shadow: inherit;
-}
-
-.crows button[aria-pressed='true'] {
-  font-weight: bold;
-  text-decoration: underline 2px;
-  text-underline-offset: 4px;
-}
-
 /* The controls reminder: a paper tag that unfolds. */
 .controls {
   position: fixed;

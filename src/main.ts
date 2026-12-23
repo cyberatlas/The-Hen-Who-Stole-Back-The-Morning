@@ -2,7 +2,6 @@ import * as THREE from 'three/webgpu';
 import { Attention } from './core/attention';
 import { framingDistance } from './core/camera';
 import { Follow } from './core/follow';
-import { addCrowPicker } from './core/crowPicker';
 import { ControlsTag } from './core/controlsTag';
 import { Input } from './core/input';
 import { frameSeconds } from './core/loop';
@@ -60,10 +59,7 @@ async function start(): Promise<void> {
   corner.className = 'corner';
   document.body.append(corner);
   addSoundTag(corner, sound, () => reginald.answer('cluck'));
-  if (params.compare) {
-    addCompareButton(corner, maude);
-    addCrowPicker(corner, (throat) => reginald.tryThroat(throat));
-  }
+  if (params.compare) addCompareButton(corner, maude);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
 
   // The game opens on both of them, because he is about to crow. Tests start on Maude.

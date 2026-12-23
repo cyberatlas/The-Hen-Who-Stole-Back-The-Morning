@@ -37,6 +37,7 @@ What worked, what didn't, and prompts worth reusing.
 - A thumb that only works on half the screen looks like a fault unless the game says so. Show where to touch, not only what it does.
 - An iPad in silent mode mutes sound made in code, though videos still play. That is the player's choice, so the game obeys it and offers a tag to turn sound on anyway (`navigator.audioSession.type`).
 - A sound can be loud and still muffled. Measure how much of it lies between 1,500 and 5,000 hertz: the first crow had almost nothing there. A unit test now checks it.
+- Bright is not the same as open. The second crows had little body below 1,000 hertz and a buzz that never changed, which is a kazoo. The person liked the wobble of the toy trumpet one, so that stayed. A throat needs body from 500 hertz up, a beak that opens and closes during each note, and overtones that waver separately.
 
 ## Prompts: before and after
 

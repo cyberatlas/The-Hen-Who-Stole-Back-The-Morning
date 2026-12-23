@@ -76,8 +76,4 @@ test('the sound tag asks to be heard in silent mode, and takes it back', async (
   await tag.click();
   await expect(tag).toHaveText('Sound: follows the bell');
   expect(await session()).toBe('ambient');
-
-  await page.getByRole('button', { name: 'Crow 2' }).click();
-  await expect(page.getByRole('button', { name: 'Crow 2' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('button', { name: 'Crow 1' })).toHaveAttribute('aria-pressed', 'false');
 });

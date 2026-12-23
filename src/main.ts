@@ -50,7 +50,9 @@ async function start(): Promise<void> {
     seconds += frameSeconds(now, previous);
     previous = now;
     // Test mode holds the flame still, so screenshots can be compared.
-    room.lamp.intensity = room.lampRest * (params.test ? 1 : flicker(seconds));
+    room.lamp.setLevel(params.test ? 1 : flicker(seconds));
+    // The lantern has its own flame, so it never flickers in step with the lamp.
+    room.lantern.flame.setLevel(params.test ? 1 : flicker(seconds * 1.3 + 40));
     renderer.render(room.scene, camera);
     frame += 1;
   });
@@ -65,14 +67,16 @@ async function start(): Promise<void> {
     exposeState(() => {
       const fog = room.scene.fog as THREE.Fog;
       const { x, y, z } = camera.position;
-      const lamp = room.lamp.position;
+      const { light } = room.lamp;
+      const lantern = room.lantern.group.position;
       return {
         ready: frame > 0,
         room: 'coop',
         backend,
         frame,
         camera: { x, y, z },
-        lamp: { x: lamp.x, y: lamp.y, z: lamp.z, intensity: room.lamp.intensity },
+        lamp: { x: light.position.x, y: light.position.y, z: light.position.z, intensity: light.intensity },
+        lantern: { x: lantern.x, y: lantern.y, z: lantern.z, intensity: room.lantern.flame.light.intensity },
         fog: { near: fog.near, far: fog.far },
       };
     });

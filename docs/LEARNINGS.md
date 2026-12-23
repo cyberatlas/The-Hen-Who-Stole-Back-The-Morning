@@ -14,6 +14,7 @@ What worked, what didn't, and prompts worth reusing.
 - Fit the camera to the room's corners, each at its own depth. Fitting a flat width and height cut off the near corner of the floor.
 - Hang the main lamp on the camera's side of whatever matters. With the lamp behind it, the potato was a dark blob.
 - Amber light turns tan into gold. Straw and pale wood need greyer colours than they seem to.
+- A pale colour that glows turns white on screen. Paint lamp glass deeper than it should look, and put a soft orange haze around it.
 
 ## Prompts: before and after
 

@@ -1,6 +1,8 @@
 import * as THREE from 'three/webgpu';
+import { Flame, halo, litPaper } from '../../light/glow';
+import { buildLantern, type Lantern } from '../../light/lantern';
 import { palette } from '../../light/palette';
-import { box, card, random, uneven } from '../craft';
+import { box, card, random, rod, uneven } from '../craft';
 import { buildDoor, type Door } from './door';
 import { buildNest, buildNestBoxes, buildRoosts } from './furniture';
 import { layout } from './layout';
@@ -8,8 +10,9 @@ import { layout } from './layout';
 /** The coop: floor, two walls, furniture, one hanging lamp and fog. */
 export interface Room {
   scene: THREE.Scene;
-  lamp: THREE.PointLight;
-  lampRest: number;
+  /** The main lamp, the one light that casts shadows. */
+  lamp: Flame;
+  lantern: Lantern;
   door: Door;
   /** Corners of everything that must stay on screen. */
   corners: THREE.Vector3[];
@@ -62,10 +65,7 @@ function hangingLamp(): THREE.Group {
   cap.position.y = 0.33;
   const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.07, 8), tin);
   foot.position.y = -0.27;
-  const paper = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.2, 0.2, 0.46, 8),
-    new THREE.MeshBasicMaterial({ color: palette.amberCore, fog: false }),
-  );
+  const paper = litPaper(0.2, 0.46, 8);
   group.add(string, cap, paper, foot);
   for (let i = 0; i < 8; i++) {
     const angle = (i / 8) * Math.PI * 2;
@@ -125,21 +125,34 @@ export function buildRoom(): Room {
 
   scene.add(buildRoosts(layout.roosts), buildNestBoxes(layout.nestBoxes), buildNest(layout.nest));
 
-  const lantern = hangingLamp();
-  lantern.position.set(...layout.lamp);
-  scene.add(lantern);
+  const shade = hangingLamp();
+  shade.position.set(...layout.lamp);
+  const haze = halo(3.0, 0.42);
+  shade.add(haze);
+  scene.add(shade);
 
   // The one main lamp, and the only light that casts shadows.
-  const lampRest = 26;
-  const lamp = new THREE.PointLight(palette.amber, lampRest, 10.5, 1.5);
-  lamp.position.copy(lantern.position);
-  lamp.castShadow = true;
-  lamp.shadow.mapSize.set(1024, 1024);
-  lamp.shadow.camera.near = 0.1;
-  lamp.shadow.bias = -0.002;
-  lamp.shadow.normalBias = 0.03;
-  lamp.shadow.radius = 4;
-  scene.add(lamp);
+  const light = new THREE.PointLight(palette.amber, 1, 10.5, 1.5);
+  light.position.copy(shade.position);
+  light.castShadow = true;
+  light.shadow.mapSize.set(1024, 1024);
+  light.shadow.camera.near = 0.1;
+  light.shadow.bias = -0.002;
+  light.shadow.normalBias = 0.03;
+  light.shadow.radius = 4;
+  scene.add(light);
+  const lamp = new Flame(light, 26, haze);
+
+  // Maude's lantern hangs from a peg. Only the peg belongs to the wall.
+  const [x, y, z] = layout.lanternPeg;
+  const peg = rod(0.34, 0.03, card(palette.paleWood));
+  peg.position.set(x, y - 0.03, z + 0.15);
+  peg.rotation.x = Math.PI / 2 - 0.12;
+  scene.add(peg);
+  const lantern = buildLantern();
+  lantern.group.position.set(x, y + 0.02, z + 0.25);
+  lantern.group.rotation.set(0, 0.35, 0.03);
+  scene.add(lantern.group);
 
   const edge = FLOOR / 2 + 0.2;
   const corners = [
@@ -150,5 +163,5 @@ export function buildRoom(): Room {
     new THREE.Vector3(-edge, 2.5, edge),
     new THREE.Vector3(-edge, -0.1, edge),
   ];
-  return { scene, lamp, lampRest, door, corners };
+  return { scene, lamp, lantern, door, corners };
 }

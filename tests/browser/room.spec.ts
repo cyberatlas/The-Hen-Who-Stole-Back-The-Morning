@@ -29,6 +29,8 @@ for (const [name, size] of [
 
     expect(state.room).toBe('coop');
     expect(state.lamp.intensity).toBeGreaterThan(0);
+    expect(state.lantern.intensity).toBeGreaterThan(0);
+    expect(state.lantern.intensity).toBeLessThan(state.lamp.intensity);
     expect(state.camera.y).toBeGreaterThan(0);
     await page.screenshot({ path: `screenshots/room-${name}.png` });
     expect(problems).toEqual([]);

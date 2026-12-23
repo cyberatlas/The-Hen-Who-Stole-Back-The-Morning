@@ -5,6 +5,7 @@ import { ControlsTag } from './core/controlsTag';
 import { frameSeconds } from './core/loop';
 import { readParams } from './core/params';
 import { Input } from './core/input';
+import { keepPageStill } from './core/still';
 import { paperBehind } from './core/paper';
 import { PeckButton } from './core/peckButton';
 import { Beckon } from './core/beckon';
@@ -41,6 +42,7 @@ async function start(): Promise<void> {
   const backend = 'isWebGPUBackend' in renderer.backend ? 'webgpu' : 'webgl2';
 
   const room = buildRoom();
+  keepPageStill(window);
   const input = new Input(canvas);
   new ControlsTag(document.body);
   // Up the screen is away from the camera.

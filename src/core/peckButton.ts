@@ -18,6 +18,8 @@ export class PeckButton {
       event.preventDefault();
       press();
     });
+    // Keeps Safari from taking quick pecks, or a peck while walking, for a zoom.
+    this.button.addEventListener('touchstart', (event) => event.preventDefault(), { passive: false });
     // A press from a screen reader or a focused button comes without a pointer.
     this.button.addEventListener('click', (event) => {
       if (event.detail === 0) press();

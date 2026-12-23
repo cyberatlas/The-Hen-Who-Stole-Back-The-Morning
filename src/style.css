@@ -11,6 +11,11 @@ body {
   -webkit-touch-callout: none;
 }
 
+/* Every element needs its own: Safari zooms on two quick taps wherever one is missing. */
+* {
+  touch-action: none;
+}
+
 #game {
   display: block;
   width: 100%;

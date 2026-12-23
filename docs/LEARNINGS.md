@@ -31,6 +31,8 @@ What worked, what didn't, and prompts worth reusing.
 - When something changes hands, measure its glide from the new holder at once. Leaving that out for one frame threw the lantern's light across the floor. A row of stills showed it, and now a test does.
 - A lantern held out in front goes through walls unless it pushes her back. Slide her back a little each frame, so turning at a wall is no jolt.
 - The controls reminder grows with every control. Test it unfolded, on a phone held sideways, with the longest list.
+- One thumb walking and one on a button is a pinch to an iPad. Safari zoomed the page and ignored the page's own no-zoom setting, so the game stops the gesture itself (`src/core/still.ts`). Anything that uses two thumbs needs a test with two touches at once.
+- When something looks like a camera fault, check the paper buttons. If they grew too, the page zoomed, not the camera.
 
 ## Prompts: before and after
 

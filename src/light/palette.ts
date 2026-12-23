@@ -4,7 +4,9 @@ export const palette = {
   lilacSnow: 0x8c86b8,
   moonBlue: 0x6f7fc4,
   amber: 0xff9a4a,
-  amberCore: 0xffd9a0,
+  flame: 0xff8850,
+  ember: 0xa83a10,
+  haze: 0xff7a38,
   barnRed: 0x7c463e,
   balsa: 0xad8566,
   cardboard: 0x8d6a47,
@@ -20,4 +22,5 @@ export const palette = {
   pin: 0x8b8791,
   russet: 0xa3583a,
   tin: 0x3a3440,
+  lanternTin: 0x5a4d58,
 } as const;

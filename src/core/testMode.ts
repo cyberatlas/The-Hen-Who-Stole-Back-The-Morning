@@ -6,6 +6,8 @@ export interface GameState {
   frame: number;
   camera: { x: number; y: number; z: number };
   lamp: { x: number; y: number; z: number; intensity: number };
+  /** Where the top of its handle is. */
+  lantern: { x: number; y: number; z: number; intensity: number };
   fog: { near: number; far: number };
 }
 

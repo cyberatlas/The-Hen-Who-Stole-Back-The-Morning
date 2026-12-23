@@ -42,6 +42,11 @@ function fibres(count: number, length: number, strength: number, seed: number): 
 const feltTexture = fibres(5200, 26, 0.16, 11);
 const paperTexture = fibres(5000, 7, 0.09, 23);
 
+/** Slides the grain a little, so a puppet looks handled between poses. */
+export function shiftGrain(rand: Random): void {
+  for (const texture of [feltTexture, paperTexture]) texture.offset.set(rand() * 0.05, rand() * 0.05);
+}
+
 export function felt(color: number): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({ color, map: feltTexture, bumpMap: feltTexture, bumpScale: 0.5, roughness: 1 });
 }

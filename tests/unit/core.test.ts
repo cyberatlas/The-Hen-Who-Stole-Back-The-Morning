@@ -17,8 +17,15 @@ describe('frame time', () => {
 
 describe('address options', () => {
   it('are off unless set to 1', () => {
-    expect(readParams('')).toEqual({ test: false, debug: false, webgl: false });
-    expect(readParams('?test=1&debug=0&webgl=1')).toEqual({ test: true, debug: false, webgl: true });
+    expect(readParams('')).toEqual({ test: false, debug: false, webgl: false, compare: false });
+    expect(readParams('?test=1&debug=0&webgl=1')).toEqual({ test: true, debug: false, webgl: true, compare: false });
+  });
+});
+
+describe('the movement switch', () => {
+  it('shows in previews and not on the public page', () => {
+    expect(readParams('', '/The-Hen-Who-Stole-Back-The-Morning/pr-preview/pr-6/').compare).toBe(true);
+    expect(readParams('', '/The-Hen-Who-Stole-Back-The-Morning/').compare).toBe(false);
   });
 });
 

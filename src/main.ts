@@ -1,9 +1,15 @@
 import * as THREE from 'three/webgpu';
 import { frameCorners } from './core/camera';
+import { ControlsTag } from './core/controlsTag';
 import { frameSeconds } from './core/loop';
 import { readParams } from './core/params';
+import { Input } from './core/input';
+import { paperBehind } from './core/paper';
 import { exposeState } from './core/testMode';
 import { flicker } from './light/flicker';
+import { Hen } from './puppet/hen';
+import { coopGround } from './rooms/coop/ground';
+import { layout } from './rooms/coop/layout';
 import { buildRoom } from './rooms/coop/room';
 
 const FOV = 30;
@@ -11,7 +17,7 @@ const FOV = 30;
 const VIEW = new THREE.Vector3(0.62, 0.72, 1).normalize();
 
 async function start(): Promise<void> {
-  const params = readParams(location.search);
+  const params = readParams(location.search, location.pathname);
   const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
 
   // Uses WebGPU where the browser has it, and WebGL 2 everywhere else.
@@ -23,6 +29,13 @@ async function start(): Promise<void> {
   const backend = 'isWebGPUBackend' in renderer.backend ? 'webgpu' : 'webgl2';
 
   const room = buildRoom();
+  const input = new Input(canvas);
+  new ControlsTag(document.body);
+  // Up the screen is away from the camera.
+  const away = new THREE.Vector2(-VIEW.x, -VIEW.z).normalize();
+  const maude = new Hen(layout.maude, coopGround(), { x: away.x, z: away.y });
+  room.scene.add(maude.puppet.root, maude.bounce);
+  if (params.compare) addCompareButton(maude);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
 
   function resize(): void {
@@ -47,8 +60,10 @@ async function start(): Promise<void> {
   let seconds = 0;
   let previous = performance.now();
   renderer.setAnimationLoop((now: number) => {
-    seconds += frameSeconds(now, previous);
+    const step = frameSeconds(now, previous);
+    seconds += step;
     previous = now;
+    maude.update(input.push(), step);
     // Test mode holds the flame still, so screenshots can be compared.
     room.lamp.setLevel(params.test ? 1 : flicker(seconds));
     // The lantern has its own flame, so it never flickers in step with the lamp.
@@ -77,10 +92,27 @@ async function start(): Promise<void> {
         camera: { x, y, z },
         lamp: { x: light.position.x, y: light.position.y, z: light.position.z, intensity: light.intensity },
         lantern: { x: lantern.x, y: lantern.y, z: lantern.z, intensity: room.lantern.flame.light.intensity },
+        maude: maude.state(),
         fog: { near: fog.near, far: fog.far },
       };
     });
   }
+}
+
+/** For choosing between the two versions of art rule 2 on a real device. */
+function addCompareButton(maude: Hen): void {
+  const button = document.createElement('button');
+  button.className = 'tag';
+  const label = () => (button.textContent = maude.stepsPosition ? 'Movement: stepped' : 'Movement: smooth');
+  button.addEventListener('click', () => {
+    maude.stepsPosition = !maude.stepsPosition;
+    label();
+    // Otherwise the space bar would press it again.
+    button.blur();
+  });
+  label();
+  document.body.append(button);
+  paperBehind(button, 'slip');
 }
 
 start().catch((error: unknown) => {

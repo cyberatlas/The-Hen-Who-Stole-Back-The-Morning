@@ -8,6 +8,13 @@ export interface GameState {
   lamp: { x: number; y: number; z: number; intensity: number };
   /** Where the top of its handle is. */
   lantern: { x: number; y: number; z: number; intensity: number };
+  maude: {
+    x: number; z: number; heading: number; speed: number;
+    /** The number of the pose on show. */
+    pose: number;
+    /** Where she is drawn, which trails her real spot when her position is stepped. */
+    drawn: { x: number; z: number };
+  };
   fog: { near: number; far: number };
 }
 

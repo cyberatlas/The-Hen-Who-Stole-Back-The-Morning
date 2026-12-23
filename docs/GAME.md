@@ -74,6 +74,8 @@ The whole game grows out of one problem: Maude needs light to go anywhere, and c
 | Hop (flutter from Chapter 3) | Space | Upper right button |
 | Cluck: call a friend, distract an enemy | Q | Small right button |
 
+A paper tag in the top left corner, labelled Controls, unfolds into a reminder and folds away again. It starts folded and shows only the controls that work so far, for keys or touch, whichever the player used last. Each new control adds its entry in `src/story/controls.ts`.
+
 **Light and warmth**
 
 - Lamps, stoves and windows are warm. Snow and wind are cold.
@@ -282,6 +284,7 @@ Claude writes all the code, including Maude’s walk and the camera. The person 
 
 ## Decisions made
 
+- **Maude’s look** is The Loaf: low, long and covered in paper feathers, picked from three versions.
 - **The hen** is Maude, a Rhode Island Red (see Characters).
 - **How spooky:** fine for a brave eight-year-old, with one or two real shivers.
 - **License:** MIT for the code, Creative Commons Attribution 4.0 for art, story and sound.

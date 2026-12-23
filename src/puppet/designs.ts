@@ -42,6 +42,9 @@ export interface MaudeDesign {
   leg: { at: [number, number, number]; thigh: number; foot: number; toesOut: number };
 }
 
+/** The one in the game, chosen from the three on December 23, 2026. */
+export const CHOSEN = 'loaf';
+
 export const designs: MaudeDesign[] = [
   {
     id: 'loaf',

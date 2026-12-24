@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { level, playsAt } from '../../src/music/arrange';
-import { barnGrooves } from '../../src/music/barnGroove';
+import { barnGroove } from '../../src/music/barnGroove';
 import type { Player } from '../../src/music/tunes';
 
 const everyone: Player[] = ['bass', 'strings', 'box', 'sack', 'scoop', 'broom'];
@@ -26,12 +26,11 @@ it('is still the whole band in the yard with the lantern beside her', () => {
 });
 
 it('lets players in and out by section, three times through the tune before it repeats', () => {
-  const [asItWas, , , both] = barnGrooves;
-  const section = (4 * 4 * 60) / both.beatsPerMinute;
-  const who = (at: number) => everyone.filter((player) => playsAt(both, player, at));
+  const section = (4 * 4 * 60) / barnGroove.beatsPerMinute;
+  const who = (at: number) => everyone.filter((player) => playsAt(barnGroove, player, at));
   expect(who(0)).toEqual(['bass', 'broom']);
   expect(who(section - 0.01)).toEqual(['bass', 'broom']);
   expect(who(section + 0.01)).toEqual(['bass', 'strings', 'sack', 'broom']);
   expect(who(section * 12 + 0.01)).toEqual(who(0));
-  expect(playsAt(asItWas, 'box', 0)).toBe(true);
+  expect(playsAt({ ...barnGroove, sections: undefined }, 'box', 0)).toBe(true);
 });

@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { pluck, tine } from '../../src/music/instruments';
 import { render } from '../../src/music/render';
 import { hertz, readScore, tuneSeconds } from '../../src/music/score';
-import { choices } from '../../src/music/places';
+import { barnGroove } from '../../src/music/barnGroove';
+import * as others from '../../src/music/songbook';
 import { isDrum, type Tune } from '../../src/music/tunes';
 import { seeded } from '../../src/core/random';
 
 const rate = 22050;
-const songbook = Object.values(choices).flat();
+const songbook = [barnGroove, ...Object.values(others)];
 const average = (samples: Float32Array) => Math.sqrt(samples.reduce((sum, s) => sum + s * s, 0) / samples.length);
 
 /** How strongly a sound contains one pitch. */

@@ -73,7 +73,7 @@ Five threads run through the chapters. The player should be able to work each on
 | --- | --- |
 | 1. The Yard | The potato and the empty nest box. A candle stub beside the first handprint, with the same gold in it: Pockets was paid in candles |
 | 2. The Stubble | First tall tale. A stub burning in the scarecrow’s lantern has kept one small circle of snow melted |
-| 3. The Frozen Creek | The lantern under the ice is still lit, months later. Colonel Brant objects to being sat on |
+| 3. The Frozen Creek | The lantern under the ice is still lit, and nobody remembers when it was dropped. Colonel Brant objects to being sat on |
 | 4. The Old Barn | June counts how late the mornings have been getting. She has kept a list, and it goes back to autumn |
 | 5. The Night Market | A stall’s candle goes out, and its fleck hangs in the air and drifts toward the grain elevator. Maude looks into her own lantern |
 | 6. The Candleworks | Tallow shaves the egg with a very small spoon and apologizes to it. The blank egg |

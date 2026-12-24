@@ -49,6 +49,8 @@ export interface GameState {
     heard: number;
   };
   music: {
+    /** The part of the game whose tune is on. */
+    place: string;
     /** The tune in hand, or null while it is still being made. */
     tune: string | null;
     /** True while it can be heard. */

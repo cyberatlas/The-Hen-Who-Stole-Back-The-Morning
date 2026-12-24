@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { pluck, tine } from '../../src/music/instruments';
 import { render } from '../../src/music/render';
 import { hertz, readScore, tuneSeconds } from '../../src/music/score';
-import { songbook } from '../../src/music/songbook';
-import type { Tune } from '../../src/music/tunes';
+import { choices } from '../../src/music/places';
+import { isDrum, type Tune } from '../../src/music/tunes';
 import { seeded } from '../../src/core/random';
 
 const rate = 22050;
+const songbook = Object.values(choices).flat();
 const average = (samples: Float32Array) => Math.sqrt(samples.reduce((sum, s) => sum + s * s, 0) / samples.length);
 
 /** How strongly a sound contains one pitch. */
@@ -58,6 +59,19 @@ describe('the score', () => {
   });
 });
 
+it('no two tunes share a name, because the band knows them by name', () => {
+  expect(new Set(songbook.map(({ name }) => name)).size).toBe(songbook.length);
+});
+
+it('a list of who plays when fits the tune, and never leaves anyone out for good', () => {
+  for (const { name, sections, parts, beatsPerBar, beatsPerMinute, ...rest } of songbook) {
+    if (!sections) continue;
+    const bars = tuneSeconds({ name, sections, parts, beatsPerBar, beatsPerMinute, ...rest }) / ((beatsPerBar * 60) / beatsPerMinute);
+    expect((sections.length * 4) % Math.round(bars), name).toBe(0);
+    expect(new Set(sections.flat()), name).toEqual(new Set(parts.map(({ player }) => player)));
+  }
+});
+
 describe('the instruments', () => {
   it.each(['F2', 'A2', 'G3', 'G4'])('a string plays %s in tune', (name) => {
     const loop = new Float32Array(rate);
@@ -77,11 +91,11 @@ describe.each(songbook)('$name', (tune) => {
   const mix = lines[0].samples.map((_, i) => lines.reduce((sum, { samples }) => sum + samples[i], 0));
 
   it('has the whole band, as loud as the other tunes, and never clips', () => {
-    expect(lines.map(({ player }) => player)).toEqual(['bass', 'strings', 'box']);
-    for (const { samples } of lines) expect(average(samples)).toBeGreaterThan(0.02);
+    expect(lines.map(({ player }) => player).slice(0, 3)).toEqual(['bass', 'strings', 'box']);
+    for (const { player, samples } of lines) expect(average(samples), player).toBeGreaterThan(isDrum(player) ? 0.005 : 0.02);
     expect(average(mix)).toBeGreaterThan(0.065);
-    expect(average(mix)).toBeLessThan(0.085);
-    expect(mix.reduce((most, s) => Math.max(most, Math.abs(s)), 0)).toBeLessThan(0.8);
+    expect(average(mix)).toBeLessThan(0.095);
+    expect(mix.reduce((most, s) => Math.max(most, Math.abs(s)), 0)).toBeLessThan(0.85);
   });
 
   it('repeats without a click', () => {

@@ -14,7 +14,9 @@ import { keepPageStill } from './core/still';
 import { Cue } from './core/cue';
 import { Invitation } from './core/opening';
 import { onTap } from './core/tap';
+import { MusicTag } from './core/musicTag';
 import { paperBehind } from './core/paper';
+import { Programme } from './core/programme';
 import { PeckButton } from './core/peckButton';
 import { Beckon } from './core/beckon';
 import { Sound } from './core/sound';
@@ -23,7 +25,6 @@ import { Trail } from './core/trail';
 import { WalkHint } from './core/walkHint';
 import { exposeGame, type GameState } from './core/testMode';
 import { NoiseCard } from './story/noiseCard';
-import { barnGroove } from './music/tunes';
 import { flicker } from './light/flicker';
 import { FLOOR_HEIGHT, Hen } from './puppet/hen';
 import { sootMumble } from './puppet/sootVoice';
@@ -51,6 +52,9 @@ const CLOSE = { halfWidth: 2.7, halfHeight: 2.3 };
  * one, clicks would queue behind the drawing until the test ran out of time.
  */
 const TEST_DRAW_EVERY = 5;
+
+/** For the music, until Maude can get cold and the porch lamp can be lit. */
+const WARMTH = 1;
 
 async function start(): Promise<void> {
   const params = readParams(location.search, location.pathname);
@@ -105,8 +109,12 @@ async function start(): Promise<void> {
   document.body.append(corner);
   addSoundTag(corner, sound, () => reginald.answer('cluck'));
   const band = new Band(sound);
-  band.choose(barnGroove);
-  if (params.compare) addCompareButton(corner, maude);
+  const programme = new Programme(band);
+  let musicTag: MusicTag | null = null;
+  if (params.compare) {
+    addCompareButton(corner, maude);
+    musicTag = new MusicTag(corner, programme);
+  }
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
 
   if (params.opening) {
@@ -202,9 +210,12 @@ async function start(): Promise<void> {
     attention.turn(showing, step);
     // The silence after his crow is the joke, so the music waits for him to finish.
     // It does the same for Soot, who has been asked to speak up and won't.
-    band.update(showing || yard.soot.talking);
+    band.update(showing || yard.soot.talking, WARMTH);
     follow.update(attention.between(maude.motion.spot, stage), maude.motion.velocity, step);
     latch.update(step, maude.motion.spot);
+    const outside = maude.motion.spot.z < layout.door.position[2];
+    programme.update(outside ? (yard.lamp.lit ? 'porch' : 'yard') : 'coop', step);
+    musicTag?.update();
     if (doorShut && latch.opened) outlook.reveal();
     doorShut = !latch.opened;
     room.farm.openDoor(latch.gap);
@@ -268,7 +279,7 @@ async function start(): Promise<void> {
         door: { open: latch.clear, angle: latch.angle, outlook: outlook.amount },
         fog: { near: fog.near, far: fog.far },
         reginald: { beat: reginald.beat, pose: reginald.pose, words: reginald.words?.lines.slice() ?? [], heard: reginald.heard },
-        music: { tune: band.ready, playing: band.playing },
+        music: { place: programme.place, tune: band.ready, playing: band.playing },
         yard: { oilSeen: yard.jar.seen, hood: yard.hood.warmth, soot: yard.soot.state, lamp: yard.lamp.lit ? 'lit' : yard.lamp.filled ? 'filled' : 'empty', prints: yard.prints.count, ended: chapterEnd.showing, words: yard.soot.words?.lines.slice() ?? [] },
       };
     };

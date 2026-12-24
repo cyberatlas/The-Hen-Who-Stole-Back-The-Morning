@@ -4,8 +4,9 @@ export interface Note {
   /** Seconds from the start of the tune. */
   at: number;
   seconds: number;
-  /** In hertz. More than one is a strum. None is a knock on the strings. */
+  /** In hertz. More than one is a strum. None is a knock on the strings, or a drum. */
   pitches: number[];
+  soft: boolean;
 }
 
 const STEPS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -47,8 +48,8 @@ export function readScore(score: string, tune: Tune): Note[] {
       const from = swung(now, tune.swing);
       now += Number(length);
       if (what === '.') continue;
-      const pitches = what === 'x' ? [] : what.split('+').map(hertz);
-      notes.push({ at: from * beat, seconds: (swung(now, tune.swing) - from) * beat, pitches });
+      const pitches = what === 'x' || what === 'o' ? [] : what.split('+').map(hertz);
+      notes.push({ at: from * beat, seconds: (swung(now, tune.swing) - from) * beat, pitches, soft: what === 'o' });
     }
     if (Math.abs(now - start - tune.beatsPerBar) > 1e-6) {
       throw new Error(`${tune.name}: bar ${index + 1} has ${now - start} beats, not ${tune.beatsPerBar}`);

@@ -9,18 +9,8 @@ export class Steps {
   heard = 0;
   last: Surface | null = null;
   private readonly takes = new Map(surfaces.map((surface) => [surface, new Takes(TAKES)]));
-  private chosen!: Style;
 
-  constructor(private readonly sound: Pick<Sound, 'prepare' | 'playOver'>, style: Style) {
-    this.style = style;
-  }
-
-  get style(): Style {
-    return this.chosen;
-  }
-
-  set style(style: Style) {
-    this.chosen = style;
+  constructor(private readonly sound: Pick<Sound, 'prepare' | 'playOver'>, readonly style: Style) {
     // All made now, so that no step is late.
     for (const surface of surfaces) for (let take = 0; take < TAKES; take++) this.sound.prepare(...this.make(surface, take));
   }
@@ -32,7 +22,7 @@ export class Steps {
   }
 
   private make(surface: Surface, take: number): Parameters<Sound['playOver']> {
-    const { chosen } = this;
-    return [`step ${chosen.id} ${surface} ${take}`, (rate) => footstep(chosen, surface, take, rate)];
+    const { style } = this;
+    return [`step ${style.id} ${surface} ${take}`, (rate) => footstep(style, surface, take, rate)];
   }
 }

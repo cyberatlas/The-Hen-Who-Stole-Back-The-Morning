@@ -10,7 +10,7 @@ import { Takes } from './takes';
 import { Track } from './track';
 import { footstep, TAKES } from './voice';
 
-/** The page at steps.html: three styles of footsteps, to choose one from. */
+/** The page at steps.html: the styles of footsteps she could have had, and the one she has: Cork band. */
 
 interface Heard {
   style: Style['id'];

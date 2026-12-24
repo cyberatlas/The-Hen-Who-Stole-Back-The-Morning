@@ -245,7 +245,7 @@ Rule 3 is also practical. Paper joints avoid the bending and stretching problems
 - The farm’s tune is Barn groove: slow and funky, with the bass leading. Each part of the game has a tune of its own, chosen by ear from a few.
 - Drums are things from the coop: a feed sack, a seed scoop and a broom.
 - Music thins out as Maude gets cold, and returns near warmth. The drums leave first, then the strings, then the bass. The music box never stops.
-- Handmade effects: paper rustles, felt taps, a cork for footsteps.
+- Handmade effects: paper rustles, felt taps, a cork for footsteps, softly in tune with the farm’s music.
 - After the egg hatches, the first sound is ordinary birdsong.
 
 **Things to make yourself.** These would make the game unmistakably yours, and a phone is enough:

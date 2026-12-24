@@ -22,7 +22,7 @@ The browser test needs `CHROME_PATH` to point at an installed Chrome. Do not run
 Address options: `?test=1` exposes `window.__game` and holds the flame still,
 `?test=1&opening=1` plays the opening too,
 `?debug=1` shows the graphics path and the sound's state, `?webgl=1` forces WebGL 2,
-`?compare=1` adds buttons for movement, for the music of each place and for her footsteps (always on in previews).
+`?compare=1` adds buttons for movement and for the music of each place (always on in previews).
 
 Two pages beside the game are for choosing: `maude.html` (her look) and `steps.html` (her footsteps).
 

@@ -20,7 +20,7 @@ import { PeckButton } from './core/peckButton';
 import { Beckon } from './core/beckon';
 import { Footfall, footAt } from './footsteps/footfall';
 import { Steps } from './footsteps/steps';
-import { addStepsTag, running } from './footsteps/stepsTag';
+import { chosenSteps } from './footsteps/styles';
 import { Sound } from './core/sound';
 import { addSoundTag } from './core/soundTag';
 import { Trail } from './core/trail';
@@ -101,13 +101,12 @@ async function start(): Promise<void> {
   addSoundTag(corner, sound, () => reginald.answer('cluck'));
   const band = new Band(sound);
   const programme = new Programme(band);
-  const steps = new Steps(sound, running[0]);
+  const steps = new Steps(sound, chosenSteps);
   const footfall = new Footfall(maude.travelled);
   let musicTag: MusicTag | null = null;
   if (params.compare) {
     addCompareButton(corner, maude);
     musicTag = new MusicTag(corner, programme);
-    addStepsTag(corner, steps);
   }
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
 

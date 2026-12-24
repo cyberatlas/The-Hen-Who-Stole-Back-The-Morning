@@ -5,14 +5,11 @@ const DOOR = { x: 1.818, z: -4.09 };
 test('her feet sound like what she walks on, and print the snow as they land', async ({ page }) => {
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(error.message));
-  await page.goto('/?test=1&compare=1');
+  await page.goto('/?test=1');
   await page.waitForFunction(() => (window.__game?.state().frame ?? 0) > 3, undefined, { timeout: 60_000 });
 
-  // The tap also wakes the sound. The tag goes round the styles still in the running.
-  const tag = page.getByRole('button', { name: 'Steps:' });
-  await expect(tag).toHaveText('Steps: Cork and felt');
-  await tag.click();
-  await expect(tag).toHaveText('Steps: The little band');
+  // A tap wakes the sound.
+  await page.mouse.click(700, 500);
   await page.waitForTimeout(500);
 
   const walk = (x: number, z: number, seconds: number) => page.evaluate(([sx, sz, time]) => {
@@ -23,6 +20,8 @@ test('her feet sound like what she walks on, and print the snow as they land', a
     const after = game.state();
     return { steps: after.steps.heard - before.steps.heard, last: after.steps.last, prints: after.footprints - before.footprints };
   }, [x, z, seconds]);
+
+  expect(await page.evaluate(() => window.__game!.state().steps.style)).toBe('mix');
 
   await page.keyboard.down('ArrowUp');
   const inside = await walk(2.5, 2.5, 0.8);

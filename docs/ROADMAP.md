@@ -46,7 +46,7 @@ around is fun by itself.
 | 2.13 | The Aunties on the top roost, talking on paper cards | 1.9b | E |
 | 2.14 | Maude's old nest box: she sits, the music stops, the Aunties go quiet and then change the subject | 2.4a, 2.11, 2.13 | F |
 | 2.15 | The yard answers too: things to hop on, peck and sit on. No hop may skip the woodpile or Soot | 2.1, 2.12 | G |
-| 2.16 | Maude's footsteps on boards, straw, porch and snow. Cork and felt, The little band and a blend of them are still in the running, on a button in previews. **You choose one.** The sound and the footprint both come from `src/footsteps/footfall.ts`, the moment her foot lands | 2.1 | F |
+| 2.16 | Maude's footsteps on boards, straw, porch and snow. Cork band, chosen by ear: cork and felt taps, softly in tune with the farm's music. The other styles can be heard at `steps.html`. The sound and the footprint both come from `src/footsteps/footfall.ts`, the moment her foot lands | 2.1 | F |
 
 Stage 2 passes when we play Chapter 1 start to finish from the public link and
 never need to be told what to do.

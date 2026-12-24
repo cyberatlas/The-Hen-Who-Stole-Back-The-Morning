@@ -221,3 +221,6 @@ export const styles: Style[] = [
     },
   },
 ];
+
+/** What the game plays. The others can still be heard at steps.html. */
+export const chosenSteps = styles.find(({ id }) => id === 'mix')!;

@@ -1,10 +1,10 @@
 import * as THREE from 'three/webgpu';
 import type { Spot } from '../../core/collide';
+import type { Foot } from '../../footsteps/footfall';
 import { palette } from '../../light/palette';
 
-/** How far apart her feet land, and how far to each side of her middle. */
-const STRIDE = 0.27;
-const ASIDE = 0.1;
+/** Each foot points a little outwards, in radians. */
+const TOES_OUT = 0.1;
 /** Enough to lead back to the door from the far fence. After that the oldest fill with snow. */
 const COUNT = 260;
 
@@ -41,7 +41,6 @@ export class Tracks {
   private readonly prints: THREE.InstancedMesh;
   private readonly shadow = softShadow();
   private readonly foot = new THREE.Object3D();
-  private last: Spot | null = null;
   private made = 0;
 
   /** `height` is the ground's, and `isSnow` says where it takes a print. */
@@ -70,14 +69,12 @@ export class Tracks {
     this.shadow.visible = snow;
     this.shadow.position.set(spot.x, this.height(spot) + 0.045, spot.z);
     this.shadow.rotation.y = heading;
-    this.last ??= { ...spot };
-    if (Math.hypot(spot.x - this.last.x, spot.z - this.last.z) < STRIDE) return;
-    this.last = { ...spot };
-    if (!snow) return;
-    const side = this.made % 2 ? ASIDE : -ASIDE;
-    const at = { x: spot.x + Math.cos(heading) * side, z: spot.z - Math.sin(heading) * side };
+  }
+
+  /** Leaves the print of a foot that has just landed. */
+  press(at: Spot, heading: number, foot: Foot): void {
     this.foot.position.set(at.x, this.height(at) + 0.035, at.z);
-    this.foot.rotation.y = heading - side;
+    this.foot.rotation.y = heading + (foot === 'left' ? -TOES_OUT : TOES_OUT);
     this.foot.updateMatrix();
     this.prints.setMatrixAt(this.made % COUNT, this.foot.matrix);
     this.prints.instanceMatrix.needsUpdate = true;

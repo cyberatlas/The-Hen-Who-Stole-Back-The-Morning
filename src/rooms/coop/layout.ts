@@ -76,6 +76,11 @@ export const layout = {
   view: { minX: -1.9, maxX: 1.9, minZ: -2.3, maxZ: 1.7 },
   /** Maude's own nest, with the potato in it. */
   nest: { position: [-1.2, 0.07, 0.75], radius: 0.6 } satisfies Nest as Nest,
+  /** Where straw lies thick enough to rustle underfoot, as circles on the floor: round the nest, and in the back corner. */
+  strewn: [
+    { at: [-1.2, 0.75], radius: 1.4 },
+    { at: [-4, -4], radius: 3.1 },
+  ] as { at: [number, number]; radius: number }[],
   /** Maude on the potato in it, side on to the player. */
   seat: { heading: 1.35, sitting: 0.36, standing: 0.47, leap: 1.05 } satisfies SeatPlace as SeatPlace,
   /** Reginald, side on to the player, crowing towards the dark beyond the open side. */

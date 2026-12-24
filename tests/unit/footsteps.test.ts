@@ -1,11 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { seeded } from '../../src/core/random';
 import { Sound } from '../../src/core/sound';
-import { Footfall } from '../../src/footsteps/footfall';
+import { Footfall, footAt } from '../../src/footsteps/footfall';
 import { styles, surfaces } from '../../src/footsteps/styles';
 import { Takes } from '../../src/footsteps/takes';
 import { footstep, loudness, TAKES } from '../../src/footsteps/voice';
+import { designs } from '../../src/puppet/designs';
+import { buildMaudeForRoom } from '../../src/puppet/maude';
 import { STRIDE } from '../../src/puppet/poses';
+import { layout } from '../../src/rooms/coop/layout';
+import { surfaceAt } from '../../src/rooms/surface';
+import { farm } from '../../src/rooms/yard/layout';
 import { WALK_SPEED } from '../../src/puppet/walk';
 
 const RATE = 44100;
@@ -105,8 +110,8 @@ describe('sound', () => {
     vi.stubGlobal('AudioBuffer', class {
       copyToChannel() {}
     });
-    const page = new EventTarget();
-    const sound = new Sound(page as Window);
+    const page = Object.assign(new EventTarget(), { document: new EventTarget() });
+    const sound = new Sound(page as unknown as Window);
     page.dispatchEvent(new Event('click'));
     const make = () => new Float32Array(8);
 
@@ -118,5 +123,30 @@ describe('sound', () => {
     sound.play('mutter', make);
     expect(sources[0].stop).toHaveBeenCalledOnce();
     expect(sources[1].stop).not.toHaveBeenCalled();
+  });
+});
+
+describe('the ground underfoot', () => {
+  const [doorX, , doorZ] = layout.door.position;
+
+  it('is straw by the nest, then boards, the step, snow and the porch', () => {
+    expect(surfaceAt({ x: layout.nest.position[0] + 1, z: layout.nest.position[2] })).toBe('straw');
+    expect(surfaceAt({ x: 2, z: 2 })).toBe('boards');
+    expect(surfaceAt({ x: doorX, z: doorZ - 1 })).toBe('porch');
+    expect(surfaceAt({ x: doorX, z: doorZ - 6 })).toBe('snow');
+    const [houseX, houseZ] = farm.house.at;
+    expect(surfaceAt({ x: doorX + houseX, z: doorZ + houseZ + 0.8 })).toBe('porch');
+  });
+
+  it('is under each foot on its own side, a little ahead', () => {
+    const [left, right] = (['left', 'right'] as const).map((foot) => footAt({ x: 0, z: 0 }, 0, foot));
+    // The same sides as the puppet's legs.
+    const { hipLeft, hipRight } = buildMaudeForRoom(designs[0]).joints;
+    expect(Math.sign(left.x)).toBe(Math.sign(hipLeft.position.x));
+    expect(Math.sign(right.x)).toBe(Math.sign(hipRight.position.x));
+    expect(left.z).toBeGreaterThan(0);
+    const turned = footAt({ x: 0, z: 0 }, Math.PI / 2, 'left');
+    expect(turned.x).toBeCloseTo(left.z);
+    expect(turned.z).toBeCloseTo(-left.x);
   });
 });

@@ -43,7 +43,7 @@ export interface Recipe {
 }
 
 export interface Style {
-  id: 'cork' | 'claws' | 'band';
+  id: 'cork' | 'claws' | 'band' | 'mix';
   name: string;
   motto: string;
   steps: Record<Surface, Recipe>;
@@ -173,6 +173,49 @@ export const styles: Style[] = [
         layers: [
           { kind: 'brush', at: 0, seconds: 0.09, band: [1200, 4200], strength: 0.7, swell: 0.2 },
           { kind: 'knock', at: 0.004, soft: 1, notes: [[1760, 0.24, 0.4], [4850, 0.06, 0.12]] },
+        ],
+      },
+    },
+  },
+  {
+    id: 'mix',
+    name: 'Cork band',
+    motto: 'Styles 1 and 3 together: cork and felt, softly in tune with the farm’s music.',
+    steps: {
+      boards: {
+        stray: 0.008,
+        tune: SCALE,
+        layers: [
+          { kind: 'knock', at: 0, soft: 1.6, notes: [[440, 0.09, 1], [1040, 0.045, 0.45]] },
+          { kind: 'brush', at: 0, seconds: 0.03, band: [500, 2200], strength: 0.4, swell: 0.15 },
+        ],
+      },
+      // Felt on straw, with the shaker's lift at the end.
+      straw: {
+        stray: 0.08,
+        layers: [
+          { kind: 'brush', at: 0, seconds: 0.09, band: [1300, 4200], strength: 0.8, swell: 0.35 },
+          { kind: 'crumbs', at: 0.01, seconds: 0.08, count: 8, band: [1800, 4600], strength: 0.5 },
+          { kind: 'brush', at: 0.075, seconds: 0.04, band: [3000, 6500], strength: 0.35, swell: 0.3 },
+        ],
+      },
+      porch: {
+        stray: 0.008,
+        tune: SCALE,
+        layers: [
+          { kind: 'knock', at: 0, soft: 2, notes: [[220, 0.22, 0.45], [440, 0.18, 0.9], [880, 0.07, 0.35]] },
+          { kind: 'knock', at: 0.048, soft: 2, notes: [[440, 0.06, 0.22]] },
+          { kind: 'brush', at: 0, seconds: 0.03, band: [400, 1800], strength: 0.35, swell: 0.15 },
+        ],
+      },
+      // The snow packs down as in style 1, with only a hint of the music box.
+      snow: {
+        stray: 0.006,
+        tune: SCALE,
+        layers: [
+          { kind: 'brush', at: 0, seconds: 0.1, band: [450, 1500], strength: 0.7, swell: 0.3 },
+          { kind: 'crumbs', at: 0.005, seconds: 0.1, count: 16, band: [700, 2300], strength: 0.7 },
+          { kind: 'knock', at: 0.006, soft: 2, notes: [[880, 0.16, 0.14], [1760, 0.12, 0.06]] },
         ],
       },
     },

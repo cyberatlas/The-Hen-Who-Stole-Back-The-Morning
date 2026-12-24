@@ -153,10 +153,12 @@ describe('the camera out of doors', () => {
 });
 
 describe('her footprints', () => {
-  it('appear in snow only, a stride apart', () => {
+  it('come only from a foot landing, one each', () => {
     const tracks = new Tracks(() => 0, ({ z }) => z < 0);
     for (let z = 1; z > -2.7; z -= 0.05) tracks.update({ x: 0, z }, Math.PI);
-    expect(tracks.count).toBeGreaterThan(7);
-    expect(tracks.count).toBeLessThan(12);
+    expect(tracks.count).toBe(0);
+    tracks.press({ x: 0.1, z: -1 }, Math.PI, 'left');
+    tracks.press({ x: -0.1, z: -1.4 }, Math.PI, 'right');
+    expect(tracks.count).toBe(2);
   });
 });

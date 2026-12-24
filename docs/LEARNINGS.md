@@ -43,6 +43,7 @@ What worked, what didn't, and prompts worth reusing.
 - An iPad in silent mode mutes sound made in code, though videos still play. That is the player's choice, so the game obeys it and offers a tag to turn sound on anyway (`navigator.audioSession.type`).
 - Many small sounds need many takes. Maude's feet land five times a second, so each step has eight takes and never plays one twice in a row.
 - Compare sounds at the same loudness, or the loudest one wins. Measure it without the low notes an iPad cannot play.
+- When two things must agree, such as a step's sound and its print, let one moment cause both. The prints used to count their own distance and were closer together than her feet.
 - A sound can be loud and still muffled. Measure how much of it lies between 1,500 and 5,000 hertz: the first crow had almost nothing there. A unit test now checks it.
 - Bright is not the same as open. The second crows had little body below 1,000 hertz and a buzz that never changed, which is a kazoo. The person liked the wobble of the toy trumpet one, so that stayed. A throat needs body from 500 hertz up, a beak that opens and closes during each note, and overtones that waver separately.
 - A scene that starts by itself loses its first sound, because a page is silent until the first tap, and in Safari a drag to walk is not a tap. Ask for a tap, wait until the sound is awake, and make the sounds while the room loads. The tests all tapped first, so they missed it.

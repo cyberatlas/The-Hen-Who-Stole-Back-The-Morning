@@ -30,7 +30,7 @@ around is fun by itself.
 
 | # | Task (what you see) | Needs | Wave |
 | --- | --- | --- | --- |
-| 2.1 | The yard at night: fence, woodpile, old truck, porch, snow | Stage 1 | E |
+| 2.1 | The yard at night: fence, woodpile, old truck, porch, snow. The view from the coop door (`src/rooms/yard/`) is a stage set: reuse its pieces, and take away the step's end | Stage 1 | E |
 | 2.2 | Soot, standing and talking on a paper card | Stage 1 | E |
 | 2.3 | A title screen | Stage 1 | E |
 | 2.4 | First music and handmade sound effects, generated in code | Stage 1 | E |

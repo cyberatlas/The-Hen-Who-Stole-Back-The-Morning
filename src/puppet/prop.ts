@@ -75,6 +75,11 @@ export class Prop implements Thing {
     if (this.place === 'hanging') this.swing.jolt(strength, strength * 0.3);
   }
 
+  /** It has hit something while she carried it, and bounces back the way it came. */
+  knock(heading: number, strength: number): void {
+    if (this.place === 'held') this.swing.jolt(Math.sin(heading) * strength, Math.cos(heading) * strength);
+  }
+
   /** `newPose` is true when the puppets change pose, which is when it may be seen to swing. */
   update(seconds: number, newPose: boolean, holder: Holder): void {
     const { group } = this.build;

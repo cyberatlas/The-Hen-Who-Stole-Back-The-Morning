@@ -9,6 +9,8 @@ export interface Door {
   leaf: THREE.Group;
   /** Turns about its pin. Zero rests in the keeper, holding the door shut. */
   latch: THREE.Group;
+  /** The yarn loop that hangs from the latch. Turns about its knot. */
+  pull: THREE.Group;
 }
 
 const FRAME = 0.13;
@@ -28,7 +30,8 @@ export function buildDoor({ position, width, height, latchHeight }: DoorPlace): 
   lintel.position.set(0, height + 0.18, 0);
   lintel.rotation.z = 0.012;
   const sill = box(width + 0.04, 0.05, 0.3, uneven(palette.cardboard, rand));
-  sill.position.y = 0.085;
+  // Level with the floorboards, so she can walk over it.
+  sill.position.y = 0.048;
   group.add(lintel, sill);
 
   // The leaf hangs from its left edge.
@@ -69,13 +72,16 @@ export function buildDoor({ position, width, height, latchHeight }: DoorPlace): 
   latch.add(bar, pin(0, 0, 0.03, 0.03));
   const yarn = card(palette.yarn);
   const loop = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.017, 8, 20), yarn);
-  loop.position.set(0.17, -0.12, 0.035);
+  loop.position.y = -0.12;
   loop.scale.y = 1.25;
   loop.castShadow = true;
   const knot = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.016, 8, 16), yarn);
   knot.position.set(0.17, 0, 0);
   knot.rotation.y = Math.PI / 2;
-  latch.add(loop, knot);
+  const pull = new THREE.Group();
+  pull.position.set(0.17, 0, 0.035);
+  pull.add(loop);
+  latch.add(pull, knot);
   const mount = box(0.1, 0.14, 0.07, uneven(palette.doorTrim, rand));
   mount.position.set(width - 0.36, latchHeight, 0.09);
   leaf.add(latch, mount);
@@ -88,7 +94,7 @@ export function buildDoor({ position, width, height, latchHeight }: DoorPlace): 
   front.position.set(width / 2 + 0.05, latchHeight - 0.02, 0.245);
   group.add(shelf, front);
 
-  return { group, leaf, latch };
+  return { group, leaf, latch, pull };
 }
 
 /** The round head of a paper fastener, facing the room. */

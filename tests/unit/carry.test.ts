@@ -41,6 +41,17 @@ describe('one beak', () => {
     beak.holding = thing('key', 0, 0);
     expect(beak.choose(here, 0, open()).kind).toBe('putDown');
   });
+  it('hints only at what the peck will really do', () => {
+    const lantern = thing('lantern', 0.9, 0);
+    const beak = new Beak([lantern], [fixture((holding) => holding === null)]);
+    // The latch is nearer, but a peck at the lantern must not open the door by mistake.
+    expect(beak.wouldTake(here)).toBe(lantern);
+    expect(beak.choose(here, 0, open()).kind).toBe('pickUp');
+    // Once put down for the latch's sake, the lantern waits.
+    beak.finish({ kind: 'putDown', thing: lantern, spot: lantern.spot });
+    expect(beak.wouldTake(here)).toBeNull();
+    expect(beak.choose(here, 0, open()).kind).toBe('use');
+  });
   it('lets something answer only to an empty beak', () => {
     const beak = new Beak([], [fixture((holding) => holding === null)]);
     expect(beak.choose(here, 0, open()).kind).toBe('use');

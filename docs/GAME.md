@@ -133,6 +133,8 @@ A paper tag in the top left corner, labelled Controls, unfolds into a reminder a
 
 **Peck with a full beak.** If something within reach takes what she is carrying, she uses it on that. Otherwise she puts it down.
 
+**What a full beak can't work, it bumps into.** The lantern goes clonk against the latch. Maude looks at the player, then down at what is in her beak. The next peck puts it down, and the one after that works the latch, so the same button teaches the rule and nobody gets stuck.
+
 **Things she can carry say so themselves.** The lantern wears a paper tag with a hen on it, stirs on its peg until she first takes it, and burns brighter when she is close enough. Maude turns her head to look at it. The Peck button stirs too; with a keyboard, a slip of paper by the lantern shows the key, only until the first time.
 
 **Peck it, hop on it, sit on it.** The world should answer whatever a curious hen tries.
@@ -203,7 +205,7 @@ This is the first full chapter to build, so it needs to teach everything without
 
 1. **The coop.** Reginald crows at the dark. Maude gets off her potato. The player learns to walk and peck.
 2. **The lantern.** It hangs by the door. Picking it up shows the main idea: the light follows her, and her beak is full.
-3. **The door.** The latch needs a beak. She has to put the lantern down to open it.
+3. **The door.** The latch needs a beak. She has to put the lantern down to open it. The camera comes down to hen height and looks out: the farmhouse with its porch lamp out, the truck, the woodpile, cut corn and a scarecrow, the old barn, the bare hill. One small window is still lit, high in the grain elevator.
 4. **The yard.** Cold for the first time. Warm spots lead across: the water heater, the porch and, once Maude has warmed it, the truck hood.
 5. **The woodpile.** The jar of oil for the porch lamp is behind it, too dark to see. This is the basic lantern puzzle.
 6. **Soot.** The cat blocks the porch steps. He wants a warm spot on the truck, but the hood is cold. Maude leaves the lantern there to warm it, and it stays warm after she takes the lantern back.

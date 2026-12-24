@@ -24,6 +24,8 @@ export interface AuntiePlace {
 export interface NestBoxes {
   position: [number, number, number];
   count: number;
+  /** Which of them was Maude's, counted from the camera's end. */
+  hers: number;
   /** Size of one box. */
   width: number;
   height: number;
@@ -98,7 +100,7 @@ export const layout = {
     { name: 'fern', along: 0.74, turn: -0.15, size: 1.34 },
   ] as AuntiePlace[],
   /** Along the side wall, open towards the room. */
-  nestBoxes: { position: [-3.95, 0, 1.0], count: 3, width: 1.15, height: 1.0, depth: 1.05 } satisfies NestBoxes as NestBoxes,
+  nestBoxes: { position: [-3.95, 0, 1.0], count: 3, hers: 2, width: 1.15, height: 1.0, depth: 1.05 } satisfies NestBoxes as NestBoxes,
   /** In the back wall. It replaces the two wall boards behind it. */
   door: { position: [1.818, 0, -4.09], width: 1.2, height: 1.62, latchHeight: 0.8 } satisfies DoorPlace as DoorPlace,
   /** The peg by the door that the lantern hangs on, within reach of a beak. */
@@ -107,6 +109,8 @@ export const layout = {
   maude: { x: 0.55, z: 1.75, heading: 1.35 },
   /** How far from the middle the camera may look, so it never stares at empty night. */
   view: { minX: -1.9, maxX: 1.9, minZ: -2.3, maxZ: 1.7 },
+  /** Maude in her old box: how far out from the wall, and her feet above the floor as she sits in it and as she gets in. */
+  oldNest: { out: 0.74, sitting: 0.27, standing: 0.38 },
   /** Maude's own nest, with the potato in it. */
   nest: { position: [-1.2, 0.07, 0.75], radius: 0.6 } satisfies Nest as Nest,
   /** Where straw lies thick enough to rustle underfoot, as circles on the floor: round the nest, and in the back corner. */

@@ -50,7 +50,7 @@ Five threads run through the chapters. The player should be able to work each on
 
 **2. Maude’s one real egg.** She sat on it all spring, and it never hatched.
 
-- Her old nest box in the coop is empty, with a round dent in the straw. If she sits there, the music stops and the Aunties go quiet. Then one of them changes the subject, badly.
+- Her old nest box in the coop, the one nearest the Aunties, is empty, with a round dent in the straw. If she sits there, the music stops and the Aunties go quiet. Then one of them changes the subject, badly. That happens once; after that they only leave her be.
 - Nobody says what happened. The most the game ever shows is the dent, the silence and Maude not looking at it.
 - The sadness is never the joke. The joke is always the Aunties being hopeless at kindness.
 - On the hill, nobody mentions it either. An Auntie tucks a little straw from that box around the egg.
@@ -87,6 +87,8 @@ Every friend Maude makes joins the heist, so each one needs a skill, a flaw and 
 **Maude** is a Rhode Island Red, drawn from one of our own hens: a warm chestnut body with a darker red-brown neck, pale tips on the tail, a few small white flecks and one white streak on the wing, a red face, comb and wattles, a horn-yellow beak and pale yellow legs. Her comb sits slightly crooked and she looks stubborn.
 
 **Reginald** is tall where Maude is low, and silver, slate and bottle green where she is russet, with a comb a size too big. He crows from an old cotton reel, which he considers a stage.
+
+**The Aunties** are Dot, Fern and Pearl. Dot is round, speckled and certain. Fern is long, thin and wide-eyed, and has always just seen something. Pearl is white and fluffy, and vague. Dot and Fern are cut from the two designs that Maude did not become.
 
 | Character | Who they are | What they bring | Running joke |
 | --- | --- | --- | --- |
@@ -204,7 +206,7 @@ Maude can always return to the coop. Each finished chapter opens a shortcut to i
 
 This is the first full chapter to build, so it needs to teach everything without a tutorial screen.
 
-1. **The coop.** Reginald crows at the dark. Maude dozes on her potato through all of it, looks at him, at the dark and at the potato, and gets up. The player takes over the moment she lands; a slip of paper says how to walk until they do. Pushing her early only makes her settle deeper, but a player who insists for a second or so gets her up before he has finished. The player learns to walk and peck.
+1. **The coop.** Reginald crows at the dark. Maude dozes on her potato through all of it, looks at him, at the dark and at the potato, and gets up. The player takes over the moment she lands; a slip of paper says how to walk until they do. Pushing her early only makes her settle deeper, but a player who insists for a second or so gets her up before he has finished. The player learns to walk and peck. Then the Aunties give the reason to go outside: the porch lamp has gone out, it never goes out, and somebody ought to go and look. All three look at Maude. They know nothing about why, and never mention the hill, candles or oil. Pecking the roost gets the next thing she needs to know, and then gossip, such as something that went by outside on its hands. They also remark, once each, on what she carries, climbs on and sits on. When she comes home with the lamp lit, they take the credit.
 2. **The lantern.** It hangs by the door. Picking it up shows the main idea: the light follows her, and her beak is full.
 3. **The door.** The latch needs a beak. She has to put the lantern down to open it. The camera comes down to hen height and looks out: the farmhouse with its porch lamp out, the truck, the woodpile, cut corn and a scarecrow, the old barn, the bare hill. One small window is still lit, high in the grain elevator.
 4. **The yard.** The camera follows Maude at hen height, looking towards the farm, and rises to see over things she goes behind. When she turns back it drifts round behind her, no faster than a hand could carry it, and a held push keeps taking her the same way meanwhile. A single step back doesn't turn it. Right by the door it backs into the coop instead, so she is never out of the picture. It never goes through a house. From the yard the coop has a snowy roof and a lit window shaped like an egg; the roof lifts off like a dollhouse lid as she goes in. Her footprints and the light from the open door show the way home. The gate to the field is shut and snowed in. Cold for the first time. Warm spots lead across: the water heater, the porch and, once Maude has warmed it, the truck hood.

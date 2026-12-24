@@ -22,6 +22,8 @@ interface Sitter {
 
 /** The furthest any of them can turn her head. */
 const NECK_TURN = 1.35;
+/** Anywhere but at Maude, when she sits in her old nest box. */
+const AWAY = [0.5, 0.9, 1.1];
 /** Poses between one of them feeling the shake and the next along. */
 const DOMINO = 2;
 
@@ -74,6 +76,11 @@ export class Aunties implements Fixture {
   /** Whose words those are. */
   get speaker(): AuntieName | null {
     return this.words?.by ?? null;
+  }
+
+  /** True while Maude sits in her old nest box, when even the band stops. */
+  get hushed(): boolean {
+    return this.gossip.hushed;
   }
 
   /** True while they talk to her, and not just about her. */
@@ -132,12 +139,13 @@ export class Aunties implements Fixture {
       const other = this.sitters.find((one) => one.place.name === speaker);
       // Whoever talks looks at Maude, and the others look at whoever talks. Fern keeps an eye on the dark.
       const wanted = this.news.busy ? towards(this.stage)
+        : this.hushed ? AWAY[i]
         : words?.stare || talking || !other ? (words || pose % 180 < 110 ? towards(this.maude) : idly(pose, i))
           : towards(other.auntie.root.position);
       // Snapping round takes a pose or two.
       sitter.look += Math.max(-0.55, Math.min(0.55, wanted - sitter.look));
       const near = Math.hypot(this.maude.x - from.x, this.maude.z - from.z);
-      const down = wanted === towards(this.maude) ? Math.min(0.22, 0.45 / Math.max(1, near - 0.6)) : 0;
+      const down = this.hushed ? 0.12 : wanted === towards(this.maude) ? Math.min(0.22, 0.45 / Math.max(1, near - 0.6)) : 0;
       const shaken = pose - this.shakenAt - i * DOMINO;
       poseAuntie(auntie, name, pose, {
         look: sitter.look,

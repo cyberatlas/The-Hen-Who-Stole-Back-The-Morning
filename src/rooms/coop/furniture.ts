@@ -42,7 +42,7 @@ export function buildRoosts({ position, width, poles }: Roosts): THREE.Group {
 }
 
 /** A row of open boxes under one sloping lid, each with straw and a front lip. */
-export function buildNestBoxes({ position, count, width, height, depth }: NestBoxes): THREE.Group {
+export function buildNestBoxes({ position, count, hers, width, height, depth }: NestBoxes): THREE.Group {
   const rand = random(47);
   const group = new THREE.Group();
   group.position.set(...position);
@@ -74,7 +74,8 @@ export function buildNestBoxes({ position, count, width, height, depth }: NestBo
     const lip = box(width - 0.05, 0.24 + rand() * 0.04, 0.06, uneven(palette.balsa, rand));
     lip.position.set(x, lift + 0.14, depth + 0.01);
     lip.rotation.z = (rand() - 0.5) * 0.05;
-    const bed = strawRing(0.36, 90, rand);
+    // Two are heaped with fresh straw. In the other a round dent is left, the size of a hen.
+    const bed = i === hers ? strawRing(0.38, 150, rand) : strawHeap(0.4, 110, rand);
     bed.position.set(x, lift + 0.12, depth * 0.55);
     group.add(lip, bed);
   }
@@ -103,6 +104,25 @@ function strawRing(radius: number, count: number, rand: () => number): THREE.Ins
     piece.position.set(Math.cos(angle) * r, 0.01 + rand() * heap * radius * 0.42, Math.sin(angle) * r);
     // Mostly wound round the ring, with some sticking out.
     piece.rotation.set((rand() - 0.5) * 0.5, Math.PI / 2 - angle + (rand() - 0.5) * 1.1, (rand() - 0.5) * 0.5);
+    piece.scale.setScalar(0.7 + rand() * 0.6);
+    piece.updateMatrix();
+    mesh.setMatrixAt(i, piece.matrix);
+  }
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+/** Fresh straw nobody has sat in: a low heap, highest in the middle. */
+function strawHeap(radius: number, count: number, rand: () => number): THREE.InstancedMesh {
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.34, 0.012, 0.022), card(palette.straw), count);
+  const piece = new THREE.Object3D();
+  piece.rotation.order = 'YXZ';
+  for (let i = 0; i < count; i++) {
+    const angle = rand() * Math.PI * 2;
+    const away = Math.sqrt(rand());
+    piece.position.set(Math.cos(angle) * away * radius, 0.02 + rand() * (1 - away * away) * 0.16, Math.sin(angle) * away * radius);
+    piece.rotation.set((rand() - 0.5) * 0.5, rand() * Math.PI, (rand() - 0.5) * 0.5);
     piece.scale.setScalar(0.7 + rand() * 0.6);
     piece.updateMatrix();
     mesh.setMatrixAt(i, piece.matrix);

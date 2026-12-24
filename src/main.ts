@@ -281,8 +281,9 @@ async function start(): Promise<void> {
     attention.turn(showing, step);
     // The silence after his crow is the joke, so the music waits for him to finish.
     // It does the same for Soot, who has been asked to speak up and won't.
-    band.update(showing || yard.soot.talking, warmth.value);
-    gossiping.turn(aunties.addressing && !showing, step);
+    // In Maude's old nest box there is nothing to play.
+    band.update(showing || yard.soot.talking || aunties.hushed, warmth.value);
+    gossiping.turn((aunties.addressing || aunties.hushed) && !showing, step);
     follows(step);
     latch.update(step, maude.motion.spot);
     const outside = maude.motion.spot.z < layout.door.position[2];
@@ -324,7 +325,8 @@ async function start(): Promise<void> {
     room.lantern.flame.setLevel(params.test ? 1 : flicker(seconds * 1.3 + 40));
     reginald.update(step);
     for (const wobble of Object.values(room.wobbles)) wobble.update(step);
-    walkHint?.update(maude.free, maude.travelled, step);
+    // The Aunties go first: with the camera on them, the slip would lie across Maude.
+    walkHint?.update(maude.free && !aunties.addressing, maude.travelled, step);
     placeCard(card, reginald);
     placeCard(sootCard, yard.soot);
     placeCard(auntieCard, aunties);

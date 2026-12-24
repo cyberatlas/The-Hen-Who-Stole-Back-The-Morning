@@ -23,7 +23,7 @@ export interface News {
   rescued: boolean;
 }
 
-type Remark = 'tookLantern' | 'clonk' | 'potato' | 'doorknob' | 'crate' | 'pail' | 'home' | 'homeCold' | 'lampLit';
+type Remark = 'oldNest' | 'tookLantern' | 'clonk' | 'potato' | 'doorknob' | 'crate' | 'pail' | 'home' | 'homeCold' | 'lampLit';
 type Hint = 'lantern' | 'latch' | 'outside' | 'lampLit';
 
 /** Seconds after which a remark has missed its moment. */
@@ -35,6 +35,8 @@ const RUFFLED = 0.6;
 /** They come back to the hint after this many bits of gossip. */
 const REMINDS = 3;
 const COLD = 0.5;
+/** Seconds of quiet in the old nest box before one of them changes the subject. */
+const BEARS_IT = 5;
 
 /** Decides what the Aunties say, and when. They notice each thing once. */
 export class Gossip {
@@ -50,7 +52,10 @@ export class Gossip {
   private hinted: Hint | null = null;
   private sinceHint = 0;
   private next = 0;
-  /** True while they say something she has to hear, rather than remarks about her. */
+  private quiet = 0;
+  /** Maude sits in her old nest box, and nobody knows what to say. */
+  hushed = false;
+  /** True while they say, or are about to say, something she has to hear, rather than remarks about her. */
   addressing = false;
   private readonly talk: Talk<AuntieCard>;
 
@@ -69,7 +74,9 @@ export class Gossip {
 
   /** Maude is off her potato. The first time, they tell her about the lamp. */
   greet(): void {
-    if (!this.met) this.breath ??= 0;
+    if (this.met) return;
+    this.breath ??= 0;
+    this.addressing = true;
   }
 
   /** True when a peck at the roost gets an answer. With a full beak they only have something useful to say. */
@@ -110,14 +117,29 @@ export class Gossip {
       this.talk.say(this.answer.chat);
       this.answer = null;
     }
-    if (!this.talking) this.addressing = false;
-    if (this.breath !== null && !news.busy && !news.outside) {
+    if (!this.talking && this.breath === null) this.addressing = false;
+    if (this.breath !== null && !this.hushed && !news.busy && !news.outside) {
       this.breath += seconds;
       if (this.breath >= DRAWS_BREATH) this.start();
     }
     this.wasOutside ||= news.outside;
     this.wasRescued ||= news.rescued;
+    const hushed = news.on === 'oldNest' && news.sitting;
+    if (hushed && !this.hushed) {
+      this.talk.hush();
+      this.waiting = this.answer = null;
+      this.quiet = 0;
+    }
+    this.hushed = hushed;
     if (!this.met || news.busy || news.outside) return;
+    if (hushed) {
+      this.quiet += seconds;
+      // Only the first time. After that they leave her be.
+      if (this.quiet < BEARS_IT || this.noticed.has('oldNest')) return;
+      this.noticed.add('oldNest');
+      this.talk.say(auntieLines.oldNest);
+      return;
+    }
 
     const remark = noticing(news, this.wasOutside, this.wasRescued).find((one) => !this.noticed.has(one));
     this.wasOutside = this.wasRescued = false;

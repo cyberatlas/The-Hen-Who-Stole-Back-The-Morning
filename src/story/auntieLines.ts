@@ -65,6 +65,13 @@ export const auntieLines = {
     { by: 'dot', lines: ['Were you born in a barn?'] },
     { by: 'fern', lines: ['We all were, Dot.'] },
   ],
+  /** She has sat down in her old nest box. They let it be quiet, and then somebody can't bear it. */
+  oldNest: [
+    { by: 'dot', lines: ['So.'] },
+    { by: 'fern', lines: ['How about that wind?'] },
+    { by: 'dot', lines: ['There isn’t any wind.'] },
+    { by: 'pearl', lines: ['And isn’t it lovely,', 'how there isn’t any.'] },
+  ],
   homeCold: [{ by: 'pearl', lines: ['You’ve gone blue, dear.', 'It doesn’t suit you.'] }],
 } as const satisfies Record<string, Chat>;
 

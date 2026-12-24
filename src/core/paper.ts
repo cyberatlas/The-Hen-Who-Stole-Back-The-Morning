@@ -1,4 +1,4 @@
-import { seeded, type Random } from '../puppet/craft';
+import { seeded, type Random } from './random';
 
 /** A luggage tag with a punched hole, a torn sheet folded in three, a small slip, or a round torn by hand. */
 export type PaperShape = 'tag' | 'sheet' | 'slip' | 'round';

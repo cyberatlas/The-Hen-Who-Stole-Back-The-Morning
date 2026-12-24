@@ -1,13 +1,14 @@
 import { MathUtils } from 'three/webgpu';
 import { placedAt, seenFrom, type Ground, type Solid, type Spot } from '../../core/collide';
-import { farm, type FarPlace } from './layout';
+import { random } from '../craft';
+import { farm, type FarPlace, type Heap } from './layout';
 
 /** The snow's height beside the coop. */
 export const SNOW = -0.12;
 /** The top of the boards in the coop and on the step. */
 const BOARDS = 0.07;
 
-/** How high the snow lies. Flat beside the coop, rising to the back, with the hill at the edge. */
+/** How high the snow lies where the wind has not piled it up. Flat beside the coop, rising to the back, with the hill at the edge. */
 export function snowHeight(x: number, z: number): number {
   const { rake, hill } = farm;
   const rise = MathUtils.smoothstep(-z, rake.from, rake.to);
@@ -17,13 +18,55 @@ export function snowHeight(x: number, z: number): number {
   return SNOW + rise * rake.height + rolls + mound;
 }
 
+/** Every place where snow is piled up: beside the step, along the coop, at the gate and behind the truck. */
+function heaps(): Heap[] {
+  const rand = random(83);
+  const { step, banks, truckDrift, gateDrift } = farm;
+  const all = [...gateDrift];
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 4; i++) all.push({ at: [side * (step.width / 2 + 0.36 + rand() * 0.14), -0.35 - i * 0.6], wide: 0.58, deep: 0.7, high: 0.2 + rand() * 0.14 });
+  }
+  // Their fronts lie along the banks, which are what stops her.
+  for (const corners of [banks.left, banks.right]) {
+    corners.slice(1).forEach((to, corner) => {
+      const from = corners[corner];
+      const long = Math.hypot(to[0] - from[0], to[1] - from[1]);
+      // At a right angle to the front, towards the coop.
+      const [backX, backZ] = [(to[1] - from[1]) / long * Math.sign(to[0]), Math.abs(to[0] - from[0]) / long];
+      const count = Math.round(long / 0.8);
+      for (let i = 0; i < count; i++) {
+        const along = (i + 0.6) / count;
+        const back = 0.5 + rand() * 0.12;
+        const x = MathUtils.lerp(from[0], to[0], along) - backX * back;
+        all.push({ at: [x, MathUtils.lerp(from[1], to[1], along) + backZ * back], wide: 1 + rand() * 0.25, deep: 0.85 + rand() * 0.15, high: 0.36 + rand() * 0.2 });
+      }
+    });
+  }
+  const { x: [left, right], z: [, front] } = truckDrift;
+  for (let i = 0; i < 7; i++) all.push({ at: [left + 0.7 + (i / 6) * (right - left - 0.9), front - 0.85 - rand() * 0.2], wide: 1.5, deep: 1.15, high: 0.6 + rand() * 0.3 });
+  return all;
+}
+
+const piled = heaps();
+
+/** How high the snow lies, drifts and all. The heaps melt into each other and into the ground. */
+export function snowTop(x: number, z: number): number {
+  let sum = 0;
+  for (const { at, wide, deep, high } of piled) {
+    const out = ((x - at[0]) / wide) ** 2 + ((z - at[1]) / deep) ** 2;
+    if (out < 1) sum += (high * (1 - out) ** 2) ** 3;
+  }
+  const lumps = 1 + 0.12 * Math.sin(x * 4.1 + z * 1.7) * Math.sin(z * 4.7 - x * 1.3 + 2);
+  return snowHeight(x, z) + Math.cbrt(sum) * lumps;
+}
+
 const spot = ([x, z]: FarPlace): Spot => ({ x, z });
 
 /** How high Maude stands: on the step, in the snow or up on the porch. She sinks in a little. */
 export function footing({ x, z }: Spot): number {
   const { step, house } = farm;
   const { porch } = house;
-  const snow = snowHeight(x, z) - 0.02;
+  const snow = snowTop(x, z) - 0.02;
   if (z > -step.depth - 0.4) return MathUtils.lerp(BOARDS, snow, MathUtils.smoothstep(-z, step.depth, step.depth + 0.4));
   const onHouse = seenFrom({ x, z }, spot(house.at), house.turn);
   if (Math.abs(onHouse.x) > house.wide / 2 || onHouse.z > porch.step.out + 0.2) return snow;

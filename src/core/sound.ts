@@ -23,7 +23,17 @@ export class Sound {
     // Lifting a finger counts as a tap. Putting one down does not, on a touch screen.
     const events = ['pointerup', 'touchend', 'click', 'keydown'] as const;
     for (const event of events) target.addEventListener(event, () => this.wake(), { passive: true });
+    // Nobody wants a tune from a page they have put away.
+    target.document.addEventListener('visibilitychange', () => {
+      if (target.document.hidden) this.context?.suspend().catch(() => {});
+      else if (this.context) this.wake();
+    });
     this.askSession();
+  }
+
+  /** Where the band plays, once sound is awake. Turning `aloud` on or off makes a new one. */
+  get live(): AudioContext | null {
+    return this.awake ? this.context : null;
   }
 
   /** Off, the game goes quiet in silent mode, like the bell. On, the player has asked to hear it anyway. */
@@ -80,19 +90,28 @@ export class Sound {
     return buffer;
   }
 
-  /** Plays a sound. Says whether it could be heard. */
+  /** Plays a sound in the one speaking voice: a new one cuts off the last. Says whether it could be heard. */
   play(name: string, make: (rate: number) => Float32Array<ArrayBuffer>): boolean {
-    const { context } = this;
-    if (!context || !this.awake) return false;
-    const buffer = this.prepare(name, make);
-    const source = context.createBufferSource();
-    source.buffer = buffer;
-    source.connect(context.destination);
-    // One voice: a new sound cuts off the last.
+    const source = this.begin(name, make);
+    if (!source) return false;
     this.playing?.stop();
     this.playing = source;
+    return true;
+  }
+
+  /** Plays a small sound, such as a footstep, over whatever is sounding. It stops nothing. */
+  playOver(name: string, make: (rate: number) => Float32Array<ArrayBuffer>): boolean {
+    return this.begin(name, make) !== null;
+  }
+
+  private begin(name: string, make: (rate: number) => Float32Array<ArrayBuffer>): AudioBufferSourceNode | null {
+    const { context } = this;
+    if (!context || !this.awake) return null;
+    const source = context.createBufferSource();
+    source.buffer = this.prepare(name, make);
+    source.connect(context.destination);
     source.start();
     this.played += 1;
-    return true;
+    return source;
   }
 }

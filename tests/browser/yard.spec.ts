@@ -43,6 +43,19 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
       const { maudeOnScreen: at } = await page.evaluate(() => window.__game!.state());
       expect(Math.max(Math.abs(at.x), Math.abs(at.y)), what).toBeLessThan(0.9);
     }
+    // And home again. The camera turns round for it, and she goes in on the same push.
+    await stand(0, -13, 0);
+    const walkOn = (seconds: number) => page.evaluate((s) => window.__game!.skip(s), seconds);
+    await page.keyboard.down('ArrowDown');
+    await walkOn(2.2);
+    expect((await page.evaluate(() => window.__game!.state())).looksHome).toBe(true);
+    await photograph('towards-home');
+    await walkOn(5.5);
+    await page.keyboard.up('ArrowDown');
+    await photograph('back-inside');
+    const inside = await page.evaluate(() => window.__game!.state());
+    expect(inside.room).toBe('coop');
+    expect(inside.looksHome).toBe(false);
     expect(problems).toEqual([]);
   });
 }

@@ -1,14 +1,14 @@
 import { paperBehind } from './paper';
 import { followWay } from './way';
 
-/** The round paper button under the right thumb. Players with a keyboard never see it. */
-export class PeckButton {
+/** A round paper button for the right thumb, placed by its name in style.css. Players with a keyboard never see it. */
+export class RoundButton {
   private readonly button = document.createElement('button');
 
-  constructor(parent: HTMLElement, press: () => void) {
+  constructor(parent: HTMLElement, name: 'Peck' | 'Hop', press: () => void) {
     this.button.type = 'button';
-    this.button.className = 'peck';
-    this.button.append('Peck');
+    this.button.className = `round ${name.toLowerCase()}`;
+    this.button.append(name);
     parent.append(this.button);
     paperBehind(this.button, 'round');
     followWay((way) => (this.button.hidden = way !== 'touch'));
@@ -26,7 +26,7 @@ export class PeckButton {
     });
   }
 
-  /** Stirs the paper while there is something to pick up. */
+  /** Stirs the paper while there is something to do it to. */
   invite(ready: boolean): void {
     this.button.classList.toggle('ready', ready);
   }

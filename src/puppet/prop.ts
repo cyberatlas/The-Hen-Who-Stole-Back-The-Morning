@@ -34,6 +34,8 @@ export class Prop implements Thing {
   readonly radius: number;
   spot: Spot;
   gripHeight: number;
+  /** Whether she can take it now. */
+  takeable = (): boolean => true;
   private place: 'hanging' | 'held' | 'standing' = 'hanging';
   private readonly swing = new Swing();
   private readonly home: THREE.Vector3;
@@ -58,6 +60,11 @@ export class Prop implements Thing {
     this.drawGlow();
   }
 
+  /** True while it stands on the ground, where she left it. */
+  get left(): boolean {
+    return this.place === 'standing';
+  }
+
   /** `by` is the spot of whoever takes it. */
   pickUp(by: Spot): void {
     this.moveTo('held', new THREE.Vector3(by.x, 0, by.z));
@@ -68,6 +75,14 @@ export class Prop implements Thing {
     this.spot = { ...spot };
     this.gripHeight = this.home.y;
     this.moveTo('standing', this.home);
+  }
+
+  /** Hangs it from a hook, whoever has it. */
+  hang(hook: THREE.Vector3): void {
+    this.home.copy(hook);
+    this.spot = { x: hook.x, z: hook.z };
+    this.gripHeight = hook.y;
+    this.moveTo('hanging', this.home);
   }
 
   /** A small push, as if a draught had caught it. */
@@ -112,7 +127,7 @@ export class Prop implements Thing {
     this.drawGlow();
   }
 
-  private moveTo(place: 'held' | 'standing', base: THREE.Vector3): void {
+  private moveTo(place: 'held' | 'standing' | 'hanging', base: THREE.Vector3): void {
     this.place = place;
     this.cameFrom.copy(this.build.group.position);
     this.sinceMoved = 0;

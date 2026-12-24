@@ -26,9 +26,16 @@ export interface GameState {
     rising: string | null;
     /** True while she works out why something refused her. */
     balking: boolean;
+    /** The name of what she has hopped onto, or null on the floor. */
+    on: string | null;
+    airborne: boolean;
+    /** True once she has kept still on something round. */
+    sitting: boolean;
   };
   /** How many footprints she has left in the snow. */
   footprints: number;
+  /** Her footsteps: their style, how many steps and landings could be heard, and on what ground the last one fell. */
+  steps: { style: string; heard: number; landings: number; last: string | null };
   door: {
     /** True once she can walk through. */
     open: boolean;
@@ -47,6 +54,36 @@ export interface GameState {
     words: string[];
     /** How many of his sounds could be heard. */
     heard: number;
+  };
+  music: {
+    /** The part of the game whose tune is on. */
+    place: string;
+    /** The tune in hand, or null while it is still being made. */
+    tune: string | null;
+    /** True while it can be heard. */
+    playing: boolean;
+  };
+  /** True while the camera out of doors looks back at the coop. */
+  looksHome: boolean;
+  /** How warm Maude is, from 0, frozen, to 1. */
+  warmth: number;
+  /** How often she has been carried back. */
+  rescues: number;
+  yard: {
+    /** How well the oil jar can be seen, from 0 to 1. */
+    oilSeen: number;
+    /** How warm the truck's hood is, from 0 to 1. */
+    hood: number;
+    /** The porch lamp: `empty`, `filled` or `lit`. */
+    lamp: string;
+    /** How many of the gold handprints have come out. */
+    prints: number;
+    /** True while the slip at the end of the chapter shows. */
+    ended: boolean;
+    /** Where Soot is: on the `steps`, on the way, or on the `hood`. */
+    soot: string;
+    /** The words on his card. */
+    words: string[];
   };
 }
 

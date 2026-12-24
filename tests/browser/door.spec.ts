@@ -80,7 +80,7 @@ for (const [name, width, height] of [
 
     await peck();
     await until('maude.balking');
-    await expect(page.locator('.noise')).toBeVisible();
+    await expect(page.locator('.noise:visible')).toHaveText('clonk');
     await photograph('clonk');
     expect((await state(page)).maude.holding).toBe('lantern');
     expect((await state(page)).door.angle).toBe(0);
@@ -104,6 +104,8 @@ for (const [name, width, height] of [
     await stop();
     await until('door.outlook === 1');
     await photograph('step');
+    // The music has come outside with her.
+    await page.waitForFunction(() => window.__game!.state().music.place === 'yard', undefined, { timeout: 40_000 });
 
     expect(await page.evaluate(() => window.visualViewport!.scale)).toBe(1);
     // And back into the warm.

@@ -62,9 +62,13 @@ export class ControlsTag {
 function draw(picture: ControlPicture): HTMLElement {
   const drawing = document.createElement('dd');
   drawing.setAttribute('aria-hidden', 'true');
-  if (picture.kind === 'peckButton') {
+  if (picture.kind === 'button') {
     drawing.className = 'press';
-    drawing.append(document.createElement('i'));
+    for (const name of ['hop', 'peck']) {
+      const button = document.createElement('i');
+      button.classList.toggle('this', name === picture.name);
+      drawing.append(button);
+    }
     return drawing;
   }
   if (picture.kind === 'leftHalf') {

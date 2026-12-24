@@ -1,23 +1,30 @@
 import * as THREE from 'three/webgpu';
+import { Attention } from './core/attention';
 import { framingDistance } from './core/camera';
 import { Follow } from './core/follow';
 import { Outlook } from './core/outlook';
 import { ControlsTag } from './core/controlsTag';
+import { Input } from './core/input';
 import { frameSeconds } from './core/loop';
 import { readParams } from './core/params';
-import { Input } from './core/input';
 import { keepPageStill } from './core/still';
+import { Cue } from './core/cue';
+import { Invitation } from './core/opening';
+import { onTap } from './core/tap';
 import { paperBehind } from './core/paper';
 import { PeckButton } from './core/peckButton';
 import { Beckon } from './core/beckon';
+import { Sound } from './core/sound';
+import { addSoundTag } from './core/soundTag';
+import { exposeGame, type GameState } from './core/testMode';
 import { NoiseCard } from './story/noiseCard';
-import { exposeState } from './core/testMode';
 import { flicker } from './light/flicker';
 import { Hen } from './puppet/hen';
 import { coopGround } from './rooms/coop/ground';
 import { Latch } from './rooms/coop/latch';
 import { layout } from './rooms/coop/layout';
 import { buildRoom } from './rooms/coop/room';
+import { PaperCard } from './story/card';
 
 const FOV = 30;
 /** Three-quarter view: turned to one side and looking down. */
@@ -44,7 +51,10 @@ async function start(): Promise<void> {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const backend = 'isWebGPUBackend' in renderer.backend ? 'webgpu' : 'webgl2';
 
-  const room = buildRoom();
+  const sound = new Sound(window);
+  const room = buildRoom(sound);
+  const { reginald } = room;
+  const card = new PaperCard(document.body);
   keepPageStill(window, canvas);
   const input = new Input(canvas);
   new ControlsTag(document.body);
@@ -60,10 +70,17 @@ async function start(): Promise<void> {
   const beckon = new Beckon(document.body, room.lantern);
   const clonk = new NoiseCard(document.body, 'clonk');
   const latchAt = new THREE.Vector3(latch.spot.x, layout.door.latchHeight + 0.35, latch.spot.z);
-  if (params.compare) addCompareButton(maude);
+  const corner = document.createElement('div');
+  corner.className = 'corner';
+  document.body.append(corner);
+  addSoundTag(corner, sound, () => reginald.answer('cluck'));
+  if (params.compare) addCompareButton(corner, maude);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
 
-  const follow = new Follow(maude.motion.spot, 0.55, layout.view);
+  // The game opens on both of them, because he is about to crow. Tests start on Maude.
+  const attention = new Attention(params.test ? 0 : 1);
+  const stage = { x: layout.reginald.position[0], z: layout.reginald.position[2] };
+  const follow = new Follow(attention.between(maude.motion.spot, stage), 0.55, layout.view);
   let distance = 1;
   const fogAt = { near: 1, far: 2, color: (room.scene.fog as THREE.Fog).color.clone() };
 
@@ -97,6 +114,28 @@ async function start(): Promise<void> {
   resize();
   new ResizeObserver(resize).observe(canvas);
 
+  const cue = new Cue(sound, () => reginald.crow());
+  // Tests start him themselves.
+  const invitation = params.test ? null : new Invitation(sound, () => cue.ask());
+  // Tap him to see it again. Talking to him with a peck will replace this.
+  onTap(canvas, ({ x, y }) => {
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2((x / canvas.clientWidth) * 2 - 1, 1 - (y / canvas.clientHeight) * 2), camera);
+    if (reginald.isUnder(ray)) cue.ask();
+  });
+
+  const speech = new THREE.Vector3();
+  function placeCard(): void {
+    speech.copy(reginald.speech).project(camera);
+    // Looking out of the door, he is behind the camera.
+    const behind = speech.z > 1;
+    card.show(behind ? null : reginald.words);
+    if (behind) return;
+    // Shouting makes the card shake, in steps like everything else he does.
+    const shake = reginald.words?.loud ? (reginald.pose % 2 ? 0.012 : -0.012) : 0;
+    card.place(((speech.x + 1) / 2) * canvas.clientWidth, ((1 - speech.y) / 2) * canvas.clientHeight, shake - 0.012);
+  }
+
   let doorShut = true;
   let tick = 0;
   let frame = 0;
@@ -107,7 +146,10 @@ async function start(): Promise<void> {
     seconds += step;
     previous = now;
     maude.update(input.push(), step, input.takePeck());
-    follow.update(maude.motion.spot, maude.motion.velocity, step);
+    invitation?.update();
+    cue.update(step);
+    attention.turn(reginald.performing || cue.waiting || (invitation?.waiting ?? false), step);
+    follow.update(attention.between(maude.motion.spot, stage), maude.motion.velocity, step);
     latch.update(step, maude.motion.spot);
     if (doorShut && latch.opened) outlook.reveal();
     doorShut = !latch.opened;
@@ -117,6 +159,8 @@ async function start(): Promise<void> {
     room.lamp.setLevel(params.test ? 1 : flicker(seconds));
     // The lantern has its own flame, so it never flickers in step with the lamp.
     room.lantern.flame.setLevel(params.test ? 1 : flicker(seconds * 1.3 + 40));
+    reginald.update(step);
+    placeCard();
     peckButton.invite(maude.inReach !== null || maude.atFixture);
     beckon.update(maude, camera, step);
     clonk.update(latch.clonking, latchAt, camera);
@@ -129,11 +173,13 @@ async function start(): Promise<void> {
   if (params.debug) {
     const debug = document.querySelector<HTMLElement>('#debug')!;
     debug.hidden = false;
-    debug.textContent = `Drawing with ${backend === 'webgpu' ? 'WebGPU' : 'WebGL 2'}`;
+    const report = () => (debug.textContent = `Drawing with ${backend === 'webgpu' ? 'WebGPU' : 'WebGL 2'}. ${sound.report}`);
+    report();
+    setInterval(report, 500);
   }
 
   if (params.test) {
-    exposeState(() => {
+    const state = (): GameState => {
       const fog = room.scene.fog as THREE.Fog;
       const { x, y, z } = camera.position;
       const onScreen = maude.puppet.root.position.clone().setY(0.5).project(camera);
@@ -151,13 +197,21 @@ async function start(): Promise<void> {
         maude: maude.state(),
         door: { open: latch.clear, angle: latch.angle, outlook: outlook.amount },
         fog: { near: fog.near, far: fog.far },
+        reginald: { beat: reginald.beat, pose: reginald.pose, words: reginald.words?.lines.slice() ?? [], heard: reginald.heard },
       };
-    });
+    };
+    const holdCrow = (at: number): void => {
+      reginald.hold(at);
+      // Long enough for the camera to be there already, so a slow machine need not wait.
+      attention.turn(true, 60);
+      follow.update(attention.between(maude.motion.spot, stage), maude.motion.velocity, 60);
+    };
+    exposeGame({ state, crow: () => reginald.crow(), holdCrow });
   }
 }
 
 /** For choosing between the two versions of art rule 2 on a real device. */
-function addCompareButton(maude: Hen): void {
+function addCompareButton(parent: HTMLElement, maude: Hen): void {
   const button = document.createElement('button');
   button.className = 'tag';
   const label = () => (button.textContent = maude.stepsPosition ? 'Movement: stepped' : 'Movement: smooth');
@@ -168,7 +222,7 @@ function addCompareButton(maude: Hen): void {
     button.blur();
   });
   label();
-  document.body.append(button);
+  parent.append(button);
   paperBehind(button, 'slip');
 }
 

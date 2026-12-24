@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import type { Sound } from '../../core/sound';
 import { Flame, halo, litPaper } from '../../light/glow';
 import { buildLantern, type Lantern } from '../../light/lantern';
 import { palette } from '../../light/palette';
@@ -7,6 +8,7 @@ import { buildFarmView } from '../yard/farmView';
 import { buildDoor, type Door } from './door';
 import { buildNest, buildNestBoxes, buildRoosts } from './furniture';
 import { layout } from './layout';
+import { Reginald } from './reginald';
 
 /** The coop: floor, two walls, furniture, one hanging lamp and fog. */
 export interface Room {
@@ -15,6 +17,7 @@ export interface Room {
   lamp: Flame;
   lantern: Lantern;
   door: Door;
+  reginald: Reginald;
   /** Corners of everything that must stay on screen. */
   corners: THREE.Vector3[];
 }
@@ -77,7 +80,7 @@ function hangingLamp(): THREE.Group {
   return group;
 }
 
-export function buildRoom(): Room {
+export function buildRoom(sound: Sound): Room {
   const rand = random(12);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(palette.inkBlue);
@@ -158,6 +161,9 @@ export function buildRoom(): Room {
   const lantern = buildLantern({ position: [x, y + 0.02, z + 0.25], turn: 0.35 });
   scene.add(lantern.group, lantern.glow);
 
+  const reginald = new Reginald(layout.reginald, sound);
+  scene.add(reginald.group);
+
   const edge = FLOOR / 2 + 0.2;
   const corners = [
     new THREE.Vector3(edge, -0.1, edge),
@@ -167,5 +173,5 @@ export function buildRoom(): Room {
     new THREE.Vector3(-edge, 2.5, edge),
     new THREE.Vector3(-edge, -0.1, edge),
   ];
-  return { scene, lamp, lantern, door, corners };
+  return { scene, lamp, lantern, door, reginald, corners };
 }

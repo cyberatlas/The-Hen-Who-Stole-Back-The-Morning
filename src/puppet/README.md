@@ -8,3 +8,4 @@ Joints, poses and stepped animation.
 - `walk.ts`: where she is, moving smoothly. `hen.ts` puts the two together.
 - `prop.ts`: something she can carry, hanging, held or standing.
 - `showcase.ts`: the page at `maude.html`, for looking at the hens up close.
+- `reginald.ts`: builds the rooster. `reginaldPoses.ts` gives his pose for each moment, `reginaldVoice.ts` makes his crow.

@@ -20,7 +20,8 @@ opens on the iPad from the public link.
 | 1.6 | The camera follows her smoothly | 1.5 | C |
 | 1.7 | Peck picks up and puts down the lantern; its light follows her | 1.4, 1.5 | C |
 | 1.8 | The door opens only with an empty beak, onto the dark farm | 1.3, 1.7 | D |
-| 1.9 | Reginald crows at the dark, and Maude gets off her potato | 1.2, 1.5 | D |
+| 1.9a | Reginald crows at the dark, nothing happens, and he crows again, louder | 1.2 | B |
+| 1.9b | When he gives up, Maude gets off her potato (`reginald.crow(done)` calls back at that moment) | 1.5, 1.9a | D |
 
 Stage 1 passes when a screenshot makes someone ask what it is, and walking
 around is fun by itself.

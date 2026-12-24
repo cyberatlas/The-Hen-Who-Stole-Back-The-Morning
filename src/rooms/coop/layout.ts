@@ -31,6 +31,16 @@ export interface DoorPlace {
   latchHeight: number;
 }
 
+export interface RoosterPlace {
+  position: [number, number, number];
+  /** Which way he faces: zero is towards the camera's side, a quarter turn is right. */
+  turn: number;
+  /** To the top of his comb, standing on the reel. */
+  height: number;
+  /** The cotton reel he stands on. */
+  reel: { height: number; radius: number };
+}
+
 export const layout = {
   floor: 8,
   lamp: [0.5, 2.35, 0.5] as [number, number, number],
@@ -56,4 +66,6 @@ export const layout = {
   view: { minX: -1.9, maxX: 1.9, minZ: -2.3, maxZ: 1.7 },
   /** Maude's own nest, with the potato in it. */
   nest: { position: [-1.2, 0.07, 0.75], radius: 0.6 } satisfies Nest as Nest,
+  /** Reginald, side on to the player, crowing towards the dark beyond the open side. */
+  reginald: { position: [0.7, 0.07, -2.3], turn: 1.6, height: 1.55, reel: { height: 0.4, radius: 0.42 } } satisfies RoosterPlace as RoosterPlace,
 };

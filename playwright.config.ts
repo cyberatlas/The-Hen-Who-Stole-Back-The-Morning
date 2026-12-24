@@ -4,7 +4,8 @@ const PORT = 4173;
 
 export default defineConfig({
   testDir: 'tests/browser',
-  timeout: 90_000,
+  // Some test machines draw less than one frame a second.
+  timeout: 150_000,
   forbidOnly: !!process.env.CI,
   reporter: 'list',
   use: {

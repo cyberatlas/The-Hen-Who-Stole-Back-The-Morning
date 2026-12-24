@@ -5,6 +5,14 @@
  */
 export type FarPlace = [x: number, z: number];
 
+/** A soft heap of snow. It fades to nothing `wide` and `deep` from its middle. */
+export interface Heap {
+  at: FarPlace;
+  wide: number;
+  deep: number;
+  high: number;
+}
+
 export const farm = {
   /** The ground rises towards the back, so the far places show above the near ones. */
   rake: { from: 7, to: 46, height: 2.4 },
@@ -29,6 +37,14 @@ export const farm = {
     /** Shut, and snowed in. It leads to the stubble, in Chapter 2. */
     gate: { from: [-1, -17.1] as FarPlace, to: [1.1, -17.1] as FarPlace },
   },
+  /** Snow the wind has piled against the gate: where each heap is, how far it reaches and how high it stands. */
+  gateDrift: [
+    { at: [-1.75, -17.1], wide: 1.1, deep: 0.65, high: 0.16 },
+    { at: [-0.75, -17], wide: 1.15, deep: 0.95, high: 0.36 },
+    { at: [0.3, -17.15], wide: 1.25, deep: 1.1, high: 0.48 },
+    { at: [1.25, -17.05], wide: 1.1, deep: 0.85, high: 0.3 },
+    { at: [2.3, -17.1], wide: 1.2, deep: 0.6, high: 0.14 },
+  ] as Heap[],
   /** Room behind it for a hen, and for the jar of oil. */
   woodpile: { at: [-3.5, -9.4] as FarPlace, turn: 0.35, halfWidth: 1.25, halfDepth: 0.6, height: 1.4 },
   truck: { at: [4.6, -12.6] as FarPlace, turn: 0.4, halfWidth: 2.4, halfDepth: 0.88 },

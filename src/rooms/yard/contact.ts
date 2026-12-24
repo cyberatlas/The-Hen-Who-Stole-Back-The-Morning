@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { placedAt } from '../../core/collide';
 import { palette } from '../../light/palette';
-import { snowHeight } from './ground';
+import { snowTop } from './ground';
 import { farm, type FarPlace } from './layout';
 
 /** Something standing on the snow: a rectangle, turned, and how far its shadow fades out around it. */
@@ -61,7 +61,7 @@ export function contactShadows(): THREE.Mesh {
     const first = positions.length / 3;
     along.forEach((z, row) => across.forEach((x, column) => {
       const spot = placedAt({ x, z }, { x: at[0], z: at[1] }, turn);
-      positions.push(spot.x, snowHeight(spot.x, spot.z) + 0.014, spot.z);
+      positions.push(spot.x, snowTop(spot.x, spot.z) + 0.014, spot.z);
       const out = Math.hypot(Math.max(0, Math.abs(x) - halfWidth), Math.max(0, Math.abs(z) - halfDepth)) / fade;
       colors.push(ink.r, ink.g, ink.b, dark * Math.max(0, 1 - out) ** 1.4);
       if (row === 0 || column === 0) return;

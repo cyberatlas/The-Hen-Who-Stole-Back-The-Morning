@@ -26,7 +26,7 @@ import { coopGround } from './rooms/coop/ground';
 import { Latch } from './rooms/coop/latch';
 import { layout } from './rooms/coop/layout';
 import { buildRoom } from './rooms/coop/room';
-import { snowHeight } from './rooms/yard/ground';
+import { snowTop } from './rooms/yard/ground';
 import { farm } from './rooms/yard/layout';
 import { Tracks } from './rooms/yard/tracks';
 import { PaperCard } from './story/card';
@@ -76,7 +76,7 @@ async function start(): Promise<void> {
     height: woodpile.height,
   }]);
   const floorAt = (spot: Spot) => ground.height?.(spot) ?? FLOOR_HEIGHT;
-  const tracks = new Tracks(floorAt, (spot) => spot.z < doorway.z - farm.step.depth && floorAt(spot) < snowHeight(spot.x - doorway.x, spot.z - doorway.z));
+  const tracks = new Tracks(floorAt, (spot) => spot.z < doorway.z - farm.step.depth && floorAt(spot) < snowTop(spot.x - doorway.x, spot.z - doorway.z));
   room.scene.add(tracks.group);
   const maude = new Hen(layout.maude, ground, up, [room.lantern.prop], [latch]);
   room.scene.add(maude.puppet.root, maude.bounce);

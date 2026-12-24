@@ -31,4 +31,9 @@ export const CONTROLS: Control[] = [
     keyboard: { words: 'E or Enter', picture: { kind: 'keys', groups: [['E'], ['Enter']] } },
     touch: { words: 'The round Peck button', picture: { kind: 'peckButton' } },
   },
+  {
+    action: 'Hear Reginald again',
+    keyboard: { words: 'Click Reginald' },
+    touch: { words: 'Tap Reginald' },
+  },
 ];

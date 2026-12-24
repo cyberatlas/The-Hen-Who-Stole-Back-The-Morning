@@ -17,16 +17,28 @@ What worked, what didn't, and prompts worth reusing.
 - Hang the main lamp on the camera's side of whatever matters. With the lamp behind it, the potato was a dark blob.
 - Amber light turns tan into gold. Straw and pale wood need greyer colours than they seem to.
 - A pale colour that glows turns white on screen. Paint lamp glass deeper than it should look, and put a soft orange haze around it.
+- Amber lamplight pushes every colour toward orange. Maude's browns are mixed duller and greyer than the photo so that she looks right once the lamp is on her, and her pale parts lean grey or pink so nothing reads as gold.
+- `maude.html` shows hens on a table under the lamp, from the tilt of the game's camera. Look at a puppet there from the front, both sides and behind, not only from its best side.
+- Let the lamp throw a character's shadow on a wall. Reginald's is bigger than he is, so his speech card hangs above it, not over it.
+- A white speech card outshines the lamp. Paper on screen should be as dark as paper in that light.
+- Seen from the side, a wing lifted sideways shows only its thin edge. Throw it up and back so the feathers face the player.
+- Fingers down do not count as a tap on a touch screen, so sound has to be woken when the finger lifts.
 - Maude has her lamp behind her half the time, and then she is a black shape. A small shadowless light on the camera's side of her, like a photographer's white card, brings her back.
 - At 12 poses a second a fast walk only gets four poses per cycle. Matching her speed to her stride makes those four the ones that read best: two contacts, two passes.
 - Her first walk bobbed about six times a second, which played as too busy. A longer stride with a wider leg swing slowed the bob by a sixth at the same walking speed. Avoid exactly five poses per cycle: one foot then always gets more poses than the other, and she limps.
 - Lay the poses out in a row on one picture to check a walk. Playing it hides the bad ones.
+- When the camera follows one character, check that anyone else who speaks is still in the picture. Reginald lost his head in landscape until the camera learned to look between the two.
+- GitHub's test machines can be five times slower than ours. Browser tests should jump to a moment, not wait for it to play.
 
 - A switch behind an address option is easy to miss: the link got opened without it. Things we want compared should show in the preview by themselves.
 - Fading a flat colour turns paper into glass. What still says paper at 30% is the detail: fibres, a pale torn edge, a fold and a small shadow.
 - See-through paper needs pale ink. Dark ink vanishes once the night shows through.
 - Test machines take about a second to draw one picture, so clicks queue behind the drawing. In test mode the game now draws every fifth tick, and the clicking and walking tests run three times faster.
 - A thumb that only works on half the screen looks like a fault unless the game says so. Show where to touch, not only what it does.
+- An iPad in silent mode mutes sound made in code, though videos still play. That is the player's choice, so the game obeys it and offers a tag to turn sound on anyway (`navigator.audioSession.type`).
+- A sound can be loud and still muffled. Measure how much of it lies between 1,500 and 5,000 hertz: the first crow had almost nothing there. A unit test now checks it.
+- Bright is not the same as open. The second crows had little body below 1,000 hertz and a buzz that never changed, which is a kazoo. The person liked the wobble of the toy trumpet one, so that stayed. A throat needs body from 500 hertz up, a beak that opens and closes during each note, and overtones that waver separately.
+- A scene that starts by itself loses its first sound, because a page is silent until the first tap, and in Safari a drag to walk is not a tap. Ask for a tap, wait until the sound is awake, and make the sounds while the room loads. The tests all tapped first, so they missed it.
 - Let the tin of a carried lantern step with her poses, but let its light glide. A light that jumps 12 times a second makes the whole room twitch.
 - When something changes hands, measure its glide from the new holder at once. Leaving that out for one frame threw the lantern's light across the floor. A row of stills showed it, and now a test does.
 - A lantern held out in front goes through walls unless it pushes her back. Slide her back a little each frame, so turning at a wall is no jolt.

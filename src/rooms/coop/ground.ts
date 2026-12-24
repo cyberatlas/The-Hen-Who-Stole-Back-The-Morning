@@ -3,7 +3,7 @@ import { layout } from './layout';
 
 /** What is solid in the coop, worked out from where the furniture stands. */
 export function coopGround(): Ground {
-  const { floor, roosts, nestBoxes, nest } = layout;
+  const { floor, roosts, nestBoxes, nest, reginald } = layout;
   const half = floor / 2;
   const boxes = (nestBoxes.count * nestBoxes.width) / 2;
   return {
@@ -21,6 +21,7 @@ export function coopGround(): Ground {
         minZ: nestBoxes.position[2] - boxes, maxZ: nestBoxes.position[2] + boxes,
       },
       { kind: 'circle', x: nest.position[0], z: nest.position[2], radius: nest.radius },
+      { kind: 'circle', x: reginald.position[0], z: reginald.position[2], radius: reginald.reel.radius },
     ],
   };
 }

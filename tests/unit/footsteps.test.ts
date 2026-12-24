@@ -1,0 +1,122 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { seeded } from '../../src/core/random';
+import { Sound } from '../../src/core/sound';
+import { Footfall } from '../../src/footsteps/footfall';
+import { styles, surfaces } from '../../src/footsteps/styles';
+import { Takes } from '../../src/footsteps/takes';
+import { footstep, loudness, TAKES } from '../../src/footsteps/voice';
+import { STRIDE } from '../../src/puppet/poses';
+import { WALK_SPEED } from '../../src/puppet/walk';
+
+const RATE = 44100;
+const all = styles.flatMap((style) => surfaces.map((surface) => ({
+  name: `${style.id} ${surface}`,
+  takes: Array.from({ length: TAKES }, (_, take) => footstep(style, surface, take, RATE)),
+})));
+
+describe('footsteps', () => {
+  it('never clip, and start and end in silence', () => {
+    for (const { name, takes } of all) {
+      for (const take of takes) {
+        expect(take.every((sample) => Math.abs(sample) <= 0.71), name).toBe(true);
+        expect(Math.abs(take[0]), name).toBeLessThan(0.02);
+        expect(Math.abs(take[take.length - 1]), name).toBeLessThan(0.001);
+      }
+    }
+  });
+
+  it('are about equally loud on every ground and in every style, so none wins by shouting', () => {
+    const levels = all.map(({ takes }) => takes.reduce((sum, take) => sum + loudness(take, RATE), 0) / TAKES);
+    expect(Math.max(...levels) / Math.min(...levels)).toBeLessThan(1.35);
+  });
+
+  it('come in eight takes that really differ', () => {
+    for (const { name, takes } of all) {
+      for (let a = 0; a < TAKES; a++) {
+        for (let b = a + 1; b < TAKES; b++) expect(alike(takes[a], takes[b]), `${name} ${a} ${b}`).toBeLessThan(0.97);
+      }
+    }
+  });
+
+  it('come out the same on every load', () => {
+    expect(footstep(styles[0], 'snow', 3, RATE)).toEqual(footstep(styles[0], 'snow', 3, RATE));
+  });
+});
+
+/** 1 for the same sound, whatever its loudness. */
+function alike(a: Float32Array, b: Float32Array): number {
+  let [both, one, other] = [0, 0, 0];
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const [x, y] = [a[i] ?? 0, b[i] ?? 0];
+    both += x * y;
+    one += x * x;
+    other += y * y;
+  }
+  return Math.abs(both) / Math.sqrt(one * other);
+}
+
+describe('takes', () => {
+  it('never come twice in a row, and all get their turn', () => {
+    const takes = new Takes(TAKES, seeded(5));
+    const counts = new Array<number>(TAKES).fill(0);
+    let last = -1;
+    for (let i = 0; i < 8000; i++) {
+      const next = takes.next();
+      expect(next).not.toBe(last);
+      counts[next] += 1;
+      last = next;
+    }
+    expect(Math.min(...counts)).toBeGreaterThan(800);
+  });
+});
+
+describe('footfall', () => {
+  it('lands her feet in turn, five times a second at a full walk', () => {
+    const footfall = new Footfall();
+    const feet: string[] = [];
+    for (let frame = 1; frame <= 600; frame++) {
+      const foot = footfall.update((frame / 60) * WALK_SPEED);
+      if (foot) feet.push(foot);
+    }
+    expect(feet).toHaveLength(Math.floor((10 * WALK_SPEED) / (STRIDE / 2)));
+    feet.forEach((foot, i) => expect(foot).toBe(i % 2 ? 'right' : 'left'));
+  });
+
+  it('says nothing while she stands still', () => {
+    const footfall = new Footfall(1);
+    expect(footfall.update(1)).toBeNull();
+  });
+});
+
+describe('sound', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('lets a step play over Reginald, while a new line of his still cuts off the last', () => {
+    const sources: { stop: ReturnType<typeof vi.fn> }[] = [];
+    vi.stubGlobal('AudioContext', class {
+      state = 'running';
+      destination = {};
+      createBufferSource() {
+        const source = { buffer: null, connect: vi.fn(), start: vi.fn(), stop: vi.fn() };
+        sources.push(source);
+        return source;
+      }
+    });
+    vi.stubGlobal('AudioBuffer', class {
+      copyToChannel() {}
+    });
+    const page = new EventTarget();
+    const sound = new Sound(page as Window);
+    page.dispatchEvent(new Event('click'));
+    const make = () => new Float32Array(8);
+
+    sound.play('crow', make);
+    sound.playOver('step 1', make);
+    sound.playOver('step 2', make);
+    expect(sources).toHaveLength(3);
+    for (const { stop } of sources) expect(stop).not.toHaveBeenCalled();
+    sound.play('mutter', make);
+    expect(sources[0].stop).toHaveBeenCalledOnce();
+    expect(sources[1].stop).not.toHaveBeenCalled();
+  });
+});

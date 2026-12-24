@@ -1,4 +1,4 @@
-import { seeded } from './craft';
+import { seeded } from '../core/random';
 import type { JointName, Puppet } from './maude';
 import { WALK_SPEED } from './walk';
 

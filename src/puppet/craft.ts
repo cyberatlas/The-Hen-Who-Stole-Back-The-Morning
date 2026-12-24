@@ -1,14 +1,7 @@
 import * as THREE from 'three/webgpu';
+import { seeded, type Random } from '../core/random';
 
-/** A repeatable random number from 0 to 1, so a puppet looks the same on every load. */
-export type Random = () => number;
-
-export function seeded(seed: number): Random {
-  return () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
-}
+export { seeded, type Random };
 
 /** Grey fibres around white: long and soft for felt, short and fine for paper. */
 function fibres(count: number, length: number, strength: number, seed: number): THREE.DataTexture {

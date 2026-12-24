@@ -24,6 +24,8 @@ Address options: `?test=1` exposes `window.__game` and holds the flame still,
 `?debug=1` shows the graphics path and the sound's state, `?webgl=1` forces WebGL 2,
 `?compare=1` adds a button for smooth or stepped movement (always on in previews).
 
+Two pages beside the game are for choosing: `maude.html` (her look) and `steps.html` (her footsteps).
+
 ## Layout
 
 `src/core/` loop, input, saving · `src/puppet/` joints, poses, stepped animation ·

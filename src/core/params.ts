@@ -1,6 +1,8 @@
 export interface Params {
   /** `?test=1`: expose the game state and hold the flicker still. */
   test: boolean;
+  /** `?opening=1`: play the opening in test mode too, which otherwise starts with Maude up and about. */
+  opening: boolean;
   /** `?debug=1`: show which graphics path is running, and the sound's state. */
   debug: boolean;
   /** `?webgl=1`: skip WebGPU, to compare the two paths on one device. */
@@ -12,5 +14,5 @@ export interface Params {
 export function readParams(search: string, path = ''): Params {
   const query = new URLSearchParams(search);
   const on = (name: string) => query.get(name) === '1';
-  return { test: on('test'), debug: on('debug'), webgl: on('webgl'), compare: on('compare') || path.includes('/pr-preview/') };
+  return { test: on('test'), opening: on('opening') || !on('test'), debug: on('debug'), webgl: on('webgl'), compare: on('compare') || path.includes('/pr-preview/') };
 }

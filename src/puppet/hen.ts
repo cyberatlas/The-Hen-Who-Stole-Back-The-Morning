@@ -3,6 +3,7 @@ import { AHEAD, Beak, type Fixture, type Peck } from '../core/beak';
 import type { Ground, Solid } from '../core/collide';
 import type { Push } from '../core/input';
 import type { GameState } from '../core/testMode';
+import { Broody, type Attraction, type Seat } from './broody';
 import { seeded, shiftGrain } from './craft';
 import { CHOSEN, designs } from './designs';
 import { buildMaudeForRoom, type Puppet } from './maude';
@@ -47,6 +48,8 @@ export class Hen {
   private readonly standing = new Map<Prop, Solid>();
   private readonly grip = new THREE.Vector3();
   private hop = 0;
+  /** While she sits on something, and until she has got up from it. */
+  private broody: Broody | null = null;
 
   constructor(
     start: { x: number; z: number; heading: number },
@@ -65,14 +68,60 @@ export class Hen {
 
   /** Sets her down somewhere else at once, for tests. */
   stand(spot: { x: number; z: number }, heading: number): void {
+    this.broody = null;
     this.walker.spot = spot;
     this.walker.heading = heading;
     this.pose();
     this.place();
   }
 
+  /** Sits her on something round. `leapt` runs as she jumps off it. */
+  sitOn(seat: Seat, leapt: () => void = () => {}): void {
+    this.broody = new Broody(seat, leapt);
+    this.followBroody();
+    this.pose();
+    this.place();
+  }
+
+  /** Gets her up, if she is sitting. The player takes over once she is on the floor. */
+  getUp(): void {
+    this.broody?.rise();
+  }
+
+  /** Something to look up at from her seat. */
+  watch(who: Attraction | null): void {
+    this.broody?.watch(who);
+  }
+
+  /** Freezes her getting up at a time, so a screenshot can be taken of it. Below zero she sits. */
+  holdRise(seconds: number): void {
+    this.broody?.hold(seconds);
+    this.followBroody();
+    this.pose();
+    this.place();
+  }
+
+  /** True when the player can walk her about. */
+  get free(): boolean {
+    return this.broody?.free ?? true;
+  }
+
+  /** Ground covered on her own feet since the start. */
+  get travelled(): number {
+    return this.walker.travelled;
+  }
+
   /** `wantsPeck` is true on the frame the player presses Peck. */
   update(push: Push, seconds: number, wantsPeck = false): void {
+    if (this.broody) {
+      this.broody.update(wantsPeck || Math.hypot(push.x, push.y) > 0.01, seconds);
+      this.followBroody();
+      if (!this.free) {
+        push = { x: 0, y: 0 };
+        wantsPeck = false;
+      }
+    }
+
     // Once her beak has landed she is free to peck again.
     if (wantsPeck && (!this.pecking || this.pecking.landed)) this.startPeck();
     // Walking off is an answer too.
@@ -81,7 +130,7 @@ export class Hen {
     const target = this.pecking && !this.pecking.landed ? whereTo(this.pecking.peck) : null;
     if (target) this.walker.lunge(target.spot, AHEAD + (this.refused(this.pecking!.peck) ? CLONK.back : 0), seconds);
     // She plants her feet for a peck.
-    else this.walker.move(this.pecking && !this.pecking.landed ? { x: 0, y: 0 } : push, seconds);
+    else if (this.free) this.walker.move(this.pecking && !this.pecking.landed ? { x: 0, y: 0 } : push, seconds);
 
     if (this.balkedAt !== null && this.stepper.pose - this.balkedAt >= APPEAL.after) {
       this.walker.turnTo(Math.atan2(-this.up.x, -this.up.z) - APPEAL.aside, seconds);
@@ -102,12 +151,12 @@ export class Hen {
 
   /** What a peck from here would pick up. What is hinted at is always what happens. */
   get inReach(): string | null {
-    return this.pecking ? null : (this.beak.wouldTake(this.walker.spot)?.name ?? null);
+    return this.pecking || !this.free ? null : (this.beak.wouldTake(this.walker.spot)?.name ?? null);
   }
 
   /** True when a peck here would work something, such as the latch. */
   get atFixture(): boolean {
-    return !this.pecking && this.beak.fixtureInReach(this.walker.spot) !== null;
+    return !this.pecking && this.free && this.beak.fixtureInReach(this.walker.spot) !== null;
   }
 
   get holding(): string | null {
@@ -126,7 +175,19 @@ export class Hen {
     return {
       x: spot.x, y: this.floorAt(spot), z: spot.z, heading, speed, pose: this.stepper.pose, drawn: { x, z },
       holding: this.holding, inReach: this.inReach, pecking: this.pecking !== null, balking: this.balkedAt !== null,
+      rising: this.broody?.beat ?? null,
     };
+  }
+
+  /** Her seat says where she is until she is off it. */
+  private followBroody(): void {
+    if (!this.broody) return;
+    // Walking or pecking has already ended it, so her spot is her own again.
+    if (this.broody.over) this.broody = null;
+    else {
+      this.walker.spot = this.broody.spot;
+      this.walker.heading = this.broody.heading;
+    }
   }
 
   private startPeck(): void {
@@ -182,7 +243,7 @@ export class Hen {
 
   private pose(): void {
     const { speed, travelled, heading } = this.walker;
-    const pose = maudePose(this.stepper.pose, travelled, effortAt(speed), {
+    const pose = this.broody?.pose(this.stepper.pose) ?? maudePose(this.stepper.pose, travelled, effortAt(speed), {
       carrying: this.beak.holding !== null,
       noticing: this.noticing(),
       balk: this.balkedAt === null ? null : this.stepper.pose - this.balkedAt,

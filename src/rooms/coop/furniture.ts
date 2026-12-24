@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { palette } from '../../light/palette';
+import { Stepper } from '../../puppet/stepper';
 import { box, card, random, rod, uneven } from '../craft';
 import type { Nest, NestBoxes, Roosts } from './layout';
 
@@ -110,7 +111,7 @@ function strawRing(radius: number, count: number, rand: () => number): THREE.Ins
 }
 
 /** Maude's nest: straw, a few of her feathers, and the potato she is hatching. */
-export function buildNest({ position, radius }: Nest): THREE.Group {
+export function buildNest({ position, radius }: Nest): { group: THREE.Group; potato: Potato } {
   const rand = random(83);
   const group = new THREE.Group();
   group.position.set(...position);
@@ -132,7 +133,34 @@ export function buildNest({ position, radius }: Nest): THREE.Group {
     mesh.receiveShadow = true;
     group.add(mesh);
   }
-  return group;
+  return { group, potato: new Potato(potato) };
+}
+
+/** The potato rocks when she jumps off it, in steps like a puppet, and comes to rest. */
+export class Potato {
+  private readonly rest: THREE.Euler;
+  private readonly stepper = new Stepper();
+  private since: number | null = null;
+
+  constructor(private readonly object: THREE.Object3D) {
+    this.rest = object.rotation.clone();
+  }
+
+  rock(): void {
+    this.since = 0;
+  }
+
+  update(seconds: number): void {
+    if (this.since === null) return;
+    this.since += seconds;
+    if (!this.stepper.tick(seconds)) return;
+    const lean = 0.24 * Math.exp(-2.4 * this.since) * Math.cos(this.since * 9);
+    this.object.rotation.z = this.rest.z + lean;
+    if (this.since > 2.5) {
+      this.object.rotation.copy(this.rest);
+      this.since = null;
+    }
+  }
 }
 
 /** A lumpy felt potato with eyes and two hopeful sprouts. */

@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { halo } from '../../light/glow';
 import { palette } from '../../light/palette';
 import { box, card, random, uneven } from '../craft';
+import { cottonSnow, layCotton } from './cotton';
 import { snowHeight } from './ground';
 import { farm, type FarPlace } from './layout';
 
@@ -266,26 +267,29 @@ function stubble(rand: () => number): THREE.InstancedMesh {
   return mesh;
 }
 
+/** Evenly spaced lines from one place to another, without the last. */
+const spread = (from: number, to: number, count: number) => Array.from({ length: count }, (_, i) => from + ((to - from) * i) / count);
+
 /** One sheet of cotton snow, out to the hill. */
 function snowfield(): THREE.Mesh {
   const { width } = farm.sky;
-  const shape = new THREE.PlaneGeometry(width, 76, 130, 76).rotateX(-Math.PI / 2).translate(0, 0, -38);
+  // Fine squares in the yard, where she walks, and wide ones beyond it.
+  const across = [...spread(-width / 2, -12, 24), ...spread(-12, 12, 110), ...spread(12, width / 2, 24), width / 2];
+  const away = [...spread(-76, -20, 40), ...spread(-20, 0, 90), 0];
+  const shape = new THREE.PlaneGeometry(1, 1, across.length - 1, away.length - 1);
   const points = shape.getAttribute('position');
-  const uv = shape.getAttribute('uv');
   for (let i = 0; i < points.count; i++) {
-    points.setY(i, snowHeight(points.getX(i), points.getZ(i)));
-    // The paper's fibres run away from the door. Across, they would look like waves.
-    uv.setXY(i, points.getZ(i) / 30, points.getX(i) / 24);
+    const [x, z] = [across[i % across.length], away[Math.floor(i / across.length)]];
+    points.setXYZ(i, x, snowHeight(x, z), z);
   }
+  layCotton(shape);
   shape.computeVertexNormals();
   // Darker beside the coop, where it meets the snow round the other sides.
   const shade = new Float32Array(points.count * 3);
   for (let i = 0; i < points.count; i++) shade.fill(THREE.MathUtils.lerp(0.53, 1.5, THREE.MathUtils.smoothstep(-points.getZ(i), 2, 14)), i * 3, i * 3 + 3);
   shape.setAttribute('color', new THREE.BufferAttribute(shade, 3));
-  const cotton = card(palette.farSnow);
-  cotton.vertexColors = true;
   // No shadows, like the snow round the other sides: at this slant their edges come out ragged.
-  return new THREE.Mesh(shape, cotton);
+  return new THREE.Mesh(shape, cottonSnow());
 }
 
 /** Sugar on the cotton. */

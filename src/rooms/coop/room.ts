@@ -3,8 +3,10 @@ import type { Sound } from '../../core/sound';
 import { Flame, halo, litPaper } from '../../light/glow';
 import { buildLantern, type Lantern } from '../../light/lantern';
 import { palette } from '../../light/palette';
-import { box, card, random, rod, uneven } from '../craft';
+import { box, card, layGrain, random, rod, uneven } from '../craft';
+import { cottonSnow, layCotton } from '../yard/cotton';
 import { buildFarmView, type Farm } from '../yard/farmView';
+import { SNOW } from '../yard/ground';
 import { buildDoor, type Door } from './door';
 import { buildNest, buildNestBoxes, buildRoosts, type Potato } from './furniture';
 import { layout } from './layout';
@@ -31,7 +33,9 @@ function boards(count: number, length: number, base: number, rand: () => number)
   const group = new THREE.Group();
   const width = FLOOR / count;
   for (let i = 0; i < count; i++) {
-    const board = box(width - 0.04, 0.12 + rand() * 0.025, length, uneven(base, rand, 0.09));
+    const size: [number, number, number] = [width - 0.04, 0.12 + rand() * 0.025, length];
+    const board = box(...size, uneven(base, rand, 0.09));
+    layGrain(board.geometry, size, i * 0.37);
     board.position.x = -FLOOR / 2 + width * (i + 0.5);
     board.rotation.y = (rand() - 0.5) * 0.004;
     group.add(board);
@@ -59,6 +63,18 @@ function straw(rand: () => number): THREE.InstancedMesh {
   }
   mesh.receiveShadow = true;
   return mesh;
+}
+
+/** The same torn cotton as the yard, and part of the same sheet, so no seam shows beside the door. */
+function snowOutside(): THREE.Mesh {
+  const shape = new THREE.PlaneGeometry(80, 40).rotateX(-Math.PI / 2).translate(0, SNOW, 20);
+  layCotton(shape);
+  // As dark as the yard's snow is where the two meet.
+  const shade = new Float32Array(shape.getAttribute('position').count * 3).fill(0.53);
+  shape.setAttribute('color', new THREE.BufferAttribute(shade, 3));
+  const snow = new THREE.Mesh(shape, cottonSnow());
+  snow.position.set(layout.door.position[0], 0, layout.door.position[2]);
+  return snow;
 }
 
 /** A paper lantern on a string. Its own parts cast no shadow, so it can glow. */
@@ -95,11 +111,7 @@ export function buildRoom(sound: Sound): Room {
   scene.add(moon);
 
   // Snow outside the walls, fading into the fog.
-  const snow = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), card(palette.lilacSnow));
-  snow.rotation.x = -Math.PI / 2;
-  snow.position.set(0, -0.12, 20 + layout.door.position[2]);
-  snow.receiveShadow = false;
-  scene.add(snow);
+  scene.add(snowOutside());
 
   // Behind the back wall lies the farm.
   const farm = buildFarmView();
@@ -111,10 +123,12 @@ export function buildRoom(sound: Sound): Room {
   const back = boards(11, 0.18, palette.barnRed, rand);
   const side = boards(11, 0.18, palette.barnRed, rand);
   for (const wall of [back, side]) {
-    for (const board of wall.children) {
+    for (const [i, board] of wall.children.entries()) {
       const height = 1.9 + rand() * 0.25;
       board.scale.y = height / 0.13;
       board.position.y = height / 2;
+      // Stretching the board stretched its grain too.
+      layGrain((board as THREE.Mesh).geometry, [FLOOR / 11 - 0.04, height, 0.18], i * 0.37);
     }
   }
   // Leave a gap in the back wall for the door.

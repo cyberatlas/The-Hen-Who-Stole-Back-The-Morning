@@ -1,9 +1,17 @@
 /**
- * The farm as seen from the coop door, as data. Positions are [x, z] from the middle
- * of the doorway: x runs right, z is negative going away. Far things are built small
- * and close, like a stage set. The yard you can walk in comes in Stage 2.
+ * The farm outside the coop door, as data. Positions are [x, z] from the middle of the
+ * doorway: x runs right, z is negative going away. Maude can walk in the yard, as far as
+ * the fence. Beyond it, far things are built small and close, like a stage set.
  */
 export type FarPlace = [x: number, z: number];
+
+/** A soft heap of snow. It fades to nothing `wide` and `deep` from its middle. */
+export interface Heap {
+  at: FarPlace;
+  wide: number;
+  deep: number;
+  high: number;
+}
 
 export const farm = {
   /** The ground rises towards the back, so the far places show above the near ones. */
@@ -11,17 +19,48 @@ export const farm = {
   /** Where morning rests. Bare tonight. */
   hill: { at: [-4.2, -54] as FarPlace, height: 6.6, spread: 7.5 },
   step: { width: 1.3, depth: 2.75 },
-  fence: { z: -12.5, from: -13, to: 14, gate: [-1.3, 1.1] as [number, number], height: 1.05 },
-  woodpile: { at: [-3.7, -9.4] as FarPlace, turn: 0.35 },
-  truck: { at: [4.0, -10.8] as FarPlace, turn: 0.45 },
-  house: { at: [-6.1, -20] as FarPlace, turn: 0.22 },
+  /** The snow shovelled up against the coop, corner by corner. Its funnel shape leads her home to the door. */
+  banks: {
+    left: [[-0.62, -2.8], [-2.6, -4.1], [-9.7, -5.4]] as FarPlace[],
+    right: [[0.62, -2.8], [2.6, -4.1], [9.1, -5.2]] as FarPlace[],
+  },
+  fence: {
+    height: 1.05,
+    /** About how far apart the posts stand. */
+    gap: 1.35,
+    runs: [
+      [[-9.5, -4.2], [-9.5, -15.9]],
+      [[-2.7, -17.1], [-1, -17.1]],
+      [[1.1, -17.1], [8.9, -17.1]],
+      [[8.9, -4.2], [8.9, -17.1]],
+    ] as [FarPlace, FarPlace][],
+    /** Shut, and snowed in. It leads to the stubble, in Chapter 2. */
+    gate: { from: [-1, -17.1] as FarPlace, to: [1.1, -17.1] as FarPlace },
+  },
+  /** Snow the wind has piled against the gate: where each heap is, how far it reaches and how high it stands. */
+  gateDrift: [
+    { at: [-1.75, -17.1], wide: 1.1, deep: 0.65, high: 0.16 },
+    { at: [-0.75, -17], wide: 1.15, deep: 0.95, high: 0.36 },
+    { at: [0.3, -17.15], wide: 1.25, deep: 1.1, high: 0.48 },
+    { at: [1.25, -17.05], wide: 1.1, deep: 0.85, high: 0.3 },
+    { at: [2.3, -17.1], wide: 1.2, deep: 0.6, high: 0.14 },
+  ] as Heap[],
+  /** Room behind it for a hen, and for the jar of oil. */
+  woodpile: { at: [-3.5, -9.4] as FarPlace, turn: 0.35, halfWidth: 1.25, halfDepth: 0.6, height: 1.4 },
+  truck: { at: [4.6, -12.6] as FarPlace, turn: 0.4, halfWidth: 2.4, halfDepth: 0.88 },
+  /** Snow blown in behind the truck, so there is no way round the back of it. */
+  truckDrift: { x: [2.6, 9.2] as [number, number], z: [-17.2, -13.6] as [number, number] },
+  house: {
+    at: [-6.1, -17.8] as FarPlace, turn: 0.22, sunk: 0.1, wide: 5.6, deep: 3.6,
+    porch: { floor: 0.3, deep: 1.5, posts: [-2.6, -1, 1, 2.6], postsOut: 1.4, step: { width: 1.7, height: 0.16, out: 2 } },
+  },
   barn: { at: [8.2, -29] as FarPlace, turn: -0.2 },
   /** Mr. Tallow's. The only light left burning. */
   elevator: { at: [3.1, -45] as FarPlace, turn: -0.12 },
-  stubble: { x: [-2.6, 5] as [number, number], z: [-25, -16] as [number, number], rows: 11, each: 26 },
-  scarecrow: { at: [0.5, -19] as FarPlace },
+  stubble: { x: [-2.6, 5] as [number, number], z: [-28, -18.6] as [number, number], rows: 11, each: 26 },
+  scarecrow: { at: [0.5, -21] as FarPlace },
   trees: [
-    { at: [7.4, -15] as FarPlace, height: 4.4, seed: 5 },
+    { at: [7.5, -15.6] as FarPlace, height: 4.4, seed: 5 },
     { at: [-1.6, -31] as FarPlace, height: 3.4, seed: 11 },
     { at: [-12, -26] as FarPlace, height: 5, seed: 23 },
   ],

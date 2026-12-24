@@ -17,8 +17,8 @@ describe('frame time', () => {
 
 describe('address options', () => {
   it('are off unless set to 1', () => {
-    expect(readParams('')).toEqual({ test: false, debug: false, webgl: false, compare: false });
-    expect(readParams('?test=1&debug=0&webgl=1')).toEqual({ test: true, debug: false, webgl: true, compare: false });
+    expect(readParams('')).toEqual({ test: false, opening: true, debug: false, webgl: false, compare: false });
+    expect(readParams('?test=1&debug=0&webgl=1')).toEqual({ test: true, opening: false, debug: false, webgl: true, compare: false });
   });
 });
 

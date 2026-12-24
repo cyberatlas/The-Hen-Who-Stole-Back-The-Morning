@@ -79,7 +79,8 @@ body {
 }
 
 /* Asks for the first tap. Fingers go through it, to the game. */
-.invitation {
+.invitation,
+.walk-hint {
   position: fixed;
   left: 50%;
   bottom: 22%;
@@ -94,9 +95,25 @@ body {
   pointer-events: none;
 }
 
+/* Smaller than the first slip: it says how, not that something waits. */
+.walk-hint {
+  bottom: 14%;
+  padding: 12px 20px;
+  font-size: clamp(17px, 1.8vmax, 22px);
+}
+
+.walk-hint.left {
+  left: 25%;
+}
+
+.walk-hint[hidden] {
+  display: none;
+}
+
 /* On a phone held sideways, lower, so it stays off Maude. */
 @media (max-height: 500px) {
-  .invitation {
+  .invitation,
+  .walk-hint {
     bottom: 8%;
   }
 }

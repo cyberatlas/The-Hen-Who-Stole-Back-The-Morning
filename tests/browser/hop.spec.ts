@@ -92,10 +92,14 @@ test('out in the snow a hop leaves the prints of both feet, and lands with a sou
   await skip(page, 0.5);
   const state = () => page.evaluate(() => window.__game!.state());
   const before = await state();
-  await page.keyboard.press('Space');
-  await skip(page, 0.2);
-  expect((await state()).maude).toMatchObject({ airborne: true, on: null });
-  expect((await state()).maude.y).toBeGreaterThan(before.maude.y + 0.1);
+  // All in one go, or she has landed again before a busy machine looks.
+  const inTheAir = await page.evaluate(() => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+    window.__game!.skip(0.2);
+    return window.__game!.state().maude;
+  });
+  expect(inTheAir).toMatchObject({ airborne: true, on: null });
+  expect(inTheAir.y).toBeGreaterThan(before.maude.y + 0.1);
   await skip(page, 0.6);
   const after = await state();
   expect(after.footprints).toBe(before.footprints + 2);

@@ -62,6 +62,8 @@ What worked, what didn't, and prompts worth reusing.
 - Something seen for the first time is built at that moment, and the game waits for it. Draw every new view once while loading. Test machines hardly show the difference, so ask the person on the iPad.
 - An edge of the world needs something in the way. Maude stopped at the end of the step for no visible reason, which looked like a fault. A bank of snow says it.
 - Straight-cut card is fine for a barn, but not for things near the camera. The truck needed curved sides and rounded edges.
+- Straight-cut card turns a person into a stick figure. The first scarecrow was a flat coat and a box for a head. Stuffed cloth that sags between its strings, straw at every opening and patches with stitches made him somebody. The fold shading is painted into his corners, so he is still one mesh.
+- The moon stands behind the field, so everything there faces us from its dark side. Anything with a face needs paler colours than it seems to: the scarecrow is twice as pale in the yard as he will be beside a lantern (`buildScarecrow(pale)`).
 - A camera that always looks one way can't show the door behind it. Lamplight on the snow, a trail of footprints and snowbanks shaped like a funnel lead her home. That was not enough: see the note on walking blind further down.
 - A camera that has to see over something should swing up on an arc. Lifting it straight up made Maude tiny.
 - The card that brightens Maude indoors made a pink puddle on snow. Out of doors it hangs higher and dimmer.
@@ -96,6 +98,16 @@ What worked, what didn't, and prompts worth reusing.
 - A hop on the run lands with the thumb still pushing. Give the player a third of a second on top before a push at the edge means "down", or every running hop bounces straight off.
 - When two branches meet, look for what neither could have: a hop had no sound, because the branch with hops had no footsteps and the branch with footsteps had no hops.
 - A sound that comes with every step must sit well under the music. The footsteps were halved after the first play with both together. Judge the loudness of a sound in the whole mix, not on its own page.
+- An errand without a reason reads as nothing to do. The yard had three puzzles in a row, and the person still said there wasn't much story: nobody had told them that the lamp was out, or that it mattered. Give the reason first, from somebody with a voice.
+- The monster's shadow is worked out from where the lantern really stands, and drawn from the same outlines as the rake. So every place the player tries gives the right answer, and nothing needed to be animated by hand.
+- A shadow on one sheet needs no real shadow light. A glow painted on the sheet, with the shape left out of it, costs next to nothing.
+- Work that was not chosen can still be cast. Two of the three Aunties are cut from the designs that lost to Maude, so they look like family without looking like her.
+- Seen head on from above, a sitting hen is a ball with a comb. Turn each one a different way and keep her beak up, and she has a face again.
+- Somebody high up needs the camera to look higher and stand back a little, or a card about Maude hangs over an empty wall.
+- Funny lines about the player belong to moments, not to a timer. The Aunties remark on each thing once, drop a remark that is six seconds late, and say nothing while the door opens on the farm.
+- A puzzle that sends her back and forth fights a camera that comes round behind her. In the person's recording it turned right round five times in twenty seconds. In front of such a puzzle the camera now stays put, like a camera at a stage (`stage` in `src/core/trail.ts`).
+- Somebody who explains himself must be in the picture while he does it. Wick used to talk from beside the lantern, which was behind the camera.
+- The best second half of a puzzle turns the first half round: what was too big and frightening is what you then have to become.
 
 ## Prompts: before and after
 

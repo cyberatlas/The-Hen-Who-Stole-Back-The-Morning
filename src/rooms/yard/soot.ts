@@ -47,7 +47,8 @@ export class Soot implements Fixture {
   private covered = 0;
   private leapFrom = new THREE.Vector3();
   private maude: Spot = { x: 0, z: 0 };
-  private met = false;
+  /** True once he has spoken to her. */
+  met = false;
   private toldPrints = false;
   /** What he has already answered to since she came near, so a full beak can be put down beside him. */
   private readonly told = new Set<string>();

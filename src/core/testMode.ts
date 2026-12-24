@@ -55,6 +55,11 @@ export interface GameState {
     /** How many of his sounds could be heard. */
     heard: number;
   };
+  aunties: {
+    /** Who has the card: `dot`, `fern`, `pearl`, or null. */
+    speaker: string | null;
+    words: string[];
+  };
   music: {
     /** The part of the game whose tune is on. */
     place: string;
@@ -85,12 +90,17 @@ export interface GameState {
     /** The words on his card. */
     words: string[];
   };
+  /** The shadow on the bedsheet: how many times bigger than the rake it is, or 0 without one. `hen` is the same for Maude's own. */
+  monster: { size: number; unmasked: boolean; hen: number; giant: boolean };
+  wick: { state: string; words: string[]; x: number; z: number };
 }
 
 export interface TestTools {
   state(): GameState;
   /** Starts Reginald's crow. */
   crow(): boolean;
+  /** Has the Aunties tell Maude about the porch lamp. With `?opening=1` they do it by themselves. */
+  greet(): void;
   /** Freezes Reginald's scene at a number of seconds, with the camera already on him. */
   holdCrow(seconds: number): void;
   /** Opens the coop door and stands Maude somewhere, with the camera already there. */

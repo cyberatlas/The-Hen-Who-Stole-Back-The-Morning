@@ -14,16 +14,21 @@ const REACH = { near: 4.4, far: 6 };
 
 /** Lets the camera take in someone else while they have something to say. */
 export class Attention {
-  constructor(private amount = 0) {}
+  constructor(private amount = 0, private readonly reach = REACH) {}
 
   turn(watching: boolean, seconds: number): void {
     this.amount = MathUtils.clamp(this.amount + ((watching ? 1 : -1) * seconds) / TURN, 0, 1);
   }
 
-  /** The place to look at. It lets go of the other one as Maude walks away. */
-  between(maude: Spot, other: Spot): Spot {
+  /** How much of it the other one has, from 0 to 1. It lets go as Maude walks away. */
+  hold(maude: Spot, other: Spot): number {
     const away = Math.hypot(other.x - maude.x, other.z - maude.z);
-    const share = SHARE * MathUtils.smoothstep(this.amount, 0, 1) * (1 - MathUtils.smoothstep(away, REACH.near, REACH.far));
+    return MathUtils.smoothstep(this.amount, 0, 1) * (1 - MathUtils.smoothstep(away, this.reach.near, this.reach.far));
+  }
+
+  /** The place to look at. */
+  between(maude: Spot, other: Spot): Spot {
+    const share = SHARE * this.hold(maude, other);
     return { x: MathUtils.lerp(maude.x, other.x, share), z: MathUtils.lerp(maude.z, other.z, share) };
   }
 }

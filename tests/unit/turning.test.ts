@@ -7,7 +7,7 @@ import { Walker } from '../../src/puppet/walk';
 import { coopGround } from '../../src/rooms/coop/ground';
 import { layout } from '../../src/rooms/coop/layout';
 import { openYard } from '../../src/rooms/yard/ground';
-import { farm } from '../../src/rooms/yard/layout';
+import { errand, farm } from '../../src/rooms/yard/layout';
 
 const FRAME = 1 / 60;
 const door = { x: layout.door.position[0], z: layout.door.position[2] };
@@ -105,6 +105,24 @@ describe('the camera in the yard', () => {
     near.worst.edge = 0;
     expect(near.push(180, 1).worst.edge).toBeLessThan(0.9);
   });
+  it('keeps looking at a stage while she goes back and forth in front of it', () => {
+    const [x, z] = errand.washing.at;
+    const { turn } = errand.washing;
+    const trail = new Trail(door, screens, walls);
+    const at = (deep: number): Spot => out(x + Math.sin(turn) * deep, z + Math.cos(turn) * deep);
+    trail.update(at(5), { x: 0, z: 0 }, 0, 60);
+    let deep = 5;
+    let way = -1;
+    let furthest = 0;
+    for (let time = 0; time < 16; time += FRAME) {
+      deep += way * 1.9 * FRAME;
+      if (deep < 1.8) way = 1;
+      if (deep > 5) way = -1;
+      trail.update(at(deep), { x: Math.sin(turn) * way * 1.9, z: Math.cos(turn) * way * 1.9 }, 0, FRAME, true, turn);
+      if (time > 3) furthest = Math.max(furthest, Math.abs(trail.turn - turn));
+    }
+    expect(furthest).toBeLessThan(0.1);
+  });
   it('is only drawn along when she walks to one side', () => {
     const play = new Play(out(-2, -7)).push(90, 0.8);
     expect(Math.abs(play.trail.turn)).toBeLessThan(0.65);
@@ -114,7 +132,7 @@ describe('the camera in the yard', () => {
     expect(play.worst.turn).toBeLessThan(1);
   });
   it('never whips round, jumps, loses her or goes through a house, wherever a busy thumb takes her', () => {
-    const starts = [out(0, -4), out(-5.9, -17), out(-4, -13), out(1, -11), out(7, -8), out(-8, -8), out(-3.5, -10.8), out(-2, -15.8)];
+    const starts = [out(0, -4), out(-7.4, -20.6), out(-5, -15), out(1, -13), out(9, -8), out(-10, -9), out(-4.8, -12.4), out(-2.6, -19.4)];
     let seed = 5;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (const from of starts) {

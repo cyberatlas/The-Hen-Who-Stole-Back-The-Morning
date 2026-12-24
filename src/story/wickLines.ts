@@ -1,0 +1,52 @@
+import type { CardText } from './performance';
+
+/** What Wick has to say. He is very small, very sure of himself, and easily startled. */
+export const wickLines = {
+  /** From inside the sock, the first time a light comes near. */
+  psst: [{ lines: ['Psst! No closer, red hen!', 'It’s a monster. It has hands.'] }],
+  bigger: [{ lines: ['It got BIGGER!', 'Why did it get bigger?'], loud: true }],
+  smaller: [{ lines: ['Oh. It went small again.', 'Maybe it’s shy.'] }],
+  /** She has reached for it while it fills the sheet. */
+  scared: [{ lines: ['Don’t poke it now!', 'Look at the size of it!'] }],
+  dark: [{ lines: ['Now I can’t see it at all.', 'That’s worse.'] }],
+  /** The lantern stands far enough back. */
+  ready: [{ lines: ['It’s only little, from there.', 'Go on. Poke it. I’ll watch.'] }],
+  stuck: [{ lines: ['It grows when the light’s close.', 'Leave the light further back?'] }],
+  /** The rake lies in the snow. He stays where he is. */
+  unmasked: [
+    { lines: ['Gloves. On a rake.', 'I knew that.'] },
+    { lines: ['I’m still not coming out.', 'The dark’s big, and I’m not.'] },
+    { lines: ['Have you got anything bigger?', 'On our side, I mean.'] },
+  ],
+  bigIdea: [{ lines: ['Your shadow’s on there, too.', 'What if YOU stood by the light?'] }],
+  /** Maude fills the sheet. */
+  giant: [
+    { lines: ['That’s ENORMOUS!'], loud: true },
+    { lines: ['Oh. That’s you.', 'Good. Stay like that.'] },
+  ],
+  /** Who he is, and what he wants. He says it beside her, where she can see him. */
+  hello: [
+    { lines: ['I’m Wick. I’m a moth.', 'I live at the porch lamp.'] },
+    { lines: ['Tonight it just went out.', 'I flew till I hit a sock.'] },
+    { lines: ['I can’t light it. No matches.', 'No hands. But you’ve got a l—'] },
+  ],
+  tink: [{ lines: ['...lantern.'] }],
+  wants: [
+    { lines: ['The lamp wants oil, and a flame.', 'You bring them. I’ll point.'] },
+  ],
+  /** He never could keep a secret. */
+  holes: [{ lines: ['The eye holes were me.', 'I get peckish.'] }],
+  /** The first of three clues to Pockets, who will give it back in Chapter 5. */
+  sock: [{ lines: ['There were two socks up there.', 'Somebody took the good one.'] }],
+  /** One nudge for each errand, for a player who has been wondering for a while. */
+  nudgePorch: [{ lines: ['Over there, by the front door.', 'That’s the good lamp.'] }],
+  nudgeSoot: [{ lines: ['Cats like it warm. So do I.', 'That truck looks chilly.'] }],
+  nudgeOil: [{ lines: ['It’s darkest behind the logs.', 'I don’t like it. Let’s look.'] }],
+  /** The second clue: the lamp did not go out by itself. */
+  hidden: [{ lines: ['But that jar lives in the lamp.', 'Somebody hid it back here.'] }],
+  nudgeLight: [{ lines: ['It’s had its oil.', 'Now it wants the flame.'] }],
+  /** The third is on the ground. */
+  prints: [{ lines: ['Those are hands.', 'Real ones, this time.'] }, { lines: ['I bet they’ve got', 'my other sock.'] }],
+} as const satisfies Record<string, readonly CardText[]>;
+
+export type WickTopic = keyof typeof wickLines;

@@ -50,7 +50,7 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await photograph('soot');
 
     // The hood, with the lantern left beside it.
-    await stand(1.6, -10.9, 1.9);
+    await stand(2.3, -14.2, 1.9);
     await peck();
     await skip(18);
     expect((await state()).yard).toMatchObject({ hood: 1, soot: 'hood' });
@@ -58,7 +58,7 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await peck();
 
     // The jar, only there for whoever leaves the lantern beside it.
-    await stand(-6.6, -10.6, 1.2);
+    await stand(-7.9, -12.2, 1.2);
     await photograph('jar');
     await peck();
     await peck();
@@ -68,7 +68,7 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await stand(...lamp, 2.6);
     await peck();
     expect((await state()).yard.lamp).toBe('filled');
-    await stand(-6.6, -10.6, 1.2);
+    await stand(-7.9, -12.2, 1.2);
     await peck();
     expect((await state()).maude.holding).toBe('lantern');
     await stand(...lamp, 2.6);
@@ -79,10 +79,10 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await skip(6);
     expect((await state()).music.place).toBe('porch');
 
-    await stand(-2.6, -14.2, 2.2);
+    await stand(-4, -17.8, 2.2);
     await photograph('prints');
     expect((await state()).yard.ended).toBe(false);
-    await stand(-0.2, -15.9, 3);
+    await stand(-0.2, -19.5, 3);
     await skip(2);
     await photograph('gate');
     const { yard, rescues } = await state();
@@ -103,7 +103,7 @@ test('Maude freezes in the open, and Reginald brings her and the lantern back', 
   await stand(2.5, -7, 2.4);
   await peck();
   expect((await state()).maude.holding).toBeNull();
-  await stand(-3, -13.5, 2.4);
+  await stand(-3.5, -16.5, 2.4);
   await skip(36);
   expect((await state()).warmth).toBeLessThan(0.4);
   await photograph('cold');

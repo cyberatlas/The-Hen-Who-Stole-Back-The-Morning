@@ -152,7 +152,7 @@ describe('Soot and the truck', () => {
     expect(maude.holding).toBe('lantern');
   });
   it('goes round her on his way, wherever she stands', () => {
-    for (const where of [out(-2.2, -13.3), out(0.3, -12.2), byTheHood]) {
+    for (const where of [out(-2.8, -16.9), out(0.6, -15.7), byTheHood]) {
       const { yard, run, peck, go } = visit();
       go(byTheHood, 2);
       peck();
@@ -211,7 +211,7 @@ describe('the porch lamp', () => {
     run(8);
     expect(yard.prints.count).toBeGreaterThan(25);
     expect(yard.atTheGate).toBe(false);
-    go(out(0, -16));
+    go(out(0, -19.6));
     expect(yard.atTheGate).toBe(true);
   });
 });
@@ -222,7 +222,7 @@ describe('hopping in the yard', () => {
     const [hx, hz] = farm.house.at;
     const starts = [
       placedAt({ x: 0.3, z: 3.1 }, out(hx, hz), farm.house.turn), byTheJar,
-      placedAt({ x: 0, z: 1.6 }, out(pile.x, pile.z), farm.woodpile.turn), out(1.6, -10.9), out(0, -4),
+      placedAt({ x: 0, z: 1.6 }, out(pile.x, pile.z), farm.woodpile.turn), out(2.3, -14.2), out(0, -4),
     ];
     for (const start of starts) {
       for (let way = 0; way < 16; way++) {

@@ -59,7 +59,8 @@ test('the whole opening: a tap, his crows, her getting up, a hint, and she walks
   expect(beats).toContain('crowLouder');
   expect(beats).toContain('mutter');
   expect(await reginald()).toBeNull();
-  await skip(8);
+  // Then the Aunties have their say.
+  await skip(24);
   expect(await rising(page)).toBeNull();
   await expect(hint).toHaveText('WASD or arrow keys to walk');
 

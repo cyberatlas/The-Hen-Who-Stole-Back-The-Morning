@@ -1,0 +1,246 @@
+import * as THREE from 'three/webgpu';
+import type { Spot } from '../../core/collide';
+import type { Prop } from '../../puppet/prop';
+import { Stepper } from '../../puppet/stepper';
+import { turnBetween } from '../../puppet/walk';
+import { buildWick } from '../../puppet/wick';
+import type { CardText } from '../../story/performance';
+import { Talk } from '../../story/talk';
+import { wickLines, type WickTopic } from '../../story/wickLines';
+import { TOO_BIG, type Washing } from './washing';
+
+/** How near Maude comes before he whispers to her, and how near she must be for the rest. */
+const WHISPERS = 8.5;
+const HEARS = 5;
+/** Seconds without getting anywhere before he helps. */
+const STUCK = 16;
+const IDEA = 15;
+const NUDGES = 30;
+/** How far from the lantern he flies, and how far he leans towards what matters. */
+const CIRCLE = 0.27;
+const LEANS = 0.5;
+/** Seconds of being stunned by the glass. */
+const TINK = 0.8;
+
+/** What there is to do next, and where. */
+export interface Errand {
+  id: 'porch' | 'soot' | 'oil' | 'lamp' | 'light' | 'prints';
+  spot: Spot;
+}
+
+export interface Surroundings {
+  maude: Spot;
+  lantern: Prop;
+  washing: Washing;
+  errand: Errand;
+  /** Somebody else is talking. */
+  quiet: boolean;
+  outdoors: boolean;
+}
+
+/** What he says about each errand, and after how many seconds. Clues come soon, help comes late. */
+const remarks: Record<Errand['id'], [topic: WickTopic, after: number][]> = {
+  porch: [['holes', 7], ['sock', 9], ['nudgePorch', NUDGES]],
+  soot: [['nudgeSoot', 14]],
+  oil: [['nudgeOil', NUDGES]],
+  lamp: [['hidden', 1]],
+  light: [['nudgeLight', 14]],
+  prints: [['prints', 4]],
+};
+
+/** Wick the moth. He hides in a sock until the monster is unmasked, and lives by the lantern ever after. */
+export class Wick {
+  readonly group: THREE.Group;
+  /** In the sock, with her as he introduces himself, or at home by the lantern. */
+  state: 'hiding' | 'greeting' | 'free' = 'hiding';
+  private readonly moth = buildWick();
+  private readonly stepper = new Stepper();
+  private readonly talk: Talk;
+  private readonly begun = new Set<WickTopic>();
+  private readonly told = new Set<WickTopic>();
+  private readonly home: THREE.Vector3;
+  private readonly at = new THREE.Vector3();
+  private readonly mouth = new THREE.Vector3();
+  private readonly target = new THREE.Vector3();
+  private readonly heading: number;
+  /** How high the top of the sock is. */
+  private readonly rim: number;
+  private facing: number;
+  private seconds = 0;
+  /** Since he last had something new to go on. */
+  private waited = 0;
+  private scares = 0;
+  private errand: Errand['id'] | null = null;
+  private sinceTink = 100;
+  private wasUnmasked = false;
+
+  constructor(sock: THREE.Vector3, facing: number, mumble: () => void = () => {}) {
+    this.home = sock.clone();
+    this.rim = sock.y;
+    this.facing = facing;
+    this.heading = facing;
+    this.at.copy(sock);
+    this.group = this.moth.root;
+    this.talk = new Talk(mumble);
+    this.strike();
+  }
+
+  get words(): CardText | null {
+    return this.talk.words;
+  }
+
+  get talking(): boolean {
+    return this.talk.talking;
+  }
+
+  get pose(): number {
+    return this.stepper.pose;
+  }
+
+  /** True once he has said who he is, and the two of them can go. */
+  get settled(): boolean {
+    return this.state === 'free' && (!this.talking || this.sinceTink > 1.5);
+  }
+
+  /** Where his card hangs. */
+  get speech(): THREE.Vector3 {
+    return this.mouth.copy(this.at).add(UP);
+  }
+
+  /** True for a moment after he has flown into the glass. */
+  get tinking(): boolean {
+    return this.sinceTink < TINK;
+  }
+
+  update(around: Surroundings, seconds: number): void {
+    this.seconds += seconds;
+    this.waited += seconds;
+    this.sinceTink += seconds;
+    this.talk.update(seconds);
+    // The sight of the flame is too much for him.
+    if (this.state === 'greeting' && this.words === wickLines.tink[0]) {
+      this.state = 'free';
+      this.sinceTink = 0;
+    }
+    if (this.state === 'hiding') this.hide(around);
+    else if (this.state === 'free') this.help(around);
+    this.fly(around, seconds);
+    if (this.stepper.tick(seconds)) this.strike();
+    this.group.position.copy(this.at);
+  }
+
+  /** True once the first card of a topic has come up, while its talk goes on. */
+  private said(topic: WickTopic): boolean {
+    if (this.words === wickLines[topic][0]) this.begun.add(topic);
+    return this.begun.has(topic);
+  }
+
+  private say(...topics: WickTopic[]): void {
+    for (const topic of topics) {
+      this.told.add(topic);
+      this.talk.say(wickLines[topic]);
+    }
+    this.waited = 0;
+  }
+
+  private hide({ maude, lantern, washing, quiet }: Surroundings): void {
+    if (washing.giant) {
+      this.state = 'greeting';
+      this.talk.hush();
+      this.say('giant', 'hello', 'tink', 'wants');
+      return;
+    }
+    const away = Math.hypot(maude.x - washing.spot.x, maude.z - washing.spot.z);
+    if (quiet || away > WHISPERS) return;
+    const { told } = this;
+    const { size } = washing.thrown;
+    if (washing.unmasked) {
+      if (!this.wasUnmasked) {
+        this.wasUnmasked = true;
+        this.talk.hush();
+        this.say('unmasked');
+      } else if (!this.talking && washing.seen && this.waited > (told.has('bigIdea') ? STUCK : IDEA)) this.say('bigIdea');
+      return;
+    }
+    if (washing.scares > this.scares) {
+      this.scares = washing.scares;
+      this.talk.hush();
+      this.say('scared');
+    } else if (!told.has('psst')) {
+      if (washing.seen) this.say('psst');
+    } else if (this.talking) return;
+    else if (size > TOO_BIG + 0.2 && !told.has('bigger')) this.say('bigger');
+    else if (washing.seen && size <= TOO_BIG && lantern.left && away < 3 && !told.has('ready')) this.say('ready');
+    else if (washing.seen && size <= TOO_BIG && told.has('bigger') && !told.has('smaller')) this.say('smaller');
+    else if (!washing.seen && away < 3 && !told.has('dark')) this.say('dark');
+    else if (washing.seen && size > TOO_BIG && this.waited > STUCK) this.say('stuck');
+  }
+
+  private help({ maude, errand, quiet, outdoors }: Surroundings): void {
+    if (errand.id !== this.errand) {
+      this.errand = errand.id;
+      this.waited = 0;
+    }
+    const near = Math.hypot(maude.x - this.at.x, maude.z - this.at.z) < HEARS;
+    if (this.talking || quiet || !near || !outdoors) return;
+    const next = remarks[errand.id].find(([topic, after]) => !this.told.has(topic) && this.waited > after);
+    if (next) this.say(next[0]);
+  }
+
+  private fly({ maude, lantern, washing, errand }: Surroundings, seconds: number): void {
+    const { at, target } = this;
+    // He takes a good look at her first.
+    if (this.state === 'hiding' || (this.state === 'greeting' && !this.said('hello'))) {
+      at.copy(this.home);
+      this.facing = this.heading;
+      return;
+    }
+    const { spot, gripHeight } = lantern;
+    const [dx, dz] = [errand.spot.x - spot.x, errand.spot.z - spot.z];
+    const far = Math.hypot(dx, dz);
+    // He leans that way and comes back, again and again. Nobody could call it pointing.
+    const lean = far < 0.5 ? 0 : (LEANS * (0.55 + 0.45 * Math.sin(this.seconds * 1.6))) / far;
+    const round = this.seconds * 2.3;
+    target.set(
+      spot.x + Math.sin(round) * CIRCLE + dx * lean,
+      gripHeight + 0.14 + 0.07 * Math.sin(this.seconds * 3.7) + 0.03 * Math.sin(this.seconds * 9),
+      spot.z + Math.cos(round) * CIRCLE + dz * lean,
+    );
+    // Beside her head, on the right of the picture, where the player is looking.
+    if (this.state === 'greeting') {
+      const out = 0.62 + 0.05 * Math.sin(round);
+      target.set(maude.x + Math.cos(washing.view) * out, this.rim - 0.85 + 0.06 * Math.sin(this.seconds * 3.7), maude.z - Math.sin(washing.view) * out);
+    }
+    // Straight into the glass, and off it again.
+    if (this.sinceTink < 0.18) target.set(spot.x, gripHeight - 0.3, spot.z);
+    const before = at.clone();
+    // The lantern can be carried off faster than he flies, by a rooster in a hurry.
+    if (at.distanceTo(target) > 7) at.copy(target);
+    else at.lerp(target, 1 - Math.exp(-seconds * (this.sinceTink < 0.18 ? 16 : 3.2)));
+    const [mx, mz] = [at.x - before.x, at.z - before.z];
+    const talks = this.words !== null;
+    const wanted = talks ? Math.atan2(maude.x - at.x, maude.z - at.z) : Math.atan2(mx, mz);
+    if (talks || Math.hypot(mx, mz) > 0.2 * seconds) this.facing += turnBetween(this.facing, wanted) * (1 - Math.exp(-6 * seconds));
+  }
+
+  private strike(): void {
+    const { moth, state } = this;
+    const { pose } = this.stepper;
+    const talks = this.words !== null && pose % 4 < 2;
+    if (state === 'hiding' || (state === 'greeting' && !this.said('hello'))) {
+      // Only his face shows, and it goes down whenever he remembers the monster.
+      const ducks = pose % 46 < 7;
+      moth.root.rotation.set(-1.15, this.heading, 0, 'YXZ');
+      for (const [i, wing] of moth.wings.entries()) wing.rotation.z = (i ? 1 : -1) * 1.45;
+      moth.head.rotation.set(1.05 + (talks ? -0.18 : 0), pose % 60 < 30 ? 0.12 : -0.12, 0);
+      this.home.y = this.rim + (ducks && this.words === null ? -0.05 : 0.015);
+      return;
+    }
+    const flap = this.tinking ? -0.5 : [0.95, 0.25, -0.35, 0.3][pose % 4];
+    for (const [i, wing] of moth.wings.entries()) wing.rotation.z = (i ? 1 : -1) * flap;
+    moth.root.rotation.set(-0.35 + (this.tinking ? 0.9 : 0), this.facing, Math.sin(pose * 0.9) * 0.12, 'YXZ');
+    moth.head.rotation.set(0.25 + (talks ? -0.2 : 0), 0, 0);
+  }
+}
+
+const UP = new THREE.Vector3(0, 0.2, 0);

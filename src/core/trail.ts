@@ -31,6 +31,8 @@ const TURN = { drawn: 0.5, round: 2.3, slowsWithin: 1.2, commitsBeyond: 1.9, aft
  * away at `leaves` radians a second if it ends up there. For each unit it is short of, it rises and looks lower.
  */
 const ROOM = { spare: 0.6, least: 2.6, rises: 0.14, looksLower: 0.24, lookAside: 0.3, leaves: 2.3, porch: 3.3 };
+/** How firmly it settles on a stage, and how fast it turns there at most, in radians a second. */
+const STAGE = { pull: 1.5, most: 0.9 };
 /** Closer to the door than this, on her way out, it is still in the doorway and can't turn. */
 const CLEAR_OF_DOOR = 4.2;
 /** Turning for home before that, she would walk out under it. After a moment it backs into the coop and keeps her in view. */
@@ -83,9 +85,12 @@ export class Trail {
     this.round = null;
   }
 
-  /** `floor` is how high the ground is where she stands. */
-  update(maude: Spot, velocity: Spot, floor: number, seconds: number, mayTurn = false): void {
-    this.comeRound(maude, velocity, seconds, mayTurn);
+  /**
+   * `floor` is how high the ground is where she stands. `stage` is a turn to keep to, for a place
+   * where she goes back and forth in front of something she has to see.
+   */
+  update(maude: Spot, velocity: Spot, floor: number, seconds: number, mayTurn = false, stage: number | null = null): void {
+    this.comeRound(maude, velocity, seconds, mayTurn, stage);
     if (Math.abs(velocity.z) > 0.5) this.homeward = clamp(this.homeward + Math.sign(velocity.z) * seconds, 0, BACKS_IN.by);
     const goal = this.goal(maude, velocity, floor);
     this.springs.about.update(goal.about, seconds);
@@ -114,11 +119,15 @@ export class Trail {
     }
   }
 
-  private comeRound(maude: Spot, velocity: Spot, seconds: number, mayTurn: boolean): void {
+  private comeRound(maude: Spot, velocity: Spot, seconds: number, mayTurn: boolean, stage: number | null): void {
     const speed = Math.hypot(velocity.x, velocity.z);
     const free = mayTurn && (this.doorway.z - maude.z > CLEAR_OF_DOOR || this.inDoorway === 0);
     let wanted = 0;
-    if (free && speed > 0.3) {
+    if (free && stage !== null) {
+      this.round = null;
+      this.towards = 0;
+      wanted = clamp(wrap(stage - this.turn) * STAGE.pull, -STAGE.most, STAGE.most);
+    } else if (free && speed > 0.3) {
       // Behind her is where she comes from.
       const gap = wrap(Math.atan2(-velocity.x, -velocity.z) - this.turn);
       const wide = Math.abs(gap);

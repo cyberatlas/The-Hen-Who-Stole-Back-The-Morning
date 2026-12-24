@@ -4,9 +4,9 @@ const DOOR = { x: 1.818, z: -4.09 };
 /** Where to stand her, measured from the doorway, and which way she faces. */
 const SPOTS = [
   ['by-the-coop', -3.4, -5.6, -1.7],
-  ['woodpile', -3.9, -10.6, 2],
-  ['truck', 1.6, -11.2, 1.8],
-  ['porch', -5.9, -17, 0.4],
+  ['woodpile', -5.2, -12.2, 2],
+  ['truck', 2.3, -14.5, 1.8],
+  ['porch', -7.4, -20.6, 0.4],
 ] as const;
 
 for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820, 1180], ['phone', 390, 844]] as const) {

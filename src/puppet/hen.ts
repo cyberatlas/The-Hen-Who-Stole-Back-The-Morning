@@ -12,10 +12,12 @@ import { Stepper } from './stepper';
 import { turnBetween, Walker } from './walk';
 
 /** The top of the floorboards. */
-const FLOOR_HEIGHT = 0.07;
+export const FLOOR_HEIGHT = 0.07;
 
 /** Light bounced off a card, held near her on the camera's side so she never turns into a dark blob. */
-const BOUNCE = { color: 0xffb794, strength: 2, reach: 3, out: 1.25, height: 0.5 };
+const BOUNCE = { color: 0xffb794, strength: 2, reach: 3, out: 1.25, height: 0.43 };
+/** In the snow it is held higher and dimmer, or it would shine on the ground instead of on her. */
+const BOUNCE_OUTSIDE = { strength: 1, height: 1.25 };
 
 /** From how far away something she could carry catches her eye, and how far she turns her head for it. */
 const NOTICES = 2.1;
@@ -57,6 +59,14 @@ export class Hen {
     this.poser = new Poser(this.puppet);
     this.walker = new Walker(start, start.heading, ground, up);
     this.beak = new Beak(props, fixtures);
+    this.pose();
+    this.place();
+  }
+
+  /** Sets her down somewhere else at once, for tests. */
+  stand(spot: { x: number; z: number }, heading: number): void {
+    this.walker.spot = spot;
+    this.walker.heading = heading;
     this.pose();
     this.place();
   }
@@ -105,16 +115,16 @@ export class Hen {
   }
 
   /** Her real spot and speed, for the camera. It never follows the poses. */
-  get motion(): { spot: { x: number; z: number }; velocity: { x: number; z: number } } {
-    const { spot, velocity } = this.walker;
-    return { spot, velocity };
+  get motion(): { spot: { x: number; z: number }; velocity: { x: number; z: number }; heading: number } {
+    const { spot, velocity, heading } = this.walker;
+    return { spot, velocity, heading };
   }
 
   state(): GameState['maude'] {
     const { spot, heading, speed } = this.walker;
     const { x, z } = this.puppet.root.position;
     return {
-      x: spot.x, z: spot.z, heading, speed, pose: this.stepper.pose, drawn: { x, z },
+      x: spot.x, y: this.floorAt(spot), z: spot.z, heading, speed, pose: this.stepper.pose, drawn: { x, z },
       holding: this.holding, inReach: this.inReach, pecking: this.pecking !== null, balking: this.balkedAt !== null,
     };
   }
@@ -122,7 +132,7 @@ export class Hen {
   private startPeck(): void {
     const { spot, heading } = this.walker;
     const peck = this.beak.choose(spot, heading, this.ground);
-    const height = whereTo(peck)?.height ?? 0;
+    const height = (whereTo(peck)?.height ?? 0) - (this.floorAt(spot) - FLOOR_HEIGHT);
     const aim = height > 0.95 ? 'high' : height > 0.25 || peck.kind === 'putDown' ? 'low' : 'floor';
     this.balkedAt = null;
     this.stepper.hurry();
@@ -162,7 +172,7 @@ export class Hen {
     }
     if (peck.kind === 'putDown') {
       const left = this.props.find((prop) => prop === peck.thing)!;
-      left.putDown(peck.spot, FLOOR_HEIGHT);
+      left.putDown(peck.spot, this.floorAt(peck.spot));
       const solid: Solid = { kind: 'circle', ...peck.spot, radius: left.radius };
       this.ground.solids.push(solid);
       this.standing.set(left, solid);
@@ -195,10 +205,17 @@ export class Hen {
     return Math.abs(turn) < 2 ? Math.max(-NECK_TURN, Math.min(NECK_TURN, turn)) : null;
   }
 
+  private floorAt(spot: { x: number; z: number }): number {
+    return this.ground.height?.(spot) ?? FLOOR_HEIGHT;
+  }
+
   private place(): void {
     const { x, z } = this.walker.spot;
-    this.puppet.root.position.set(x, FLOOR_HEIGHT + this.hop, z);
-    this.bounce.position.set(x - this.up.x * BOUNCE.out, BOUNCE.height, z - this.up.z * BOUNCE.out);
+    const floor = this.floorAt({ x, z });
+    this.puppet.root.position.set(x, floor + this.hop, z);
+    const outdoors = this.ground.outdoors?.({ x, z }) ?? 0;
+    this.bounce.intensity = THREE.MathUtils.lerp(BOUNCE.strength, BOUNCE_OUTSIDE.strength, outdoors);
+    this.bounce.position.set(x - this.up.x * BOUNCE.out, floor + THREE.MathUtils.lerp(BOUNCE.height, BOUNCE_OUTSIDE.height, outdoors), z - this.up.z * BOUNCE.out);
   }
 }
 

@@ -2,6 +2,7 @@ import { Color, Vector3 } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import { settle } from '../../src/core/collide';
 import { Outlook, type Shot } from '../../src/core/outlook';
+import { Trail } from '../../src/core/trail';
 import { buildLantern } from '../../src/light/lantern';
 import { Hen } from '../../src/puppet/hen';
 import { BODY_RADIUS } from '../../src/puppet/walk';
@@ -97,19 +98,20 @@ describe('the coop door', () => {
     expect(maude.state().balking).toBe(false);
   });
 
-  it('keeps her in until it is open, then lets her onto the step and no further', () => {
+  it('keeps her in until it is open, then lets her out into the yard and back', () => {
     const { ground, maude, peck, run } = atTheDoor(false);
     run(1, { x: 0, y: 1 });
     expect(maude.state().z).toBeGreaterThan(-4);
     peck(3);
-    run(3, { x: 0, y: 1 });
+    run(1.2, { x: 0, y: 1 });
     const { x, z } = maude.state();
-    expect(z).toBeLessThan(doorZ - 1.5);
-    expect(z).toBeGreaterThan(doorZ - 2.75);
+    expect(z).toBeLessThan(doorZ - 0.5);
     expect(Math.abs(x - doorX)).toBeLessThan(layout.door.width / 2 - BODY_RADIUS + 0.01);
     // The walls beside the door are as solid as before.
     expect(settle({ x: 0, z: -4.2 }, BODY_RADIUS, ground).z).toBeCloseTo(-4 + BODY_RADIUS);
-    run(3, { x: 0, y: -1 });
+    run(3, { x: 0, y: 1 });
+    expect(maude.state().z).toBeLessThan(doorZ - 5);
+    run(6, { x: 0, y: -1 });
     expect(maude.state().z).toBeGreaterThan(-3);
   });
 });
@@ -117,6 +119,7 @@ describe('the coop door', () => {
 describe('looking out', () => {
   const usual = (): Shot => ({ position: new Vector3(5.7, 5, 3.9), target: new Vector3(1.8, 0.5, -2.3), fov: 30, fog: { near: 10, far: 25, color: new Color(0x0f1630) } });
   const outlook = () => new Outlook({ x: doorX, z: doorZ });
+  const outside = new Trail({ x: doorX, z: doorZ });
   const wait = (view: Outlook, maude: { x: number; z: number }, seconds: number, each = () => {}) => {
     for (let i = 0; i < seconds * 60; i++) {
       view.update(maude, FRAME);
@@ -128,7 +131,7 @@ describe('looking out', () => {
     const view = outlook();
     wait(view, { x: 2.2, z: -3.3 }, 3);
     const shot = usual();
-    expect(view.blend(shot, 1.4)).toBe(shot);
+    expect(view.blend(shot, outside, 1.4)).toBe(shot);
   });
   it('comes down when the door opens and goes back when she walks away, without a jump', () => {
     const view = outlook();
@@ -136,7 +139,7 @@ describe('looking out', () => {
     let last = usual().position;
     let jump = 0;
     const watch = () => {
-      const { position } = view.blend(usual(), 1.4);
+      const { position } = view.blend(usual(), outside, 1.4);
       jump = Math.max(jump, position.distanceTo(last));
       last = position;
     };
@@ -156,6 +159,6 @@ describe('looking out', () => {
     const view = outlook();
     view.reveal();
     wait(view, { x: 2.2, z: -3.3 }, 3);
-    expect(view.blend(usual(), 0.46).fov).toBeGreaterThan(view.blend(usual(), 1.44).fov);
+    expect(view.blend(usual(), outside, 0.46).fov).toBeGreaterThan(view.blend(usual(), outside, 1.44).fov);
   });
 });

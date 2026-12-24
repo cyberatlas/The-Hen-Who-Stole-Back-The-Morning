@@ -1,5 +1,6 @@
 export interface GameState {
   ready: boolean;
+  /** Where Maude is: `coop` or `yard`. */
   room: string;
   backend: 'webgpu' | 'webgl2';
   /** Frames drawn since the start. */
@@ -11,7 +12,7 @@ export interface GameState {
   /** Where the top of its handle is. */
   lantern: { x: number; y: number; z: number; intensity: number };
   maude: {
-    x: number; z: number; heading: number; speed: number;
+    x: number; y: number; z: number; heading: number; speed: number;
     /** The number of the pose on show. */
     pose: number;
     /** Where she is drawn, which trails her real spot when her position is stepped. */
@@ -24,6 +25,8 @@ export interface GameState {
     /** True while she works out why something refused her. */
     balking: boolean;
   };
+  /** How many footprints she has left in the snow. */
+  footprints: number;
   door: {
     /** True once she can walk through. */
     open: boolean;
@@ -51,6 +54,8 @@ export interface TestTools {
   crow(): boolean;
   /** Freezes Reginald's scene at a number of seconds, with the camera already on him. */
   holdCrow(seconds: number): void;
+  /** Opens the coop door and stands Maude somewhere, with the camera already there. */
+  stand(x: number, z: number, heading: number): void;
 }
 
 declare global {

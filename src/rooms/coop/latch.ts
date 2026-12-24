@@ -1,6 +1,7 @@
 import type { Fixture, Thing } from '../../core/beak';
 import type { Ground, Spot } from '../../core/collide';
 import { Stepper } from '../../puppet/stepper';
+import { openYard } from '../yard/ground';
 import type { Door } from './door';
 import type { DoorPlace } from './layout';
 
@@ -21,9 +22,6 @@ const STIR = 0.45;
 
 /** How far she has to go before the latch forgets that it refused her. */
 const FORGETS = 1.7;
-
-/** How far beyond the doorway the step lets her go. */
-export const STEP_DEPTH = 2.55;
 
 /** The coop door's latch. It takes an empty beak; a full one only goes clonk. */
 export class Latch implements Fixture {
@@ -68,6 +66,19 @@ export class Latch implements Fixture {
     return false;
   }
 
+  /** Opens the door without a peck, for tests. */
+  fling(): void {
+    if (this.state !== 'shut') return;
+    this.state = 'opening';
+    this.openedAt = this.stepper.pose - OPENING.length;
+    this.pose();
+  }
+
+  /** How far open it is, from 0 to 1. */
+  get gap(): number {
+    return Math.min(1, this.angle / OPENING[OPENING.length - 1].leaf);
+  }
+
   /** True for a moment after a full beak has hit it. */
   get clonking(): boolean {
     return this.state === 'shut' && this.stepper.pose - this.rattledAt < 11;
@@ -105,7 +116,7 @@ export class Latch implements Fixture {
       pull.rotation.z = -latch.rotation.z + (SWAY[Math.floor(step / 2)] ?? 0) * 0.5;
       if (step === OPENING.length - 1 && this.state === 'opening') {
         this.state = 'open';
-        openDoorway(this.ground, this.place);
+        openYard(this.ground, this.place);
       }
       return;
     }
@@ -114,16 +125,4 @@ export class Latch implements Fixture {
     const stir = this.near ? (SWAY[pose % STIRS_EVERY] ?? 0) * STIR : 0;
     pull.rotation.z = SWAY[since] ?? stir;
   }
-}
-
-/** Lets her through the doorway and onto the step, and no further: the yard comes later. */
-export function openDoorway(ground: Ground, { position, width }: DoorPlace): void {
-  const { bounds, solids } = ground;
-  const wall = bounds.minZ;
-  bounds.minZ = wall - STEP_DEPTH;
-  const box = { kind: 'box', minZ: bounds.minZ - 1, maxZ: wall } as const;
-  solids.push(
-    { ...box, minX: bounds.minX - 1, maxX: position[0] - width / 2 },
-    { ...box, minX: position[0] + width / 2, maxX: bounds.maxX + 1 },
-  );
 }

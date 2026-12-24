@@ -4,7 +4,7 @@ import { Flame, halo, litPaper } from '../../light/glow';
 import { buildLantern, type Lantern } from '../../light/lantern';
 import { palette } from '../../light/palette';
 import { box, card, random, rod, uneven } from '../craft';
-import { buildFarmView } from '../yard/farmView';
+import { buildFarmView, type Farm } from '../yard/farmView';
 import { buildDoor, type Door } from './door';
 import { buildNest, buildNestBoxes, buildRoosts } from './furniture';
 import { layout } from './layout';
@@ -17,6 +17,7 @@ export interface Room {
   lamp: Flame;
   lantern: Lantern;
   door: Door;
+  farm: Farm;
   reginald: Reginald;
   /** Corners of everything that must stay on screen. */
   corners: THREE.Vector3[];
@@ -101,8 +102,8 @@ export function buildRoom(sound: Sound): Room {
 
   // Behind the back wall lies the farm.
   const farm = buildFarmView();
-  farm.position.set(layout.door.position[0], 0, layout.door.position[2]);
-  scene.add(farm);
+  farm.group.position.set(layout.door.position[0], 0, layout.door.position[2]);
+  scene.add(farm.group);
 
   scene.add(boards(14, FLOOR, palette.balsa, rand), straw(rand));
 
@@ -173,5 +174,5 @@ export function buildRoom(sound: Sound): Room {
     new THREE.Vector3(-edge, 2.5, edge),
     new THREE.Vector3(-edge, -0.1, edge),
   ];
-  return { scene, lamp, lantern, door, reginald, corners };
+  return { scene, lamp, lantern, door, farm, reginald, corners };
 }

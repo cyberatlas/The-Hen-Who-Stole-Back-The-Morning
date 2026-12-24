@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import type { Spot } from './core/collide';
 import { Attention } from './core/attention';
 import { framingDistance } from './core/camera';
 import { Follow } from './core/follow';
@@ -16,14 +17,18 @@ import { PeckButton } from './core/peckButton';
 import { Beckon } from './core/beckon';
 import { Sound } from './core/sound';
 import { addSoundTag } from './core/soundTag';
+import { Trail } from './core/trail';
 import { exposeGame, type GameState } from './core/testMode';
 import { NoiseCard } from './story/noiseCard';
 import { flicker } from './light/flicker';
-import { Hen } from './puppet/hen';
+import { FLOOR_HEIGHT, Hen } from './puppet/hen';
 import { coopGround } from './rooms/coop/ground';
 import { Latch } from './rooms/coop/latch';
 import { layout } from './rooms/coop/layout';
 import { buildRoom } from './rooms/coop/room';
+import { snowHeight } from './rooms/yard/ground';
+import { farm } from './rooms/yard/layout';
+import { Tracks } from './rooms/yard/tracks';
 import { PaperCard } from './story/card';
 
 const FOV = 30;
@@ -63,7 +68,16 @@ async function start(): Promise<void> {
   const up = { x: away.x, z: away.y };
   const ground = coopGround();
   const latch = new Latch(room.door, layout.door, ground);
-  const outlook = new Outlook({ x: layout.door.position[0], z: layout.door.position[2] });
+  const doorway = { x: layout.door.position[0], z: layout.door.position[2] };
+  const outlook = new Outlook(doorway);
+  const { woodpile } = farm;
+  const trail = new Trail(doorway, [{
+    solid: { ...woodpile, kind: 'turned', x: doorway.x + woodpile.at[0], z: doorway.z + woodpile.at[1] },
+    height: woodpile.height,
+  }]);
+  const floorAt = (spot: Spot) => ground.height?.(spot) ?? FLOOR_HEIGHT;
+  const tracks = new Tracks(floorAt, (spot) => spot.z < doorway.z - farm.step.depth && floorAt(spot) < snowHeight(spot.x - doorway.x, spot.z - doorway.z));
+  room.scene.add(tracks.group);
   const maude = new Hen(layout.maude, ground, up, [room.lantern.prop], [latch]);
   room.scene.add(maude.puppet.root, maude.bounce);
   const peckButton = new PeckButton(document.body, () => input.peck());
@@ -99,7 +113,7 @@ async function start(): Promise<void> {
   /** The usual view from above, or the one out of the door, or somewhere between. */
   function placeCamera(): void {
     const above = VIEW.clone().multiplyScalar(distance).add(follow.target);
-    const shot = outlook.blend({ position: above, target: follow.target, fov: FOV, fog: fogAt }, camera.aspect);
+    const shot = outlook.blend({ position: above, target: follow.target, fov: FOV, fog: fogAt }, trail, camera.aspect);
     camera.position.copy(shot.position);
     camera.fov = shot.fov;
     camera.updateProjectionMatrix();
@@ -164,7 +178,10 @@ async function start(): Promise<void> {
     latch.update(step, maude.motion.spot);
     if (doorShut && latch.opened) outlook.reveal();
     doorShut = !latch.opened;
+    room.farm.openDoor(latch.gap);
     outlook.update(maude.motion.spot, step);
+    trail.update(maude.motion.spot, maude.motion.velocity, floorAt(maude.motion.spot), step);
+    tracks.update(maude.motion.spot, maude.motion.heading);
     placeCamera();
     // Test mode holds the flame still, so screenshots can be compared.
     room.lamp.setLevel(params.test ? 1 : flicker(seconds));
@@ -193,12 +210,12 @@ async function start(): Promise<void> {
     const state = (): GameState => {
       const fog = room.scene.fog as THREE.Fog;
       const { x, y, z } = camera.position;
-      const onScreen = maude.puppet.root.position.clone().setY(0.5).project(camera);
+      const onScreen = maude.puppet.root.position.clone().add(new THREE.Vector3(0, 0.45, 0)).project(camera);
       const { light } = room.lamp;
       const lantern = room.lantern.group.position;
       return {
         ready: frame > 0,
-        room: 'coop',
+        room: maude.motion.spot.z < doorway.z ? 'yard' : 'coop',
         backend,
         frame,
         camera: { x, y, z },
@@ -206,6 +223,7 @@ async function start(): Promise<void> {
         lamp: { x: light.position.x, y: light.position.y, z: light.position.z, intensity: light.intensity },
         lantern: { x: lantern.x, y: lantern.y, z: lantern.z, intensity: room.lantern.flame.light.intensity },
         maude: maude.state(),
+        footprints: tracks.count,
         door: { open: latch.clear, angle: latch.angle, outlook: outlook.amount },
         fog: { near: fog.near, far: fog.far },
         reginald: { beat: reginald.beat, pose: reginald.pose, words: reginald.words?.lines.slice() ?? [], heard: reginald.heard },
@@ -217,7 +235,15 @@ async function start(): Promise<void> {
       attention.turn(true, 60);
       follow.update(attention.between(maude.motion.spot, stage), maude.motion.velocity, 60);
     };
-    exposeGame({ state, crow: () => reginald.crow(), holdCrow });
+    const stand = (x: number, z: number, heading: number): void => {
+      latch.fling();
+      maude.stand({ x, z }, heading);
+      const still = { x: 0, z: 0 };
+      trail.update({ x, z }, still, floorAt({ x, z }), 60);
+      follow.update({ x, z }, still, 60);
+      outlook.update({ x, z }, 60);
+    };
+    exposeGame({ state, crow: () => reginald.crow(), holdCrow, stand });
   }
 }
 

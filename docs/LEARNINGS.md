@@ -58,6 +58,10 @@ What worked, what didn't, and prompts worth reusing.
 - Something seen for the first time is built at that moment, and the game waits for it. Draw every new view once while loading. Test machines hardly show the difference, so ask the person on the iPad.
 - An edge of the world needs something in the way. Maude stopped at the end of the step for no visible reason, which looked like a fault. A bank of snow says it.
 - Straight-cut card is fine for a barn, but not for things near the camera. The truck needed curved sides and rounded edges.
+- Give music its own way out to the speaker, and let it hush while someone performs. The silence after Reginald's crow is the joke.
+- Making a tune in code takes about a second. Do it in a worker, or the game stops for it.
+- A plucked string made from pure noise sounds like a different instrument on every note. Start it from the shape a finger pulls, with only a little noise on top.
+- We can't hear our work here, so check what can be measured: beats per bar, pitch, loudness, and how much of each instrument lies where an iPad's small speakers can play it. Then let the person's ears choose.
 
 ## Prompts: before and after
 

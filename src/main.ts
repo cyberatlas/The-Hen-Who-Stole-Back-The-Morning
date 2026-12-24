@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { Attention } from './core/attention';
+import { Band } from './core/band';
 import { framingDistance } from './core/camera';
 import { Follow } from './core/follow';
 import { Outlook } from './core/outlook';
@@ -18,6 +19,7 @@ import { Sound } from './core/sound';
 import { addSoundTag } from './core/soundTag';
 import { exposeGame, type GameState } from './core/testMode';
 import { NoiseCard } from './story/noiseCard';
+import { tunes } from './music/tunes';
 import { flicker } from './light/flicker';
 import { Hen } from './puppet/hen';
 import { coopGround } from './rooms/coop/ground';
@@ -74,7 +76,12 @@ async function start(): Promise<void> {
   corner.className = 'corner';
   document.body.append(corner);
   addSoundTag(corner, sound, () => reginald.answer('cluck'));
-  if (params.compare) addCompareButton(corner, maude);
+  const band = new Band(sound);
+  band.choose(tunes[0]);
+  if (params.compare) {
+    addCompareButton(corner, maude);
+    addTuneButton(corner, band);
+  }
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
 
   // The game opens on both of them, because he is about to crow. Tests start on Maude.
@@ -159,7 +166,10 @@ async function start(): Promise<void> {
     maude.update(input.push(), step, input.takePeck());
     invitation?.update();
     cue.update(step);
-    attention.turn(reginald.performing || cue.waiting || (invitation?.waiting ?? false), step);
+    const showing = reginald.performing || cue.waiting || (invitation?.waiting ?? false);
+    attention.turn(showing, step);
+    // The silence after his crow is the joke, so the music waits for him to finish.
+    band.update(showing);
     follow.update(attention.between(maude.motion.spot, stage), maude.motion.velocity, step);
     latch.update(step, maude.motion.spot);
     if (doorShut && latch.opened) outlook.reveal();
@@ -209,6 +219,7 @@ async function start(): Promise<void> {
         door: { open: latch.clear, angle: latch.angle, outlook: outlook.amount },
         fog: { near: fog.near, far: fog.far },
         reginald: { beat: reginald.beat, pose: reginald.pose, words: reginald.words?.lines.slice() ?? [], heard: reginald.heard },
+        music: { tune: band.ready, playing: band.playing },
       };
     };
     const holdCrow = (at: number): void => {
@@ -230,6 +241,23 @@ function addCompareButton(parent: HTMLElement, maude: Hen): void {
     maude.stepsPosition = !maude.stepsPosition;
     label();
     // Otherwise the space bar would press it again.
+    button.blur();
+  });
+  label();
+  parent.append(button);
+  paperBehind(button, 'slip');
+}
+
+/** For choosing the farm's tune by ear. Once one is chosen, this goes. */
+function addTuneButton(parent: HTMLElement, band: Band): void {
+  const button = document.createElement('button');
+  button.className = 'tag';
+  let number = 0;
+  const label = () => (button.textContent = number < tunes.length ? `Music ${number + 1}: ${tunes[number].name}` : 'Music: off');
+  button.addEventListener('click', () => {
+    number = (number + 1) % (tunes.length + 1);
+    band.choose(tunes[number] ?? null, true);
+    label();
     button.blur();
   });
   label();

@@ -23,7 +23,17 @@ export class Sound {
     // Lifting a finger counts as a tap. Putting one down does not, on a touch screen.
     const events = ['pointerup', 'touchend', 'click', 'keydown'] as const;
     for (const event of events) target.addEventListener(event, () => this.wake(), { passive: true });
+    // Nobody wants a tune from a page they have put away.
+    target.document.addEventListener('visibilitychange', () => {
+      if (target.document.hidden) this.context?.suspend().catch(() => {});
+      else if (this.context) this.wake();
+    });
     this.askSession();
+  }
+
+  /** Where the band plays, once sound is awake. Turning `aloud` on or off makes a new one. */
+  get live(): AudioContext | null {
+    return this.awake ? this.context : null;
   }
 
   /** Off, the game goes quiet in silent mode, like the bell. On, the player has asked to hear it anyway. */

@@ -334,6 +334,11 @@ export class Hen {
 
   /** Sits side on or better, turning as little as she can. With her back to the player, the joke is lost. */
   private faceThePlayer(seconds: number): void {
+    const out = this.hopper.facesOut;
+    if (out !== undefined) {
+      this.walker.turnTo(out, seconds);
+      return;
+    }
     const camera = Math.atan2(-this.up.x, -this.up.z);
     const turned = turnBetween(camera, this.walker.heading);
     if (Math.abs(turned) > SIDE_ON) this.walker.turnTo(camera + Math.sign(turned) * SIDE_ON, seconds);

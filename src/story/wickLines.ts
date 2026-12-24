@@ -17,7 +17,7 @@ export const wickLines = {
     { lines: ['Gloves. On a rake.', 'I knew that.'] },
     { lines: ['The eye holes were me.', 'I get peckish.'] },
   ],
-  lamp: [{ lines: ['Now: the porch lamp’s gone out.', 'It’s never out. It’s my good l—'] }],
+  lamp: [{ lines: ['You’re here about the porch lamp?', 'Thank goodness. It’s my good l—'] }],
   tink: [{ lines: ['...lamp.'] }],
   wants: [{ lines: ['It’ll want oil, and a flame.', 'You’ve got a flame.'] }],
   /** The first of three clues to Pockets, who will give it back in Chapter 5. */

@@ -138,7 +138,7 @@ describe('Wick', () => {
     const { yard, lantern, maude, said, run, peck, go } = freed();
     go(byTheLine(washing.rake.x, 4.2));
     run(20);
-    expect(said).toContain('Now: the porch lamp’s gone out.');
+    expect(said).toContain(wickLines.lamp[0].lines[0]);
     expect(said).toContain('It’ll want oil, and a flame.');
     peck();
     expect(maude.holding).toBe('lantern');

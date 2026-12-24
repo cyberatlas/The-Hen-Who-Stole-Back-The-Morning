@@ -99,6 +99,10 @@ What worked, what didn't, and prompts worth reusing.
 - An errand without a reason reads as nothing to do. The yard had three puzzles in a row, and the person still said there wasn't much story: nobody had told them that the lamp was out, or that it mattered. Give the reason first, from somebody with a voice.
 - The monster's shadow is worked out from where the lantern really stands, and drawn from the same outlines as the rake. So every place the player tries gives the right answer, and nothing needed to be animated by hand.
 - A shadow on one sheet needs no real shadow light. A glow painted on the sheet, with the shape left out of it, costs next to nothing.
+- Work that was not chosen can still be cast. Two of the three Aunties are cut from the designs that lost to Maude, so they look like family without looking like her.
+- Seen head on from above, a sitting hen is a ball with a comb. Turn each one a different way and keep her beak up, and she has a face again.
+- Somebody high up needs the camera to look higher and stand back a little, or a card about Maude hangs over an empty wall.
+- Funny lines about the player belong to moments, not to a timer. The Aunties remark on each thing once, drop a remark that is six seconds late, and say nothing while the door opens on the farm.
 
 ## Prompts: before and after
 

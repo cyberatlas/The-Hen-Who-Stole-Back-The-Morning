@@ -3,9 +3,14 @@ import { layout } from './layout';
 
 /** What is solid in the coop, worked out from where the furniture stands. */
 export function coopGround(): Ground {
-  const { floor, roosts, nestBoxes, nest, seat, reginald, crate, pail, doorknob } = layout;
+  const { floor, roosts, nestBoxes, oldNest, nest, seat, reginald, crate, pail, doorknob } = layout;
   const half = floor / 2;
-  const boxes = (nestBoxes.count * nestBoxes.width) / 2;
+  // Each box by itself, so that Maude can get into the one that was hers. They face into the room, so the row runs along z.
+  const boxes = Array.from({ length: nestBoxes.count }, (_, i): Extract<Solid, { kind: 'box' }> => {
+    const from = nestBoxes.position[2] + (nestBoxes.count / 2 - i - 1) * nestBoxes.width;
+    return { kind: 'box', minX: -half, maxX: nestBoxes.position[0] + nestBoxes.depth, minZ: from, maxZ: from + nestBoxes.width };
+  });
+  const old = boxes[nestBoxes.hers];
   const circle = ({ position, radius }: { position: [number, number, number]; radius: number }): Solid =>
     ({ kind: 'circle', x: position[0], z: position[2], radius });
   const crateSides: Solid = {
@@ -25,6 +30,10 @@ export function coopGround(): Ground {
         top: { halfWidth: crate.width / 2 - 0.2, halfDepth: crate.depth / 2 - 0.2 },
       },
       { name: 'pail', x: pail.position[0], z: pail.position[2], height: pail.height, top: small, surface: 'porch', solid: pailSide },
+      {
+        name: 'oldNest', x: nestBoxes.position[0] + oldNest.out, z: (old.minZ + old.maxZ) / 2, height: oldNest.standing, sitting: oldNest.sitting,
+        top: small, facesOut: Math.PI / 2, surface: 'straw', solid: old,
+      },
     ],
     bounds: { minX: -half, maxX: half, minZ: -half, maxZ: half },
     solids: [
@@ -33,12 +42,7 @@ export function coopGround(): Ground {
         minX: roosts.position[0] - roosts.width / 2, maxX: roosts.position[0] + roosts.width / 2,
         minZ: -half, maxZ: roosts.position[2] + roosts.poles[0].out + 0.1,
       },
-      {
-        // Turned to face into the room, so its width runs along z.
-        kind: 'box',
-        minX: -half, maxX: nestBoxes.position[0] + nestBoxes.depth,
-        minZ: nestBoxes.position[2] - boxes, maxZ: nestBoxes.position[2] + boxes,
-      },
+      ...boxes,
       nestEdge, crateSides, pailSide, knobSide,
       { kind: 'circle', x: reginald.position[0], z: reginald.position[2], radius: reginald.reel.radius },
     ],

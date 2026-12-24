@@ -56,6 +56,8 @@ export interface GameState {
     /** True while it can be heard. */
     playing: boolean;
   };
+  /** True while the camera out of doors looks back at the coop. */
+  looksHome: boolean;
   /** How warm Maude is, from 0, frozen, to 1. */
   warmth: number;
   /** How often she has been carried back. */

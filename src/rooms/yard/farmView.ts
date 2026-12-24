@@ -12,7 +12,7 @@ import { farm, type FarPlace } from './layout';
 /** How high up the grain elevator somebody is still awake. */
 const ELEVATOR_WINDOW = 7.95;
 /** Collects pieces of card by colour and glues each colour into one mesh, to spare the iPad. */
-class Pile {
+export class Pile {
   private readonly parts = new Map<number, THREE.BufferGeometry[]>();
   private readonly snow: THREE.BufferGeometry[] = [];
 
@@ -49,6 +49,7 @@ class Pile {
   build(): THREE.Group {
     const group = new THREE.Group();
     for (const [color, shapes] of this.parts) group.add(new THREE.Mesh(mergeGeometries(shapes), card(color)));
+    if (this.snow.length === 0) return group;
     const lying = mergeGeometries(this.snow);
     // As pale as the snow on the ground.
     lying.setAttribute('color', new THREE.BufferAttribute(new Float32Array(lying.getAttribute('position').count * 3).fill(1.4), 3));
@@ -258,7 +259,7 @@ function scarecrow({ rod, box: piece, cut }: Glue): void {
 }
 
 /** Rolled paper: each branch splits into thinner ones. */
-function tree(pile: Pile, at: FarPlace, height: number, rand: () => number): void {
+export function tree(pile: Pile, at: FarPlace, height: number, rand: () => number): void {
   const [x, z] = at;
   const grow = (from: THREE.Vector3, way: THREE.Vector3, length: number, radius: number, splits: number) => {
     const to = from.clone().addScaledVector(way, length);
@@ -385,16 +386,21 @@ function sky(rand: () => number): THREE.Group {
     color.lerpColors(low, high, up ** 0.65).toArray(colors, i * 3);
   }
   shape.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  const backdrop = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
-  backdrop.position.set(0, height / 2 - 8, -distance);
-  group.add(backdrop);
+  // One sheet on each side of the yard, for when the camera looks home.
+  const painted = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
+  for (const [x, z, turn] of [[0, -distance, 0], [0, distance, Math.PI], [-width / 2, 0, Math.PI / 2], [width / 2, 0, -Math.PI / 2]]) {
+    const backdrop = new THREE.Mesh(shape, painted);
+    backdrop.position.set(x, height / 2 - 8, z);
+    backdrop.rotation.y = turn;
+    group.add(backdrop);
+  }
 
   const paper = new THREE.MeshBasicMaterial({ color: palette.paperMoon, fog: false });
   const outline = new THREE.Shape(Array.from({ length: 10 }, (_, i) => {
     const [angle, reach] = [(i / 10) * Math.PI * 2, i % 2 ? 0.42 : 1];
     return new THREE.Vector2(Math.sin(angle) * reach, Math.cos(angle) * reach);
   }));
-  const stars = new THREE.InstancedMesh(new THREE.ShapeGeometry(outline), paper, farm.stars);
+  const stars = new THREE.InstancedMesh(new THREE.ShapeGeometry(outline), paper, farm.stars * 2);
   const star = new THREE.Object3D();
   const [moonX, moonY] = farm.moon.at;
   for (let i = 0; i < farm.stars; i++) {
@@ -407,6 +413,12 @@ function sky(rand: () => number): THREE.Group {
     star.scale.setScalar(0.09 + rand() ** 3 * 0.3);
     star.updateMatrix();
     stars.setMatrixAt(i, star.matrix);
+    // And its twin on the sheet behind the coop.
+    star.position.z = distance - 1;
+    star.rotation.set(0, Math.PI, star.rotation.z);
+    star.updateMatrix();
+    stars.setMatrixAt(farm.stars + i, star.matrix);
+    star.rotation.y = 0;
   }
   group.add(stars);
 

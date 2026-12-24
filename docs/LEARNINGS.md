@@ -60,7 +60,7 @@ What worked, what didn't, and prompts worth reusing.
 - Something seen for the first time is built at that moment, and the game waits for it. Draw every new view once while loading. Test machines hardly show the difference, so ask the person on the iPad.
 - An edge of the world needs something in the way. Maude stopped at the end of the step for no visible reason, which looked like a fault. A bank of snow says it.
 - Straight-cut card is fine for a barn, but not for things near the camera. The truck needed curved sides and rounded edges.
-- A camera that always looks one way can't show the door behind it. Lamplight on the snow, a trail of footprints and snowbanks shaped like a funnel lead her home instead.
+- A camera that always looks one way can't show the door behind it. Lamplight on the snow, a trail of footprints and snowbanks shaped like a funnel lead her home. That was not enough: see the note on walking blind further down.
 - A camera that has to see over something should swing up on an arc. Lifting it straight up made Maude tiny.
 - The card that brightens Maude indoors made a pink puddle on snow. Out of doors it hangs higher and dimmer.
 - Check a new place by flooding it: a test walks everywhere she can reach and proves there is a way to each thing and no way out.
@@ -83,6 +83,9 @@ What worked, what didn't, and prompts worth reusing.
 - A thing lit from behind looks grey, however pale it is. The candle stub needed a little glow of its own.
 - Show the cold only once it is a danger. With her lantern Maude is a little chilly all the time, and frost that never leaves says nothing.
 - `tests/browser/errand.spec.ts` plays the chapter from the lantern to the gate. It jumps from place to place, so it proves that every step works, not that a player will find it.
+- A camera that only ever looks one way makes every way back a blind walk. The person felt it at once: footprints and lamplight are no help to a player who can't see where they are going.
+- When the camera swings round, a held push must keep its old direction until the player lets go. Otherwise the push that turned the camera turns it back again, for ever.
+- A number just below zero raised to a broken power is no number at all. Here it drew nothing odd; on the iPad it was a black ring round the water tin. Put a floor under anything that fades to nothing at a rim.
 
 ## Prompts: before and after
 

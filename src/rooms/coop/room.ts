@@ -15,9 +15,13 @@ export interface Room {
   scene: THREE.Scene;
   /** The main lamp, the one light that casts shadows. */
   lamp: Flame;
+  /** What the main lamp hangs from. */
+  lampString: THREE.Object3D;
   lantern: Lantern;
   door: Door;
   farm: Farm;
+  /** The light of the night. It casts no shadows. */
+  moon: THREE.DirectionalLight;
   reginald: Reginald;
   potato: Potato;
   /** Corners of everything that must stay on screen. */
@@ -67,6 +71,7 @@ function hangingLamp(): THREE.Group {
   const tin = card(palette.tin);
   const string = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 14, 6), tin);
   string.position.y = 7.35;
+  string.name = 'string';
   const cap = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.22, 8), tin);
   cap.position.y = 0.33;
   const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.07, 8), tin);
@@ -177,5 +182,5 @@ export function buildRoom(sound: Sound): Room {
     new THREE.Vector3(-edge, 2.5, edge),
     new THREE.Vector3(-edge, -0.1, edge),
   ];
-  return { scene, lamp, lantern, door, farm, reginald, potato: nest.potato, corners };
+  return { scene, lamp, lampString: shade.getObjectByName('string')!, lantern, door, farm, moon, reginald, potato: nest.potato, corners };
 }

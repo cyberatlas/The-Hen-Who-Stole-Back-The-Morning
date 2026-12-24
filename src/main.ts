@@ -22,6 +22,7 @@ import { PeckButton } from './core/peckButton';
 import { Beckon } from './core/beckon';
 import { Sound } from './core/sound';
 import { addSoundTag } from './core/soundTag';
+import { Steer } from './core/steer';
 import { Trail } from './core/trail';
 import { WalkHint } from './core/walkHint';
 import { exposeGame, type GameState } from './core/testMode';
@@ -36,6 +37,7 @@ import { Latch } from './rooms/coop/latch';
 import { layout } from './rooms/coop/layout';
 import { buildRoom } from './rooms/coop/room';
 import { snowTop } from './rooms/yard/ground';
+import { CoopOutside } from './rooms/yard/coopOutside';
 import { farm } from './rooms/yard/layout';
 import { Tracks } from './rooms/yard/tracks';
 import { YardStory } from './rooms/yard/yardStory';
@@ -80,16 +82,26 @@ async function start(): Promise<void> {
   new ControlsTag(document.body);
   // Up the screen is away from the camera.
   const away = new THREE.Vector2(-VIEW.x, -VIEW.z).normalize();
-  const up = { x: away.x, z: away.y };
+  const indoors: Spot = { x: away.x, z: away.y };
+  const up = { ...indoors };
   const ground = coopGround();
   const latch = new Latch(room.door, layout.door, ground);
   const doorway = { x: layout.door.position[0], z: layout.door.position[2] };
   const outlook = new Outlook(doorway);
-  const { woodpile } = farm;
-  const trail = new Trail(doorway, [{
-    solid: { ...woodpile, kind: 'turned', x: doorway.x + woodpile.at[0], z: doorway.z + woodpile.at[1] },
-    height: woodpile.height,
-  }]);
+  const { woodpile, truck } = farm;
+  const inTheYard = ({ at, turn, halfWidth, halfDepth }: Omit<typeof woodpile, 'height'>) => (
+    { kind: 'turned' as const, x: doorway.x + at[0], z: doorway.z + at[1], turn, halfWidth, halfDepth }
+  );
+  const trail = new Trail(
+    doorway,
+    [{ solid: inTheYard(woodpile), height: woodpile.height }, { solid: inTheYard(truck), height: truck.height }],
+    farm.tooTall.map(inTheYard),
+  );
+  const steer = new Steer();
+  const coopOutside = new CoopOutside(room.lampString);
+  coopOutside.group.position.set(doorway.x, 0, doorway.z);
+  room.scene.add(coopOutside.group);
+  const moonAt = room.moon.position.clone();
   const floorAt = (spot: Spot) => ground.height?.(spot) ?? FLOOR_HEIGHT;
   const tracks = new Tracks(floorAt, (spot) => spot.z < doorway.z - farm.step.depth && floorAt(spot) < snowTop(spot.x - doorway.x, spot.z - doorway.z));
   room.scene.add(tracks.group);
@@ -126,7 +138,7 @@ async function start(): Promise<void> {
     addCompareButton(corner, maude);
     musicTag = new MusicTag(corner, programme);
   }
-  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
 
   if (params.opening) {
     const [x, , z] = layout.nest.position;
@@ -209,6 +221,7 @@ async function start(): Promise<void> {
   function settleAt(spot: Spot, heading: number): void {
     maude.stand(spot, heading);
     const still = { x: 0, z: 0 };
+    trail.faceFarm();
     trail.update(spot, still, floorAt(spot), 60);
     follow.update(spot, still, 60);
     outlook.update(spot, 60);
@@ -224,7 +237,10 @@ async function start(): Promise<void> {
     seconds += step;
     maude.watch(reginald.performing ? { spot: stage, loud: reginald.words?.loud ?? false } : null);
     const peck = input.takePeck();
-    maude.update(rescue.busy ? { x: 0, y: 0 } : input.push(), step, peck && !rescue.busy);
+    const stick = rescue.busy ? { x: 0, y: 0 } : input.push();
+    const steering = steer.read(stick, up);
+    Object.assign(up, steering.up);
+    maude.update(steering.push, step, peck && !rescue.busy);
     invitation?.update();
     cue.update(step);
     const showing = reginald.performing || cue.waiting || (invitation?.waiting ?? false);
@@ -249,8 +265,17 @@ async function start(): Promise<void> {
     if (yard.lamp.lit) glance.start();
     glance.update(step);
     chapterEnd.update(yard.atTheGate, step);
-    outlook.update(maude.motion.spot, step);
-    trail.update(maude.motion.spot, maude.motion.velocity, floorAt(maude.motion.spot), step);
+    const wasOut = outlook.isOutside;
+    outlook.update(maude.motion.spot, step, trail.looksHome);
+    const swings = trail.update(maude.motion.spot, maude.motion.velocity, floorAt(maude.motion.spot), step, outlook.isOutside && glance.amount === 0 && !rescue.busy && !steer.holding);
+    if (swings) steer.hold(stick, trail.up);
+    // Home again. The camera inside looks the other way.
+    if (wasOut && !outlook.isOutside && trail.looksHome) steer.hold(stick, indoors);
+    if (outlook.amount === 0) trail.faceFarm();
+    // Not yet lifted off when the camera has only just begun to turn away from it.
+    coopOutside.update(Math.cos(trail.turn) < 0.98, Math.min(1, (1 - outlook.amount) * 2.2));
+    // The moon goes round with the camera, or everything would be black when it looks home.
+    room.moon.position.copy(moonAt).applyAxisAngle(THREE.Object3D.DEFAULT_UP, trail.turn * outlook.amount);
     tracks.update(maude.motion.spot, maude.motion.heading);
     placeCamera();
     // Test mode holds the flame still, so screenshots can be compared.
@@ -302,6 +327,7 @@ async function start(): Promise<void> {
         lantern: { x: lantern.x, y: lantern.y, z: lantern.z, intensity: room.lantern.flame.light.intensity },
         maude: maude.state(),
         footprints: tracks.count,
+        looksHome: trail.looksHome,
         door: { open: latch.clear, angle: latch.angle, outlook: outlook.amount },
         fog: { near: fog.near, far: fog.far },
         reginald: { beat: reginald.beat, pose: reginald.pose, words: reginald.words?.lines.slice() ?? [], heard: reginald.heard },

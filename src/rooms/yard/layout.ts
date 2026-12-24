@@ -47,12 +47,17 @@ export const farm = {
   ] as Heap[],
   /** Room behind it for a hen, and for the jar of oil. */
   woodpile: { at: [-3.5, -9.4] as FarPlace, turn: 0.35, halfWidth: 1.25, halfDepth: 0.6, height: 1.4 },
-  truck: { at: [4.6, -12.6] as FarPlace, turn: 0.4, halfWidth: 2.4, halfDepth: 0.88 },
+  truck: { at: [4.6, -12.6] as FarPlace, turn: 0.4, halfWidth: 2.4, halfDepth: 0.88, height: 2.1 },
   /** Snow blown in behind the truck, so there is no way round the back of it. */
   truckDrift: { x: [2.6, 9.2] as [number, number], z: [-17.2, -13.6] as [number, number] },
   house: {
     at: [-6.1, -17.8] as FarPlace, turn: 0.22, sunk: 0.1, wide: 5.6, deep: 3.6,
     porch: { floor: 0.3, deep: 1.5, posts: [-2.6, -1, 1, 2.6], postsOut: 1.4, step: { width: 1.7, height: 0.16, out: 2 } },
+  },
+  /** The coop from outside: where its front wall stands, and heights from the snow. */
+  coop: {
+    at: [-1.818, 0] as FarPlace, wide: 8.7, deep: 8.4, eaves: 2.2, ridge: 4.7, window: 3.25,
+    trees: [{ at: [-10.5, 4] as FarPlace, height: 4.6, seed: 31 }, { at: [7.5, 8] as FarPlace, height: 5.2, seed: 37 }, { at: [-6, 17] as FarPlace, height: 5, seed: 43 }],
   },
   barn: { at: [8.2, -29] as FarPlace, turn: -0.2 },
   /** Mr. Tallow's. The only light left burning. */
@@ -63,6 +68,12 @@ export const farm = {
     { at: [7.5, -15.6] as FarPlace, height: 4.4, seed: 5 },
     { at: [-1.6, -31] as FarPlace, height: 3.4, seed: 11 },
     { at: [-12, -26] as FarPlace, height: 5, seed: 23 },
+  ],
+  /** What the camera can neither stand in nor see over: the house with its porch, the tree by the truck and the scarecrow. */
+  tooTall: [
+    { at: [-6.25, -18.6] as FarPlace, turn: 0.22, halfWidth: 3.2, halfDepth: 2.6 },
+    { at: [7.5, -15.6] as FarPlace, turn: 0, halfWidth: 0.3, halfDepth: 0.3 },
+    { at: [0.5, -21] as FarPlace, turn: 0, halfWidth: 0.7, halfDepth: 0.4 },
   ],
   moon: { at: [-4.6, 20] as [x: number, y: number], radius: 2.1 },
   stars: 90,

@@ -28,6 +28,7 @@ What worked, what didn't, and prompts worth reusing.
 - A white speech card outshines the lamp. Paper on screen should be as dark as paper in that light.
 - Seen from the side, a wing lifted sideways shows only its thin edge. Throw it up and back so the feathers face the player.
 - Fingers down do not count as a tap on a touch screen, so sound has to be woken when the finger lifts.
+- Browser tests take long because each one opens the whole game and draws it without a graphics card. Rougher pictures or no shadows saved only a sixth to a third. Dealing the tests out over eight of GitHub's machines saves far more and leaves every test as it was. Make each test stand alone, or it can't be dealt out.
 - Maude has her lamp behind her half the time, and then she is a black shape. A small shadowless light on the camera's side of her, like a photographer's white card, brings her back.
 - At 12 poses a second a fast walk only gets four poses per cycle. Matching her speed to her stride makes those four the ones that read best: two contacts, two passes.
 - Her first walk bobbed about six times a second, which played as too busy. A longer stride with a wider leg swing slowed the bob by a sixth at the same walking speed. Avoid exactly five poses per cycle: one foot then always gets more poses than the other, and she limps.

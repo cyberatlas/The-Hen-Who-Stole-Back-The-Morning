@@ -6,6 +6,8 @@ export default defineConfig({
   testDir: 'tests/browser',
   // Some test machines draw less than one frame a second.
   timeout: 150_000,
+  // Every test opens its own page, so GitHub can deal them out one by one, not file by file.
+  fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: 'list',
   use: {

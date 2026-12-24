@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { halo } from '../../light/glow';
 import { palette } from '../../light/palette';
 import { box, card, random, uneven } from '../craft';
+import { buildScarecrow } from '../scarecrow';
 import { blanket, type Blanket, type Line } from './blanket';
 import { contactShadows } from './contact';
 import { cottonSnow, layCotton } from './cotton';
@@ -249,15 +250,6 @@ function elevator({ box: piece, cut, snow }: Glue): void {
   piece(palette.farWood, [0.28, 6.4, 0.28], [-2.5, 4.7, 0.4], [0, 0, -0.38]);
 }
 
-function scarecrow({ rod, box: piece, cut }: Glue): void {
-  rod(palette.farBark, 1.9, 0.05, [0, 0.95, 0], [0, 0, 0.05]);
-  rod(palette.farBark, 1.5, 0.04, [0, 1.35, 0], [0, 0, Math.PI / 2 + 0.1]);
-  cut(palette.farRoof, [[-0.62, 1.42], [0.62, 1.3], [0.6, 1.08], [0.24, 1.12], [0.3, 0.55], [-0.28, 0.5], [-0.22, 1.12], [-0.62, 1.18]], 0.05, [0, 0, 0.05]);
-  piece(palette.straw, [0.3, 0.32, 0.12], [-0.04, 1.68, 0.05], [0, 0, 0.12]);
-  piece(palette.shade, [0.62, 0.06, 0.3], [-0.06, 1.85, 0.05], [0, 0, 0.12]);
-  piece(palette.shade, [0.3, 0.24, 0.2], [-0.08, 1.98, 0.05], [0, 0, 0.12]);
-}
-
 /** Rolled paper: each branch splits into thinner ones. */
 export function tree(pile: Pile, at: FarPlace, height: number, rand: () => number): void {
   const [x, z] = at;
@@ -459,9 +451,12 @@ export function buildFarmView(): Farm {
   house(pile.at(farm.house.at, farm.house.turn, farm.house.sunk));
   barn(pile.at(farm.barn.at, farm.barn.turn, 0.35));
   elevator(pile.at(farm.elevator.at, farm.elevator.turn, 0.6));
-  scarecrow(pile.at(farm.scarecrow.at));
   for (const { at, height, seed } of farm.trees) tree(pile, at, height, random(seed));
   group.add(pile.build(), snowfield(), contactShadows(), stubble(rand), sparkle(rand), step(rand), sky(rand));
+  const scarecrow = buildScarecrow(2);
+  const [strawX, strawZ] = farm.scarecrow.at;
+  scarecrow.position.set(strawX, snowHeight(strawX, strawZ), strawZ);
+  group.add(scarecrow);
   const spill = doorlight();
   group.add(spill);
 

@@ -57,4 +57,15 @@ export const errand = {
   jar: { behindWoodpile: { x: -1.75, z: -1.2 }, turn: 0.5 },
   /** The woodpile's own shadow, where the jar stands: its middle, and half its size. */
   gloom: { x: -0.75, z: -1.1, halfWidth: 2.5, halfDepth: 1.35 },
+  soot: {
+    height: 1.1,
+    /** On the top of the porch steps, in the house's own measurements. Nobody gets past. */
+    steps: { x: 0, z: 1.2, radius: 0.62 },
+    /** From the steps towards the truck. */
+    path: [[-4.9, -14.9], [-2.2, -13.3], [0.3, -12.2]] as FarPlace[],
+    /** Where he could jump from, in the truck's own measurements: at its nose, or beside it. */
+    takeOffs: [{ x: -3.3, z: 0.1 }, { x: -1.5, z: 1.9 }],
+  },
+  /** The top of the truck's hood, in its own measurements, and how close a lantern has to be to warm it. */
+  hood: { x: -1.42, y: 1.36, z: 0, warmedWithin: 1.95 },
 };

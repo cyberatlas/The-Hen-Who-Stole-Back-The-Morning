@@ -25,6 +25,7 @@ import { NoiseCard } from './story/noiseCard';
 import { barnGroove } from './music/tunes';
 import { flicker } from './light/flicker';
 import { FLOOR_HEIGHT, Hen } from './puppet/hen';
+import { sootMumble } from './puppet/sootVoice';
 import { coopGround } from './rooms/coop/ground';
 import { Latch } from './rooms/coop/latch';
 import { layout } from './rooms/coop/layout';
@@ -34,6 +35,7 @@ import { farm } from './rooms/yard/layout';
 import { Tracks } from './rooms/yard/tracks';
 import { YardStory } from './rooms/yard/yardStory';
 import { PaperCard } from './story/card';
+import type { CardText } from './story/performance';
 
 const FOV = 30;
 /** Three-quarter view: turned to one side and looking down. */
@@ -64,6 +66,7 @@ async function start(): Promise<void> {
   const room = buildRoom(sound);
   const { reginald } = room;
   const card = new PaperCard(document.body);
+  const sootCard = new PaperCard(document.body);
   keepPageStill(window, canvas);
   const input = new Input(canvas);
   new ControlsTag(document.body);
@@ -82,7 +85,8 @@ async function start(): Promise<void> {
   const floorAt = (spot: Spot) => ground.height?.(spot) ?? FLOOR_HEIGHT;
   const tracks = new Tracks(floorAt, (spot) => spot.z < doorway.z - farm.step.depth && floorAt(spot) < snowHeight(spot.x - doorway.x, spot.z - doorway.z));
   room.scene.add(tracks.group);
-  const yard = new YardStory(doorway);
+  const yard = new YardStory(doorway, ground, () => sound.play('sootMumble', sootMumble));
+  sound.prepare('sootMumble', sootMumble);
   room.scene.add(yard.group);
   const maude = new Hen(layout.maude, ground, up, [room.lantern.prop, ...yard.props], [latch, ...yard.fixtures]);
   room.scene.add(maude.puppet.root, maude.bounce);
@@ -153,15 +157,16 @@ async function start(): Promise<void> {
   });
 
   const speech = new THREE.Vector3();
-  function placeCard(): void {
-    speech.copy(reginald.speech).project(camera);
-    // Looking out of the door, he is behind the camera.
+  /** Hangs what somebody says above them. */
+  function placeCard(paper: PaperCard, { words, speech: mouth, pose }: { words: CardText | null; speech: THREE.Vector3; pose: number }): void {
+    speech.copy(mouth).project(camera);
+    // Out of doors, the coop is behind the camera.
     const behind = speech.z > 1;
-    card.show(behind ? null : reginald.words);
+    paper.show(behind ? null : words);
     if (behind) return;
-    // Shouting makes the card shake, in steps like everything else he does.
-    const shake = reginald.words?.loud ? (reginald.pose % 2 ? 0.012 : -0.012) : 0;
-    card.place(((speech.x + 1) / 2) * canvas.clientWidth, ((1 - speech.y) / 2) * canvas.clientHeight, shake - 0.012);
+    // Shouting makes the card shake, in steps like everything else they do.
+    const shake = words?.loud ? (pose % 2 ? 0.012 : -0.012) : 0;
+    paper.place(((speech.x + 1) / 2) * canvas.clientWidth, ((1 - speech.y) / 2) * canvas.clientHeight, shake - 0.012);
   }
 
   // Draw everything once, seen or not. Otherwise the farm's first picture is made
@@ -190,7 +195,8 @@ async function start(): Promise<void> {
     const showing = reginald.performing || cue.waiting || (invitation?.waiting ?? false);
     attention.turn(showing, step);
     // The silence after his crow is the joke, so the music waits for him to finish.
-    band.update(showing);
+    // It does the same for Soot, who has been asked to speak up and won't.
+    band.update(showing || yard.soot.talking);
     follow.update(attention.between(maude.motion.spot, stage), maude.motion.velocity, step);
     latch.update(step, maude.motion.spot);
     if (doorShut && latch.opened) outlook.reveal();
@@ -208,7 +214,8 @@ async function start(): Promise<void> {
     reginald.update(step);
     room.potato.update(step);
     walkHint?.update(maude.free, maude.travelled, step);
-    placeCard();
+    placeCard(card, reginald);
+    placeCard(sootCard, yard.soot);
     peckButton.invite(maude.inReach !== null || maude.atFixture);
     beckon.update(maude, camera, step);
     clonk.update(latch.clonking, latchAt, camera);
@@ -252,6 +259,7 @@ async function start(): Promise<void> {
         fog: { near: fog.near, far: fog.far },
         reginald: { beat: reginald.beat, pose: reginald.pose, words: reginald.words?.lines.slice() ?? [], heard: reginald.heard },
         music: { tune: band.ready, playing: band.playing },
+        yard: { oilSeen: yard.jar.seen, hood: yard.hood.warmth, soot: yard.soot.state, words: yard.soot.words?.lines.slice() ?? [] },
       };
     };
     const holdCrow = (at: number): void => {

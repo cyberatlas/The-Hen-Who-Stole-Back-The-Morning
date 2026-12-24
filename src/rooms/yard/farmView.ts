@@ -135,14 +135,13 @@ function truck({ box: piece, rod, cut, bend }: Glue): void {
   for (let i = 0; i < 6; i++) piece(palette.pin, [0.05, 0.5, 0.035], [-2.25, 0.88, (i - 2.5) * 0.11]);
   rod(palette.pin, 1.65, 0.075, [-2.32, 0.5, 0], [Math.PI / 2, 0, 0], 12);
 
-  // Snow has settled in soft heaps.
+  // Snow has settled in soft heaps. The one on the hood can melt, so it is made in hood.ts.
   const heap = (from: number, to: number, y: number, high: number, depth: number, lean = 0) => {
     const middle = (from + to) / 2;
     const top = new THREE.Shape().moveTo(from, y).quadraticCurveTo(from, y + high, middle, y + high).quadraticCurveTo(to, y + high + lean, to, y + lean);
     bend(palette.farSnow, top, depth, 0.05);
   };
   heap(-0.42, 0.55, 2.13, 0.09, 1.1);
-  heap(-1.95, -0.85, 1.38, 0.09, 0.7, 0.06);
   heap(0.88, 2.2, 1.0, 0.42, 1.2);
   cut(palette.farWood, [[1.2, 1.2], [1.28, 1.18], [1.7, 1.85], [1.62, 1.9]], 0.06, [0, 0, 0.2]);
 }

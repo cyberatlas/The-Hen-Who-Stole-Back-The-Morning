@@ -54,6 +54,16 @@ export interface GameState {
     /** True while it can be heard. */
     playing: boolean;
   };
+  yard: {
+    /** How well the oil jar can be seen, from 0 to 1. */
+    oilSeen: number;
+    /** How warm the truck's hood is, from 0 to 1. */
+    hood: number;
+    /** Where Soot is: on the `steps`, on the way, or on the `hood`. */
+    soot: string;
+    /** The words on his card. */
+    words: string[];
+  };
 }
 
 export interface TestTools {

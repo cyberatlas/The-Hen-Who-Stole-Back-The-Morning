@@ -17,7 +17,7 @@ const out = (x: number, z: number): Spot => ({ x: door.x + x, z: door.z + z });
 /** Maude in the yard, with the lantern in her beak. */
 function visit() {
   const ground = coopGround();
-  const yard = new YardStory(door);
+  const yard = new YardStory(door, ground);
   openYard(ground, layout.door);
   const from = out(0, -8);
   const lantern = buildLantern({ position: [from.x, 0.5, from.z + 0.7], turn: 0 });
@@ -79,5 +79,87 @@ describe('the oil jar behind the woodpile', () => {
     peck();
     expect(maude.holding).toBeNull();
     expect(maude.inReach).toBe('oil jar');
+  });
+});
+
+const onHouse = (x: number, z: number) => {
+  const spot = placedAt({ x, z }, { x: farm.house.at[0], z: farm.house.at[1] }, farm.house.turn);
+  return out(spot.x, spot.z);
+};
+/** In the snow beside the truck's hood. */
+const byTheHood = (() => {
+  const { x, z } = placedAt({ x: -3, z: 1.6 }, { x: farm.truck.at[0], z: farm.truck.at[1] }, farm.truck.turn);
+  return out(x, z);
+})();
+
+/** Whether she can get from the yard onto the porch. */
+function porchIsOpen(ground: Ground): boolean {
+  const STEP = 0.1;
+  const from = onHouse(0, 3.4);
+  const seen = new Set<string>();
+  const next: [number, number][] = [[0, 0]];
+  while (next.length) {
+    const [i, j] = next.pop()!;
+    const spot = { x: from.x + i * STEP, z: from.z + j * STEP };
+    if (seen.has(`${i},${j}`) || !free(spot, ground) || Math.hypot(i, j) > 60) continue;
+    seen.add(`${i},${j}`);
+    if (Math.hypot(spot.x - onHouse(0, 0.7).x, spot.z - onHouse(0, 0.7).z) < 0.2) return true;
+    next.push([i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]);
+  }
+  return false;
+}
+
+describe('Soot and the truck', () => {
+  it('blocks the porch until the lantern has been left by the hood, which then stays warm', () => {
+    const { ground, yard, maude, run, peck, go } = visit();
+    expect(porchIsOpen(ground)).toBe(false);
+    go(onHouse(0.3, 2.9), Math.PI);
+    expect(yard.soot.words?.lines[0]).toBe('These are my steps.');
+    run(8);
+    expect(yard.soot.words).toBeNull();
+
+    // Carrying it past is not enough.
+    go(byTheHood, 2);
+    run(6);
+    expect(yard.hood.warmth).toBe(0);
+    peck();
+    expect(maude.holding).toBeNull();
+    run(4);
+    expect(yard.hood.warm).toBe(true);
+    // He is gone from the steps, and she may have her lantern back.
+    peck();
+    expect(maude.holding).toBe('lantern');
+    go(out(0, -6));
+    run(12);
+    expect(yard.soot.state).toBe('hood');
+    expect(yard.hood.warm).toBe(true);
+    expect(porchIsOpen(ground)).toBe(true);
+  });
+  it('answers a peck, and lets her put the lantern down beside him after that', () => {
+    const { yard, maude, run, peck, go } = visit();
+    go(onHouse(0.2, 2.4), Math.PI);
+    run(8);
+    peck();
+    expect(maude.holding).toBe('lantern');
+    expect(yard.soot.words?.lines[0]).toBe('Warm thing, that lantern.');
+    peck();
+    expect(maude.holding).toBeNull();
+    run(4);
+    // First the talk she freed her beak for, then the lantern again.
+    peck();
+    expect(yard.soot.words?.lines[0]).toBe('I’d move for a warm hood.');
+    peck();
+    expect(maude.holding).toBe('lantern');
+  });
+  it('goes round her on his way, wherever she stands', () => {
+    for (const where of [out(-2.2, -13.3), out(0.3, -12.2), byTheHood]) {
+      const { yard, run, peck, go } = visit();
+      go(byTheHood, 2);
+      peck();
+      run(4);
+      go(where);
+      run(18);
+      expect(yard.soot.state).toBe('hood');
+    }
   });
 });

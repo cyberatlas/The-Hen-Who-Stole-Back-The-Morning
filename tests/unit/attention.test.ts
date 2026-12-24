@@ -12,8 +12,9 @@ describe('the camera’s attention', () => {
     const attention = new Attention();
     for (let i = 0; i < 120; i++) attention.turn(true, 1 / 60);
     const { z } = attention.between(maude, near);
-    expect(z).toBeLessThan(0);
-    expect(z).toBeGreaterThan(near.z);
+    // About halfway, so both fit.
+    expect(z).toBeLessThan(0.5);
+    expect(z).toBeGreaterThan(-0.5);
     for (let i = 0; i < 120; i++) attention.turn(false, 1 / 60);
     expect(attention.between(maude, near)).toEqual(maude);
   });

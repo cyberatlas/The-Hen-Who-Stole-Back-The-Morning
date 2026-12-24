@@ -21,6 +21,8 @@ export interface GameState {
     /** The name of what she could pick up from here. */
     inReach: string | null;
     pecking: boolean;
+    /** The step of getting up off her potato, or null once she is up. */
+    rising: string | null;
     /** True while she works out why something refused her. */
     balking: boolean;
   };
@@ -51,6 +53,10 @@ export interface TestTools {
   crow(): boolean;
   /** Freezes Reginald's scene at a number of seconds, with the camera already on him. */
   holdCrow(seconds: number): void;
+  /** With `?opening=1`: freezes Maude at a number of seconds into getting up. Below zero she sits. */
+  holdRise(seconds: number): void;
+  /** Plays this many seconds at once, without drawing them. Everything happens in its usual order. */
+  skip(seconds: number): void;
 }
 
 declare global {

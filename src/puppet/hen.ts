@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { AHEAD, Beak, type Fixture, type Peck } from '../core/beak';
+import { AHEAD, Beak, placeToPutDown, type Fixture, type Peck } from '../core/beak';
 import type { Ground, Solid } from '../core/collide';
 import type { Push } from '../core/input';
 import type { GameState } from '../core/testMode';
@@ -66,7 +66,7 @@ export class Hen {
     this.place();
   }
 
-  /** Sets her down somewhere else at once, for tests. */
+  /** Sets her down somewhere else at once. */
   stand(spot: { x: number; z: number }, heading: number): void {
     this.broody = null;
     this.walker.spot = spot;
@@ -227,18 +227,33 @@ export class Hen {
     const taken = this.props.find((prop) => prop === after && after !== before);
     if (taken) {
       taken.pickUp(this.walker.spot);
-      const solid = this.standing.get(taken);
-      if (solid) this.ground.solids.splice(this.ground.solids.indexOf(solid), 1);
-      this.standing.delete(taken);
+      this.clear(taken);
     }
     if (peck.kind === 'putDown') {
-      const left = this.props.find((prop) => prop === peck.thing)!;
-      left.putDown(peck.spot, this.floorAt(peck.spot));
-      const solid: Solid = { kind: 'circle', ...peck.spot, radius: left.radius };
-      this.ground.solids.push(solid);
-      this.standing.set(left, solid);
+      this.leave(this.props.find((prop) => prop === peck.thing)!, peck.spot);
     }
     this.walker.front = after ? { ahead: AHEAD, radius: after.radius } : null;
+  }
+
+  /** Somebody else brings a thing she has left behind, and stands it in front of her. */
+  bring(prop: Prop): void {
+    this.clear(prop);
+    const { spot, heading } = this.walker;
+    this.leave(prop, placeToPutDown(spot, heading, prop.radius, this.ground) ?? spot);
+  }
+
+  private leave(prop: Prop, spot: { x: number; z: number }): void {
+    prop.putDown(spot, this.floorAt(spot));
+    const solid: Solid = { kind: 'circle', ...spot, radius: prop.radius };
+    this.ground.solids.push(solid);
+    this.standing.set(prop, solid);
+  }
+
+  /** It is no longer in her way. */
+  private clear(prop: Prop): void {
+    const solid = this.standing.get(prop);
+    if (solid) this.ground.solids.splice(this.ground.solids.indexOf(solid), 1);
+    this.standing.delete(prop);
   }
 
   private pose(): void {

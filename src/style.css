@@ -22,6 +22,37 @@ body {
   height: 100%;
 }
 
+/* Frost on the edges of the screen, under every tag and card. */
+.frost {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.frost[hidden] {
+  display: none;
+}
+
+/* The night closing in: a hole in a sheet of card, not quite round, that gets smaller around Maude. */
+.iris {
+  position: fixed;
+  z-index: 1;
+  left: 50%;
+  top: 68%;
+  width: calc(var(--open, 1) * 184vmax);
+  height: calc(var(--open, 1) * 178vmax);
+  transform: translate(-50%, -50%) rotate(-8deg);
+  border-radius: 48% 52% 51% 49% / 52% 49% 51% 48%;
+  box-shadow: 0 0 0 200vmax #0f1630;
+  pointer-events: none;
+}
+
+.iris[hidden] {
+  display: none;
+}
+
 #message,
 #debug {
   position: fixed;

@@ -56,6 +56,10 @@ export interface GameState {
     /** True while it can be heard. */
     playing: boolean;
   };
+  /** How warm Maude is, from 0, frozen, to 1. */
+  warmth: number;
+  /** How often she has been carried back. */
+  rescues: number;
   yard: {
     /** How well the oil jar can be seen, from 0 to 1. */
     oilSeen: number;

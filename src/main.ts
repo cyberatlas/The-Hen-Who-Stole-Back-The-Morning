@@ -3,6 +3,7 @@ import type { Spot } from './core/collide';
 import { Attention } from './core/attention';
 import { Band } from './core/band';
 import { framingDistance } from './core/camera';
+import { Frost } from './core/frost';
 import { Glance } from './core/glance';
 import { Follow } from './core/follow';
 import { Outlook } from './core/outlook';
@@ -26,7 +27,9 @@ import { WalkHint } from './core/walkHint';
 import { exposeGame, type GameState } from './core/testMode';
 import { NoiseCard } from './story/noiseCard';
 import { flicker } from './light/flicker';
+import { Warmth } from './light/warmth';
 import { FLOOR_HEIGHT, Hen } from './puppet/hen';
+import { Puff } from './puppet/puff';
 import { sootMumble } from './puppet/sootVoice';
 import { coopGround } from './rooms/coop/ground';
 import { Latch } from './rooms/coop/latch';
@@ -39,6 +42,7 @@ import { YardStory } from './rooms/yard/yardStory';
 import { PaperCard } from './story/card';
 import { ChapterEnd } from './story/chapterEnd';
 import type { CardText } from './story/performance';
+import { Rescue } from './story/rescue';
 
 const FOV = 30;
 /** Three-quarter view: turned to one side and looking down. */
@@ -52,9 +56,6 @@ const CLOSE = { halfWidth: 2.7, halfHeight: 2.3 };
  * one, clicks would queue behind the drawing until the test ran out of time.
  */
 const TEST_DRAW_EVERY = 5;
-
-/** For the music, until Maude can get cold and the porch lamp can be lit. */
-const WARMTH = 1;
 
 async function start(): Promise<void> {
   const params = readParams(location.search, location.pathname);
@@ -71,6 +72,7 @@ async function start(): Promise<void> {
   const sound = new Sound(window);
   const room = buildRoom(sound);
   const { reginald } = room;
+  const frost = new Frost(document.body);
   const card = new PaperCard(document.body);
   const sootCard = new PaperCard(document.body);
   keepPageStill(window, canvas);
@@ -96,6 +98,15 @@ async function start(): Promise<void> {
   room.scene.add(yard.group);
   const maude = new Hen(layout.maude, ground, up, [room.lantern.prop, ...yard.props], [latch, ...yard.fixtures]);
   room.scene.add(maude.puppet.root, maude.bounce);
+  const warmth = new Warmth();
+  const puff = new Puff(maude.puppet);
+  const rescue = new Rescue(document.body, () => {
+    const { spot, heading } = yard.lastWarm;
+    settleAt(spot, heading);
+    // It comes back too, so nobody gets stuck.
+    if (room.lantern.prop.left) maude.bring(room.lantern.prop);
+    warmth.value = 1;
+  });
   const peckButton = new PeckButton(document.body, () => input.peck());
   const beckon = new Beckon(document.body, room.lantern);
   const clonk = new NoiseCard(document.body, 'clonk');
@@ -194,6 +205,15 @@ async function start(): Promise<void> {
   renderer.render(room.scene, camera);
   for (const object of unseen) object.frustumCulled = true;
 
+  /** Puts her somewhere else at once, with the camera already there. */
+  function settleAt(spot: Spot, heading: number): void {
+    maude.stand(spot, heading);
+    const still = { x: 0, z: 0 };
+    trail.update(spot, still, floorAt(spot), 60);
+    follow.update(spot, still, 60);
+    outlook.update(spot, 60);
+  }
+
   let doorShut = true;
   let tick = 0;
   let frame = 0;
@@ -203,14 +223,15 @@ async function start(): Promise<void> {
   function play(step: number): void {
     seconds += step;
     maude.watch(reginald.performing ? { spot: stage, loud: reginald.words?.loud ?? false } : null);
-    maude.update(input.push(), step, input.takePeck());
+    const peck = input.takePeck();
+    maude.update(rescue.busy ? { x: 0, y: 0 } : input.push(), step, peck && !rescue.busy);
     invitation?.update();
     cue.update(step);
     const showing = reginald.performing || cue.waiting || (invitation?.waiting ?? false);
     attention.turn(showing, step);
     // The silence after his crow is the joke, so the music waits for him to finish.
     // It does the same for Soot, who has been asked to speak up and won't.
-    band.update(showing || yard.soot.talking, WARMTH);
+    band.update(showing || yard.soot.talking, warmth.value);
     follow.update(attention.between(maude.motion.spot, stage), maude.motion.velocity, step);
     latch.update(step, maude.motion.spot);
     const outside = maude.motion.spot.z < layout.door.position[2];
@@ -220,6 +241,11 @@ async function start(): Promise<void> {
     doorShut = !latch.opened;
     room.farm.openDoor(latch.gap);
     yard.update({ maude: maude.motion.spot, holding: maude.holding, lantern: room.lantern.prop }, step, params.test ? 1 : flicker(seconds * 1.1 + 80));
+    if (!rescue.busy) warmth.update(yard.air, step);
+    if (warmth.frozen) rescue.start();
+    rescue.update(step);
+    puff.update(warmth.chill, step);
+    frost.update(warmth.chill);
     if (yard.lamp.lit) glance.start();
     glance.update(step);
     chapterEnd.update(yard.atTheGate, step);
@@ -280,6 +306,8 @@ async function start(): Promise<void> {
         fog: { near: fog.near, far: fog.far },
         reginald: { beat: reginald.beat, pose: reginald.pose, words: reginald.words?.lines.slice() ?? [], heard: reginald.heard },
         music: { place: programme.place, tune: band.ready, playing: band.playing },
+        warmth: warmth.value,
+        rescues: rescue.times,
         yard: { oilSeen: yard.jar.seen, hood: yard.hood.warmth, soot: yard.soot.state, lamp: yard.lamp.lit ? 'lit' : yard.lamp.filled ? 'filled' : 'empty', prints: yard.prints.count, ended: chapterEnd.showing, words: yard.soot.words?.lines.slice() ?? [] },
       };
     };
@@ -291,11 +319,7 @@ async function start(): Promise<void> {
     };
     const stand = (x: number, z: number, heading: number): void => {
       latch.fling();
-      maude.stand({ x, z }, heading);
-      const still = { x: 0, z: 0 };
-      trail.update({ x, z }, still, floorAt({ x, z }), 60);
-      follow.update({ x, z }, still, 60);
-      outlook.update({ x, z }, 60);
+      settleAt({ x, z }, heading);
     };
     const skip = (time: number): void => {
       for (let left = time; left > 0; left -= 1 / 60) play(1 / 60);

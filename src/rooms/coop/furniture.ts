@@ -4,6 +4,8 @@ import { Stepper } from '../../puppet/stepper';
 import { box, card, random, rod, uneven } from '../craft';
 import type { CratePlace, Nest, NestBoxes, Roosts, RoundPlace } from './layout';
 
+export const POLE_RADIUS = 0.062;
+
 /** Three poles climbing towards the wall, on two leaning cardboard rails. */
 export function buildRoosts({ position, width, poles }: Roosts): THREE.Group {
   const rand = random(31);
@@ -31,7 +33,7 @@ export function buildRoosts({ position, width, poles }: Roosts): THREE.Group {
   }
 
   for (const { height, out } of poles) {
-    const pole = rod(width + (rand() - 0.5) * 0.16, 0.062, uneven(palette.bark, rand));
+    const pole = rod(width + (rand() - 0.5) * 0.16, POLE_RADIUS, uneven(palette.bark, rand));
     pole.position.set((rand() - 0.5) * 0.06, height + 0.08, out + 0.06);
     pole.rotation.set(0, (rand() - 0.5) * 0.03, Math.PI / 2 + (rand() - 0.5) * 0.03);
     group.add(pole);

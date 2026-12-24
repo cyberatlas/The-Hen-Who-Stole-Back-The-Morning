@@ -1,3 +1,5 @@
+import type { AuntieName } from '../../story/auntieLines';
+
 /**
  * Where everything in the coop stands, as data. One unit is about one hen tall.
  * Positions are [x, y, z]; x runs right along the back wall, z towards the camera.
@@ -7,6 +9,16 @@ export interface Roosts {
   width: number;
   /** Height and distance from the wall of each pole, lowest first. */
   poles: { height: number; out: number }[];
+}
+
+export interface AuntiePlace {
+  name: AuntieName;
+  /** How far along the top roost from its middle. */
+  along: number;
+  /** Which way she sits. Zero is straight out from the wall. */
+  turn: number;
+  /** How tall she would be standing up. */
+  size: number;
 }
 
 export interface NestBoxes {
@@ -79,6 +91,12 @@ export const layout = {
       { height: 1.45, out: 0.4 },
     ],
   } satisfies Roosts as Roosts,
+  /** On the top roost, from the corner towards the door. */
+  aunties: [
+    { name: 'pearl', along: -0.93, turn: 0.95, size: 1.08 },
+    { name: 'dot', along: -0.08, turn: 0.35, size: 1.12 },
+    { name: 'fern', along: 0.74, turn: -0.15, size: 1.34 },
+  ] as AuntiePlace[],
   /** Along the side wall, open towards the room. */
   nestBoxes: { position: [-3.95, 0, 1.0], count: 3, width: 1.15, height: 1.0, depth: 1.05 } satisfies NestBoxes as NestBoxes,
   /** In the back wall. It replaces the two wall boards behind it. */

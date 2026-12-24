@@ -27,8 +27,11 @@ export class Follow {
     this.spring = new Spring(this.target, LAG);
   }
 
-  update(spot: { x: number; z: number }, velocity: { x: number; z: number }, seconds: number): void {
-    this.spring.update(this.goal(spot, velocity), seconds);
+  /** `lift` raises its gaze, for somebody up high. */
+  update(spot: { x: number; z: number }, velocity: { x: number; z: number }, seconds: number, lift = 0): void {
+    const goal = this.goal(spot, velocity);
+    goal.y += lift;
+    this.spring.update(goal, seconds);
   }
 
   private goal(spot: { x: number; z: number }, velocity: { x: number; z: number }): Vector3 {

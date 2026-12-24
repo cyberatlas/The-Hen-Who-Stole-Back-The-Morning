@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest';
+import { placedAt, settle, type Ground, type Spot } from '../../src/core/collide';
+import { buildLantern } from '../../src/light/lantern';
+import { Hen } from '../../src/puppet/hen';
+import { BODY_RADIUS } from '../../src/puppet/walk';
+import { coopGround } from '../../src/rooms/coop/ground';
+import { layout } from '../../src/rooms/coop/layout';
+import { openYard } from '../../src/rooms/yard/ground';
+import { farm } from '../../src/rooms/yard/layout';
+import { YardStory } from '../../src/rooms/yard/yardStory';
+
+const FRAME = 1 / 60;
+const door = { x: layout.door.position[0], z: layout.door.position[2] };
+/** Measured from the doorway, like the yard's own data. */
+const out = (x: number, z: number): Spot => ({ x: door.x + x, z: door.z + z });
+
+/** Maude in the yard, with the lantern in her beak. */
+function visit() {
+  const ground = coopGround();
+  const yard = new YardStory(door);
+  openYard(ground, layout.door);
+  const from = out(0, -8);
+  const lantern = buildLantern({ position: [from.x, 0.5, from.z + 0.7], turn: 0 });
+  const maude = new Hen({ ...from, heading: 0 }, ground, { x: 0, z: -1 }, [lantern.prop, ...yard.props], yard.fixtures);
+  const run = (seconds: number) => {
+    for (let i = 0; i < seconds * 60; i++) {
+      maude.update({ x: 0, y: 0 }, FRAME);
+      yard.update({ maude: maude.motion.spot, holding: maude.holding, lantern: lantern.prop }, FRAME);
+    }
+  };
+  const peck = () => {
+    maude.update({ x: 0, y: 0 }, FRAME, true);
+    run(1);
+  };
+  const go = (spot: Spot, heading = 0) => {
+    maude.stand(spot, heading);
+    run(0.5);
+  };
+  peck();
+  expect(maude.holding).toBe('lantern');
+  return { ground, yard, lantern, maude, run, peck, go };
+}
+
+const pile = { x: farm.woodpile.at[0], z: farm.woodpile.at[1] };
+/** Beside the jar, on the side away from the logs. */
+const byTheJar = (() => {
+  const { x, z } = placedAt({ x: -2.6, z: -1.5 }, pile, farm.woodpile.turn);
+  return out(x, z);
+})();
+const free = (spot: Spot, ground: Ground) => {
+  const at = settle(spot, BODY_RADIUS, ground);
+  return Math.hypot(at.x - spot.x, at.z - spot.z) < 1e-6;
+};
+
+describe('the oil jar behind the woodpile', () => {
+  it('cannot be found in the dark, only once the lantern is left beside it', () => {
+    const { yard, maude, peck, go, ground } = visit();
+    expect(free(byTheJar, ground)).toBe(true);
+    // The lantern stays by the door, and she looks for the jar without it.
+    peck();
+    expect(maude.holding).toBeNull();
+    go(byTheJar, 1.2);
+    expect(yard.jar.seen).toBe(0);
+    expect(maude.inReach).toBeNull();
+    peck();
+    expect(maude.holding).toBeNull();
+    // With it.
+    go(out(0, -8));
+    peck();
+    expect(maude.holding).toBe('lantern');
+    go(byTheJar, 1.2);
+    expect(yard.jar.seen).toBeCloseTo(1);
+    peck();
+    expect(maude.holding).toBeNull();
+    peck();
+    expect(maude.holding).toBe('oil jar');
+    // From now on she knows where she has put it, light or no light.
+    go(out(1, -6), Math.PI);
+    peck();
+    expect(maude.holding).toBeNull();
+    expect(maude.inReach).toBe('oil jar');
+  });
+});

@@ -32,6 +32,7 @@ import { buildRoom } from './rooms/coop/room';
 import { snowHeight } from './rooms/yard/ground';
 import { farm } from './rooms/yard/layout';
 import { Tracks } from './rooms/yard/tracks';
+import { YardStory } from './rooms/yard/yardStory';
 import { PaperCard } from './story/card';
 
 const FOV = 30;
@@ -81,7 +82,9 @@ async function start(): Promise<void> {
   const floorAt = (spot: Spot) => ground.height?.(spot) ?? FLOOR_HEIGHT;
   const tracks = new Tracks(floorAt, (spot) => spot.z < doorway.z - farm.step.depth && floorAt(spot) < snowHeight(spot.x - doorway.x, spot.z - doorway.z));
   room.scene.add(tracks.group);
-  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop], [latch]);
+  const yard = new YardStory(doorway);
+  room.scene.add(yard.group);
+  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop, ...yard.props], [latch, ...yard.fixtures]);
   room.scene.add(maude.puppet.root, maude.bounce);
   const peckButton = new PeckButton(document.body, () => input.peck());
   const beckon = new Beckon(document.body, room.lantern);
@@ -193,6 +196,7 @@ async function start(): Promise<void> {
     if (doorShut && latch.opened) outlook.reveal();
     doorShut = !latch.opened;
     room.farm.openDoor(latch.gap);
+    yard.update({ maude: maude.motion.spot, holding: maude.holding, lantern: room.lantern.prop }, step);
     outlook.update(maude.motion.spot, step);
     trail.update(maude.motion.spot, maude.motion.velocity, floorAt(maude.motion.spot), step);
     tracks.update(maude.motion.spot, maude.motion.heading);

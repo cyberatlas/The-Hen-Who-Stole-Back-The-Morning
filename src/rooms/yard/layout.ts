@@ -50,3 +50,11 @@ export const farm = {
   stars: 90,
   sky: { distance: 74, width: 260, height: 70 },
 };
+
+/** What there is to do in the yard: measured from the doorway, except where it says otherwise. */
+export const errand = {
+  /** The oil for the porch lamp. Measured from the middle of the woodpile, in its own directions: behind its left end, so the logs never hide it from the camera when she is there. */
+  jar: { behindWoodpile: { x: -1.75, z: -1.2 }, turn: 0.5 },
+  /** The woodpile's own shadow, where the jar stands: its middle, and half its size. */
+  gloom: { x: -0.75, z: -1.1, halfWidth: 2.5, halfDepth: 1.35 },
+};

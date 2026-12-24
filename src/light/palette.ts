@@ -37,4 +37,6 @@ export const palette = {
   farBark: 0x6a5a68,
   darkWindow: 0x1a1c33,
   truckTeal: 0x7fb0bd,
+  lampOil: 0x6e3324,
+  jarGlass: 0x8fa6b8,
 } as const;

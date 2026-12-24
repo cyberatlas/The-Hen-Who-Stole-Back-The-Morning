@@ -9,6 +9,8 @@ export interface Thing {
   readonly gripHeight: number;
   /** How much floor it needs. */
   readonly radius: number;
+  /** False while she can't take it, because it is too dark to find or has been used. Without it, she always can. */
+  takeable?(): boolean;
 }
 
 /**
@@ -60,7 +62,11 @@ export class Beak {
   /** The thing she could pick up from here. Nothing, when her beak is full. */
   inReach(from: Spot, reach = REACH): Thing | null {
     if (this.holding) return null;
-    return nearest(from, this.things.filter(({ spot }) => between(from, spot) <= reach));
+    return nearest(from, this.near(from, reach));
+  }
+
+  private near(from: Spot, reach: number): Thing[] {
+    return this.things.filter((thing) => between(from, thing.spot) <= reach && (thing.takeable?.() ?? true));
   }
 
   /** Whether something here answers a peck, with her beak as it is. */
@@ -87,8 +93,10 @@ export class Beak {
    */
   wouldTake(from: Spot): Thing | null {
     const thing = this.inReach(from);
-    // Unless she put it down to free her beak for this. Then she doesn't snatch it straight back up.
-    return thing !== null && thing === this.setDown && this.fixtureInReach(from) ? null : thing;
+    if (thing === null || thing !== this.setDown) return thing;
+    // She put it down to free her beak for something else here. Then she doesn't snatch it straight back up.
+    const other = nearest(from, this.near(from, REACH).filter((one) => one !== thing));
+    return other ?? (this.fixtureInReach(from) ? null : thing);
   }
 
   /** Carries out what was chosen. */
@@ -98,7 +106,11 @@ export class Beak {
       this.setDown = peck.thing;
       this.holding = null;
     }
-    else if (peck.kind === 'use' && peck.fixture.peck(this.holding)) this.holding = null;
+    else if (peck.kind === 'use') {
+      // That was what she freed her beak for, so the next peck may take it up again.
+      if (!this.holding) this.setDown = null;
+      if (peck.fixture.peck(this.holding)) this.holding = null;
+    }
   }
 }
 

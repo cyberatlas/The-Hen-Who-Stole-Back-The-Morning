@@ -41,6 +41,16 @@ export interface RoosterPlace {
   reel: { height: number; radius: number };
 }
 
+export interface SeatPlace {
+  /** Which way she faces on it, and jumps. */
+  heading: number;
+  /** Her feet above the floor: tucked in as she sits, and standing on top. */
+  sitting: number;
+  standing: number;
+  /** How far ahead she lands, clear of the nest. */
+  leap: number;
+}
+
 export const layout = {
   floor: 8,
   lamp: [0.5, 2.35, 0.5] as [number, number, number],
@@ -60,12 +70,14 @@ export const layout = {
   door: { position: [1.818, 0, -4.09], width: 1.2, height: 1.62, latchHeight: 0.8 } satisfies DoorPlace as DoorPlace,
   /** The peg by the door that the lantern hangs on, within reach of a beak. */
   lanternPeg: [3.12, 1.2, -4] as [number, number, number],
-  /** Where Maude stands when the room opens, and which way she faces (0 is towards +z). */
+  /** Where Maude stands when a test skips the opening, and which way she faces (0 is towards +z). */
   maude: { x: 0.55, z: 1.75, heading: 1.35 },
   /** How far from the middle the camera may look, so it never stares at empty night. */
   view: { minX: -1.9, maxX: 1.9, minZ: -2.3, maxZ: 1.7 },
   /** Maude's own nest, with the potato in it. */
   nest: { position: [-1.2, 0.07, 0.75], radius: 0.6 } satisfies Nest as Nest,
+  /** Maude on the potato in it, side on to the player. */
+  seat: { heading: 1.35, sitting: 0.36, standing: 0.47, leap: 1.05 } satisfies SeatPlace as SeatPlace,
   /** Reginald, side on to the player, crowing towards the dark beyond the open side. */
   reginald: { position: [0.7, 0.07, -2.3], turn: 1.6, height: 1.55, reel: { height: 0.4, radius: 0.42 } } satisfies RoosterPlace as RoosterPlace,
 };

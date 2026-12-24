@@ -45,6 +45,8 @@ What worked, what didn't, and prompts worth reusing.
 - The controls reminder grows with every control. Test it unfolded, on a phone held sideways, with the longest list.
 - One thumb walking and one on a button is a pinch to an iPad. Safari zoomed the page and ignored the page's own no-zoom setting, so the game stops the gesture itself (`src/core/still.ts`), from the very first finger. The first fix only acted on the second finger, and the zoom came back on the iPad. Now a zoom that still gets through is also shrunk back. Anything that uses two thumbs needs a test with two touches at once.
 - When something looks like a camera fault, check the paper buttons. If they grew too, the page zoomed, not the camera.
+- A scene that takes the controls away needs a way out. Maude answers a push at once by settling deeper, and gets up early if the player keeps pushing, so nobody thinks the game is stuck.
+- Tests that skip the opening never see how the game really starts. `?test=1&opening=1` plays it, and one test sits through all of it.
 
 ## Prompts: before and after
 

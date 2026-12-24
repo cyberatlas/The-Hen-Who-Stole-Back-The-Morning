@@ -46,6 +46,17 @@ export class Performance<Id extends string> {
     return true;
   }
 
+  /** Jumps ahead to a beat while playing. */
+  skipTo(id: Id): void {
+    if (this.elapsed === null) return;
+    this.elapsed = 0;
+    for (const beat of this.beats) {
+      if (beat.id === id) break;
+      this.elapsed += beat.seconds;
+    }
+    this.arrive();
+  }
+
   advance(seconds: number): void {
     if (this.elapsed === null) return;
     this.elapsed += seconds;

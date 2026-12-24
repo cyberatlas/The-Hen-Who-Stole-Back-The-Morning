@@ -146,7 +146,7 @@ Maude can always return to the coop. Each finished chapter opens a shortcut to i
 
 This is the first full chapter to build, so it needs to teach everything without a tutorial screen.
 
-1. **The coop.** Reginald crows at the dark. Maude gets off her potato. The player learns to walk and peck.
+1. **The coop.** Reginald crows at the dark. Maude dozes on her potato through all of it, looks at him, at the dark and at the potato, and gets up. The player takes over the moment she lands; a slip of paper says how to walk until they do. Pushing her early only makes her settle deeper, but a player who insists for a second or so gets her up before he has finished. The player learns to walk and peck.
 2. **The lantern.** It hangs by the door. Picking it up shows the main idea: the light follows her, and her beak is full.
 3. **The door.** The latch needs a beak. She has to put the lantern down to open it.
 4. **The yard.** Cold for the first time. Warm spots lead across: the water heater, the porch and, once Maude has warmed it, the truck hood.

@@ -1,0 +1,80 @@
+import { expect, test, type Page } from '@playwright/test';
+
+async function open(page: Page, width: number, height: number): Promise<string[]> {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  await page.setViewportSize({ width, height });
+  await page.goto('/?test=1&opening=1');
+  await page.waitForFunction(() => (window.__game?.state().frame ?? 0) > 3, undefined, { timeout: 60_000 });
+  return problems;
+}
+
+const rising = (page: Page) => page.evaluate(() => window.__game!.state().maude.rising);
+
+for (const [name, width, height] of [
+  ['landscape', 1180, 820],
+  ['portrait', 820, 1180],
+] as const) {
+  test(`Maude sits, stands up on her potato and jumps down, ${name}`, async ({ page }) => {
+    const problems = await open(page, width, height);
+    for (const [moment, seconds, beat] of [
+      ['sitting', -1, 'sitting'], ['potato', 2.3, 'potato'], ['standing', 3.7, 'stand'], ['leap', 4.2, 'leap'], ['look-back', 5.5, 'lookBack'],
+    ] as const) {
+      const frame = await page.evaluate((at) => {
+        window.__game!.holdRise(at);
+        return window.__game!.state().frame;
+      }, seconds);
+      await page.waitForFunction((from) => window.__game!.state().frame > from + 1, frame);
+      expect(await rising(page)).toBe(beat);
+      const { x, y } = await page.evaluate(() => window.__game!.state().maudeOnScreen);
+      expect(Math.max(Math.abs(x), Math.abs(y))).toBeLessThan(0.7);
+      await page.screenshot({ path: `screenshots/potato-${moment}-${name}.png` });
+    }
+    expect(problems).toEqual([]);
+  });
+}
+
+// Small, because it plays in real time and test machines draw slowly.
+test('the whole opening: a tap, his crows, her getting up, a hint, and she walks', async ({ page }) => {
+  const problems = await open(page, 360, 250);
+  const hint = page.locator('.walk-hint');
+  await expect(page.locator('.invitation')).toBeVisible();
+  await expect(hint).toBeHidden();
+  expect(await rising(page)).toBe('sitting');
+
+  await page.mouse.click(340, 230);
+  await page.waitForFunction(() => window.__game!.state().reginald.beat === 'mutter', undefined, { timeout: 90_000 });
+  expect(await rising(page)).toBe('sitting');
+  await page.waitForFunction(() => window.__game!.state().maude.rising === null, undefined, { timeout: 60_000 });
+  await expect(hint).toHaveText('WASD or arrow keys to walk');
+
+  const { x } = await page.evaluate(() => window.__game!.state().maude);
+  await page.keyboard.down('ArrowRight');
+  await page.waitForFunction((from) => window.__game!.state().maude.x > from + 0.6, x, { timeout: 40_000 });
+  await page.keyboard.up('ArrowRight');
+  await expect(hint).toBeHidden();
+  expect(problems).toEqual([]);
+});
+
+for (const [name, width, height] of [
+  ['landscape', 1180, 820],
+  ['portrait', 820, 1180],
+  ['phone', 390, 844],
+  ['phone-sideways', 844, 390],
+] as const) {
+  test(`the walking hint lies under the left thumb, ${name}`, async ({ page }) => {
+    const problems = await open(page, width, height);
+    await page.locator('#game').dispatchEvent('pointerdown', { pointerType: 'touch', pointerId: 7, clientX: width - 5, clientY: 5 });
+    await page.evaluate(() => window.__game!.holdRise(5.5));
+    const hint = page.locator('.walk-hint');
+    await expect(hint).toHaveText('Drag here to walk', { timeout: 30_000 });
+    await expect(hint).toBeVisible({ timeout: 30_000 });
+    // The first slip would sit beside it only because the test skipped the tap.
+    await page.locator('.invitation').evaluateAll((slips) => slips.forEach((slip) => slip.remove()));
+    const box = (await hint.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width / 2);
+    await page.screenshot({ path: `screenshots/walk-hint-${name}.png` });
+    expect(problems).toEqual([]);
+  });
+}

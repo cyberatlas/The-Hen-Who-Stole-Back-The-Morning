@@ -96,6 +96,10 @@ What worked, what didn't, and prompts worth reusing.
 - A hop on the run lands with the thumb still pushing. Give the player a third of a second on top before a push at the edge means "down", or every running hop bounces straight off.
 - When two branches meet, look for what neither could have: a hop had no sound, because the branch with hops had no footsteps and the branch with footsteps had no hops.
 - A sound that comes with every step must sit well under the music. The footsteps were halved after the first play with both together. Judge the loudness of a sound in the whole mix, not on its own page.
+- Work that was not chosen can still be cast. Two of the three Aunties are cut from the designs that lost to Maude, so they look like family without looking like her.
+- Seen head on from above, a sitting hen is a ball with a comb. Turn each one a different way and keep her beak up, and she has a face again.
+- Somebody high up needs the camera to look higher and stand back a little, or a card about Maude hangs over an empty wall.
+- Funny lines about the player belong to moments, not to a timer. The Aunties remark on each thing once, drop a remark that is six seconds late, and say nothing while the door opens on the farm.
 
 ## Prompts: before and after
 

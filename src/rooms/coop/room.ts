@@ -7,6 +7,7 @@ import { box, card, layGrain, random, rod, uneven } from '../craft';
 import { cottonSnow, layCotton } from '../yard/cotton';
 import { buildFarmView, type Farm } from '../yard/farmView';
 import { SNOW } from '../yard/ground';
+import { Aunties } from './aunties';
 import { buildDoor, type Door } from './door';
 import { buildCrate, buildDoorknob, buildNest, buildNestBoxes, buildPail, buildRoosts, type Wobble } from './furniture';
 import { layout } from './layout';
@@ -25,6 +26,7 @@ export interface Room {
   /** The light of the night. It casts no shadows. */
   moon: THREE.DirectionalLight;
   reginald: Reginald;
+  aunties: Aunties;
   /** The round things that rock when she leaves them, by name. */
   wobbles: Record<string, Wobble>;
   /** Corners of everything that must stay on screen. */
@@ -209,6 +211,8 @@ export function buildRoom(sound: Sound): Room {
 
   const reginald = new Reginald(layout.reginald, sound);
   scene.add(reginald.group);
+  const aunties = new Aunties(layout.aunties, layout.roosts, { x: layout.reginald.position[0], z: layout.reginald.position[2] }, sound);
+  scene.add(aunties.group);
 
   const edge = FLOOR / 2 + 0.2;
   const corners = [
@@ -219,5 +223,5 @@ export function buildRoom(sound: Sound): Room {
     new THREE.Vector3(-edge, 2.5, edge),
     new THREE.Vector3(-edge, -0.1, edge),
   ];
-  return { scene, lamp, lampString: shade.getObjectByName('string')!, lantern, door, farm, moon, reginald, wobbles: { potato: nest.potato, doorknob: knob }, corners };
+  return { scene, lamp, lampString: shade.getObjectByName('string')!, lantern, door, farm, moon, reginald, aunties, wobbles: { potato: nest.potato, doorknob: knob }, corners };
 }

@@ -3,6 +3,7 @@ import { Flame, halo, litPaper } from '../../light/glow';
 import { buildLantern, type Lantern } from '../../light/lantern';
 import { palette } from '../../light/palette';
 import { box, card, random, rod, uneven } from '../craft';
+import { buildFarmView } from '../yard/farmView';
 import { buildDoor, type Door } from './door';
 import { buildNest, buildNestBoxes, buildRoosts } from './furniture';
 import { layout } from './layout';
@@ -89,11 +90,16 @@ export function buildRoom(): Room {
   scene.add(moon);
 
   // Snow outside the walls, fading into the fog.
-  const snow = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), card(palette.lilacSnow));
+  const snow = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), card(palette.lilacSnow));
   snow.rotation.x = -Math.PI / 2;
-  snow.position.y = -0.12;
+  snow.position.set(0, -0.12, 20 + layout.door.position[2]);
   snow.receiveShadow = false;
   scene.add(snow);
+
+  // Behind the back wall lies the farm.
+  const farm = buildFarmView();
+  farm.position.set(layout.door.position[0], 0, layout.door.position[2]);
+  scene.add(farm);
 
   scene.add(boards(14, FLOOR, palette.balsa, rand), straw(rand));
 

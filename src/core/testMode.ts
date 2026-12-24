@@ -21,6 +21,16 @@ export interface GameState {
     /** The name of what she could pick up from here. */
     inReach: string | null;
     pecking: boolean;
+    /** True while she works out why something refused her. */
+    balking: boolean;
+  };
+  door: {
+    /** True once she can walk through. */
+    open: boolean;
+    /** How far it has turned on its hinges, in radians. */
+    angle: number;
+    /** 0 is the usual camera, 1 is the view out over the farm. */
+    outlook: number;
   };
   fog: { near: number; far: number };
 }

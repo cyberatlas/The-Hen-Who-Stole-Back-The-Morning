@@ -33,6 +33,11 @@ What worked, what didn't, and prompts worth reusing.
 - The controls reminder grows with every control. Test it unfolded, on a phone held sideways, with the longest list.
 - One thumb walking and one on a button is a pinch to an iPad. Safari zoomed the page and ignored the page's own no-zoom setting, so the game stops the gesture itself (`src/core/still.ts`), from the very first finger. The first fix only acted on the second finger, and the zoom came back on the iPad. Now a zoom that still gets through is also shrunk back. Anything that uses two thumbs needs a test with two touches at once.
 - When something looks like a camera fault, check the paper buttons. If they grew too, the page zoomed, not the camera.
+- A joke played with her back to the camera is lost. After the clonk Maude now turns round to the player, and that also puts the lantern down on the room's side of her, out of the doorway's way.
+- When a peck can mean two things, decide which one wins, and hint only at that one. Beside the peg a peck sometimes opened the door while the lantern was the thing glowing. And having put the lantern down to free her beak, she must not snatch it straight back up instead of opening the latch.
+- Build a view like a stage: the ground rises towards the back and far things are small and close. From hen height flat ground shows only a thin strip.
+- Paper grain on snow looks like waves on water when its fibres run across the view. Run them away from the camera.
+- Fog the colour of the night sky makes far things vanish. A slightly paler fog keeps the barn and the hill readable while they stay dark.
 
 ## Prompts: before and after
 

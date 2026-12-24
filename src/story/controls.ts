@@ -27,7 +27,7 @@ export const CONTROLS: Control[] = [
     touch: { words: 'Drag anywhere on the left half', picture: { kind: 'leftHalf' } },
   },
   {
-    action: 'Peck: pick up, put down',
+    action: 'Peck: pick up, put down, use',
     keyboard: { words: 'E or Enter', picture: { kind: 'keys', groups: [['E'], ['Enter']] } },
     touch: { words: 'The round Peck button', picture: { kind: 'peckButton' } },
   },

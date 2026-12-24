@@ -22,6 +22,8 @@ export interface Fixture {
   readonly reach: number;
   /** `holding` is null when her beak is empty. */
   answers(holding: Thing | null): boolean;
+  /** True if she can only bump into it with this in her beak. */
+  refuses?(holding: Thing | null): boolean;
   /** Returns true if it keeps what she was holding. */
   peck(holding: Thing | null): boolean;
 }
@@ -47,6 +49,8 @@ function nearest<T extends { spot: Spot }>(from: Spot, all: T[]): T | null {
 /** Rule one: one beak. She holds one thing at a time. */
 export class Beak {
   holding: Thing | null = null;
+  /** What she put down last. */
+  private setDown: Thing | null = null;
 
   constructor(
     private readonly things: Thing[],
@@ -59,23 +63,41 @@ export class Beak {
     return nearest(from, this.things.filter(({ spot }) => between(from, spot) <= reach));
   }
 
+  /** Whether something here answers a peck, with her beak as it is. */
+  fixtureInReach(from: Spot): Fixture | null {
+    return nearest(from, this.fixtures.filter((one) => between(from, one.spot) <= one.reach && one.answers(this.holding)));
+  }
+
   /** With a full beak she uses what she holds if something nearby answers to it, and otherwise puts it down. */
   choose(from: Spot, heading: number, ground: Ground): Peck {
-    const fixture = nearest(from, this.fixtures.filter((one) => between(from, one.spot) <= one.reach && one.answers(this.holding)));
+    const fixture = this.fixtureInReach(from);
     if (this.holding) {
       if (fixture) return { kind: 'use', fixture };
       const spot = placeToPutDown(from, heading, this.holding.radius, ground);
       return spot ? { kind: 'putDown', thing: this.holding, spot } : { kind: 'nothing' };
     }
+    const thing = this.wouldTake(from);
+    if (thing) return { kind: 'pickUp', thing };
+    return fixture ? { kind: 'use', fixture } : { kind: 'nothing' };
+  }
+
+  /**
+   * What a peck from here would pick up. A thing wins over a fixture, so a peck at
+   * the lantern never opens the door beside it by mistake.
+   */
+  wouldTake(from: Spot): Thing | null {
     const thing = this.inReach(from);
-    if (fixture && (!thing || between(from, fixture.spot) <= between(from, thing.spot))) return { kind: 'use', fixture };
-    return thing ? { kind: 'pickUp', thing } : { kind: 'nothing' };
+    // Unless she put it down to free her beak for this. Then she doesn't snatch it straight back up.
+    return thing !== null && thing === this.setDown && this.fixtureInReach(from) ? null : thing;
   }
 
   /** Carries out what was chosen. */
   finish(peck: Peck): void {
     if (peck.kind === 'pickUp') this.holding = peck.thing;
-    else if (peck.kind === 'putDown') this.holding = null;
+    else if (peck.kind === 'putDown') {
+      this.setDown = peck.thing;
+      this.holding = null;
+    }
     else if (peck.kind === 'use' && peck.fixture.peck(this.holding)) this.holding = null;
   }
 }

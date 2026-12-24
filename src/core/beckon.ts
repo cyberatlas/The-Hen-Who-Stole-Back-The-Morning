@@ -51,6 +51,8 @@ export class Beckon {
     this.slip.hidden = this.learned || !near || !this.keys;
     if (this.slip.hidden) return;
     this.spot.copy(group.position).project(camera);
+    // Off screen or behind the camera, when it looks out of the door.
+    this.slip.hidden = Math.max(Math.abs(this.spot.x), Math.abs(this.spot.y), Math.abs(this.spot.z)) > 1;
     const x = ((this.spot.x + 1) / 2) * document.body.offsetWidth;
     const y = ((1 - this.spot.y) / 2) * document.body.offsetHeight;
     this.slip.style.transform = `translate(${x}px, ${y}px) translate(-50%, -135%) rotate(-2deg)`;

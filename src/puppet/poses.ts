@@ -32,6 +32,8 @@ export interface Doing {
   noticing: number | null;
   /** The peck under way, or null. `step` counts its poses from 0. */
   peck: { aim: PeckAim; step: number } | null;
+  /** Poses since something refused her because her beak was full, or null. */
+  balk?: number | null;
 }
 
 /** At the floorboards, at something standing on them, or up at a peg. */
@@ -80,6 +82,28 @@ const PECKS: Record<PeckAim, PeckFrame[]> = {
 export const PECK_LANDS = 2;
 export const PECK_POSES = 5;
 
+/**
+ * Clonk. She jumps back, blinks at the thing that refused her, turns round to the
+ * player, and looks down her beak at what is in it, and up again.
+ * [neck pitch, head pitch, head yaw, head tilt]
+ */
+const BALK: { look: [number, number, number, number]; wings?: number; hop?: number; shut?: boolean; hold: number }[] = [
+  { look: [-0.42, 0.1, 0, 0], wings: 0.75, hop: 0.07, shut: true, hold: 1 },
+  { look: [-0.36, 0.05, 0, 0], wings: 0.45, shut: true, hold: 1 },
+  { look: [-0.2, 0, 0, 0.45], hold: 3 },
+  { look: [-0.2, 0, 0, 0], hold: 6 },
+  { look: [-0.05, 0.7, 0, 0], hold: 5 },
+  { look: [-0.05, 0.7, 0, 0], shut: true, hold: 1 },
+  { look: [-0.05, 0.7, 0, 0], hold: 3 },
+  { look: [-0.22, -0.05, 0, -0.42], hold: 8 },
+];
+export const BALK_POSES = BALK.reduce((sum, { hold }) => sum + hold, 0);
+
+function balkAt(step: number): (typeof BALK)[number] | undefined {
+  let left = step;
+  return BALK.find(({ hold }) => (left -= hold) < 0);
+}
+
 /** The neck reaches out to hold a thing clear of her chest, with the beak shut on its handle. */
 const CARRY = { body: 0.06, neck: 0.24, head: -0.24, jaw: 0.1 };
 
@@ -89,7 +113,7 @@ const IDLE: Doing = { carrying: false, noticing: null, peck: null };
  * One pose of Maude's walk. `travelled` places her feet, `effort` is 0 standing
  * to 1 at full speed. The same inputs always give the same pose.
  */
-export function maudePose(pose: number, travelled: number, effort: number, { carrying, noticing, peck }: Doing = IDLE): Pose {
+export function maudePose(pose: number, travelled: number, effort: number, { carrying, noticing, peck, balk }: Doing = IDLE): Pose {
   const touch = seeded(pose * 7919 + 101);
   // The first numbers from neighbouring seeds are alike.
   for (let i = 0; i < 3; i++) touch();
@@ -114,26 +138,28 @@ export function maudePose(pose: number, travelled: number, effort: number, { car
   const leftLeg = leg(-right, passing);
 
   const frame = peck && PECKS[peck.aim][peck.step];
+  const puzzled = frame || balk == null ? undefined : balkAt(balk);
+  const [balkNeck, balkHead, balkYaw, balkTilt] = puzzled?.look ?? [0, 0, 0, 0];
   // Looking about would fling the lantern around, so with a full beak she mostly looks ahead.
   const idleGlance = standingGlance(pose) * (1 - effort) * (carrying ? 0.3 : 1);
-  const glance = frame ? 0 : (noticing ?? idleGlance);
+  const glance = frame || puzzled ? 0 : (noticing ?? idleGlance);
   const carry = carrying ? (frame?.carry ?? 1) : 0;
   /** Her neck pumps less with something swinging from it. */
   const pump = bob * (1 - 0.5 * carry);
-  const wings = frame?.wings ?? 0;
+  const wings = frame?.wings ?? puzzled?.wings ?? 0;
   return {
     spread: Math.abs(rightLeg.hip),
     lift: (0.02 * Math.abs(passing) * effort) + nudge(0.004),
-    hop: frame?.hop ?? 0,
-    eyesShut: !frame && (pose % 41 < 2 || pose % 97 === 50),
+    hop: frame?.hop ?? puzzled?.hop ?? 0,
+    eyesShut: puzzled ? puzzled.shut === true : !frame && (pose % 41 < 2 || pose % 97 === 50),
     turns: {
       hipRight: [rightLeg.hip, 0, 0], ankleRight: [rightLeg.ankle, 0, 0], footRight: [rightLeg.foot, 0, 0],
       hipLeft: [leftLeg.hip, 0, 0], ankleLeft: [leftLeg.ankle, 0, 0], footLeft: [leftLeg.foot, 0, 0],
       // She rocks onto whichever foot is on the ground, and leads with her chest.
       body: [0.05 * effort + CARRY.body * carry + (frame?.body ?? 0) + nudge(0.012), -0.07 * right * effort, 0.1 * waddle + nudge(0.012)],
-      neck: [0.12 * effort + 0.24 * pump + CARRY.neck * carry + (frame?.neck ?? 0) + nudge(0.02), glance * 0.45, -0.06 * waddle],
+      neck: [0.12 * effort + 0.24 * pump + CARRY.neck * carry + (frame?.neck ?? 0) + balkNeck + nudge(0.02), glance * 0.45, -0.06 * waddle],
       // The head stays level while the neck pumps under it.
-      head: [-0.12 * effort - 0.2 * pump + CARRY.head * carry + (frame?.head ?? 0) + nudge(0.02), glance * 0.55, -0.05 * waddle + nudge(0.02)],
+      head: [-0.12 * effort - 0.2 * pump + CARRY.head * carry + (frame?.head ?? 0) + balkHead + nudge(0.02), glance * 0.55 + balkYaw, -0.05 * waddle + balkTilt + nudge(0.02)],
       jaw: [CARRY.jaw * carry + (frame?.jaw ?? 0), 0, 0],
       comb: [0, 0, -0.14 * waddle + nudge(0.05)],
       wattleRight: [-0.35 * bob + nudge(0.06), 0, 0.12 * waddle],

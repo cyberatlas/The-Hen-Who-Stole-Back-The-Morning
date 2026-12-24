@@ -3,8 +3,8 @@ import { surfaces, type Brush, type Crumbs, type Knock, type Layer, type Recipe,
 
 /** Different recordings of one step, so walking never sounds like a machine. */
 export const TAKES = 8;
-/** How loud a step is, next to about 0.15 to 0.3 for Reginald's crow. */
-const VOLUME = 0.075;
+/** How loud a step is, next to about 0.15 to 0.3 for Reginald’s crow. Well under the music, by the player’s ear. */
+const VOLUME = 0.0375;
 /** How much louder or quieter one take may be than another. */
 const UNEVEN = 0.16;
 /** How much louder a landing is than a step. */

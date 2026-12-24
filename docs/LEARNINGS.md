@@ -89,6 +89,10 @@ What worked, what didn't, and prompts worth reusing.
 - When the camera turns, a held push must keep its direction on the ground until the player lets go or clearly moves the thumb. Otherwise the push that turned the camera turns it back again, for ever.
 - Test a camera with a random, busy thumb and look at the worst moment: how fast it turns, how far it jumps, whether she is in the picture, whether it is in a wall. `tests/unit/turning.test.ts` found the doorway and the porch, which no planned walk had.
 - A number just below zero raised to a broken power is no number at all. Here it drew nothing odd; on the iPad it was a black ring round the water tin. Put a floor under anything that fades to nothing at a rim.
+- Something pale and round lying in straw is an egg, whatever it was meant to be, and in this story an egg is never a prop. The first doorknob looked exactly like one. Now it is faceted, blue and still on its plate with the keyhole.
+- The card that bounces light onto Maude is a real light near the floor. Anything standing under it gets a white spot, so it is held higher over furniture.
+- A hop on the run lands with the thumb still pushing. Give the player a third of a second on top before a push at the edge means "down", or every running hop bounces straight off.
+- When two branches meet, look for what neither could have: a hop had no sound, because the branch with hops had no footsteps and the branch with footsteps had no hops.
 
 ## Prompts: before and after
 

@@ -50,6 +50,8 @@ around is fun by itself.
 
 Built together on one branch, one commit for each piece: 2.2, 2.5, 2.6, 2.8, 2.9
 and 2.10. The rest of the yard's story now runs from the coop door to the gate.
+The same branch also holds 2.11 and 2.16, so the whole chapter can be played in
+one place. A hop lands with a sound of its own.
 
 Stage 2 passes when we play Chapter 1 start to finish from the public link and
 never need to be told what to do.

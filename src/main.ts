@@ -18,9 +18,9 @@ import { onTap } from './core/tap';
 import { MusicTag } from './core/musicTag';
 import { paperBehind } from './core/paper';
 import { Programme } from './core/programme';
-import { PeckButton } from './core/peckButton';
+import { RoundButton } from './core/roundButton';
 import { Beckon } from './core/beckon';
-import { Footfall, footAt } from './footsteps/footfall';
+import { Footfall, footAt, type Foot } from './footsteps/footfall';
 import { Steps } from './footsteps/steps';
 import { chosenSteps } from './footsteps/styles';
 import { Sound } from './core/sound';
@@ -110,7 +110,7 @@ async function start(): Promise<void> {
   const yard = new YardStory(doorway, ground, () => sound.play('sootMumble', sootMumble));
   sound.prepare('sootMumble', sootMumble);
   room.scene.add(yard.group);
-  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop, ...yard.props], [latch, ...yard.fixtures]);
+  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop, ...yard.props], [latch, ...yard.fixtures], ({ name }) => room.wobbles[name]?.rock());
   room.scene.add(maude.puppet.root, maude.bounce);
   const warmth = new Warmth();
   const puff = new Puff(maude.puppet);
@@ -121,7 +121,8 @@ async function start(): Promise<void> {
     if (room.lantern.prop.left) maude.bring(room.lantern.prop);
     warmth.value = 1;
   });
-  const peckButton = new PeckButton(document.body, () => input.peck());
+  const peckButton = new RoundButton(document.body, 'Peck', () => input.peck());
+  const hopButton = new RoundButton(document.body, 'Hop', () => input.hop());
   const beckon = new Beckon(document.body, room.lantern);
   const clonk = new NoiseCard(document.body, 'clonk');
   const creak = new NoiseCard(document.body, 'creak');
@@ -146,7 +147,7 @@ async function start(): Promise<void> {
 
   if (params.opening) {
     const [x, , z] = layout.nest.position;
-    maude.sitOn({ ...layout.seat, spot: { x, z } }, () => room.potato.rock());
+    maude.sitOn({ ...layout.seat, spot: { x, z } }, () => room.wobbles.potato.rock());
   }
   const walkHint = params.opening ? new WalkHint(document.body) : null;
 
@@ -236,15 +237,19 @@ async function start(): Promise<void> {
   let frame = 0;
   let seconds = 0;
   let previous = performance.now();
-  /** The one moment when a foot lands: it sounds and, in snow, leaves its print. */
+  /** The one moment when a foot, or both after a hop, comes down: it sounds and, in snow, leaves its print. */
   function land(): void {
     const foot = footfall.update(maude.travelled);
-    if (!foot) return;
+    const bothFeet = maude.takeLanding();
+    // In the air her legs go on, but nothing touches the ground.
+    if (maude.airborne || (!foot && !bothFeet)) return;
     const { spot, heading } = maude.motion;
-    const at = footAt(spot, heading, foot);
-    const surface = surfaceAt(at);
-    steps.land(surface);
-    if (surface === 'snow') tracks.press(at, heading, foot);
+    const feet: Foot[] = bothFeet ? ['right', 'left'] : [foot!];
+    const places = feet.map((which) => ({ which, at: footAt(spot, heading, which) }));
+    const surface = maude.perch?.surface ?? surfaceAt(places[0].at);
+    if (bothFeet) steps.touchDown(surface);
+    else steps.land(surface);
+    if (surface === 'snow') for (const { at, which } of places) tracks.press(at, heading, which);
   }
 
   /** Moves everything on by a moment, without drawing it. */
@@ -252,8 +257,10 @@ async function start(): Promise<void> {
     seconds += step;
     maude.watch(reginald.performing ? { spot: stage, loud: reginald.words?.loud ?? false } : null);
     const peck = input.takePeck();
+    const hop = input.takeHop();
     const stick = rescue.busy ? { x: 0, y: 0 } : input.push();
-    maude.update(steer.read(stick, up), step, peck && !rescue.busy);
+    const push = steer.read(stick, up);
+    maude.update(push, step, peck && !rescue.busy, hop && !rescue.busy);
     invitation?.update();
     cue.update(step);
     const showing = reginald.performing || cue.waiting || (invitation?.waiting ?? false);
@@ -293,11 +300,12 @@ async function start(): Promise<void> {
     // The lantern has its own flame, so it never flickers in step with the lamp.
     room.lantern.flame.setLevel(params.test ? 1 : flicker(seconds * 1.3 + 40));
     reginald.update(step);
-    room.potato.update(step);
+    for (const wobble of Object.values(room.wobbles)) wobble.update(step);
     walkHint?.update(maude.free, maude.travelled, step);
     placeCard(card, reginald);
     placeCard(sootCard, yard.soot);
     peckButton.invite(maude.inReach !== null || maude.atFixture);
+    hopButton.invite(maude.hopInReach(push) !== null);
     beckon.update(maude, camera, step);
     clonk.update(latch.clonking, latchAt, camera);
     creak.update(yard.lamp.creaking, yard.lamp.above, camera);
@@ -338,7 +346,7 @@ async function start(): Promise<void> {
         maude: maude.state(),
         footprints: tracks.count,
         looksHome: trail.looksHome,
-        steps: { style: steps.style.id, heard: steps.heard, last: steps.last },
+        steps: { style: steps.style.id, heard: steps.heard, landings: steps.landings, last: steps.last },
         door: { open: latch.clear, angle: latch.angle, outlook: outlook.amount },
         fog: { near: fog.near, far: fog.far },
         reginald: { beat: reginald.beat, pose: reginald.pose, words: reginald.words?.lines.slice() ?? [], heard: reginald.heard },

@@ -8,8 +8,8 @@ export type ControlPicture =
   | { kind: 'keys'; groups: string[][] }
   /** A small screen with its left half shaded and a thumb on it. */
   | { kind: 'leftHalf' }
-  /** A small screen with the Peck button in its corner. */
-  | { kind: 'peckButton' };
+  /** A small screen with the two round buttons in its corner, and one of them filled in. */
+  | { kind: 'button'; name: 'peck' | 'hop' };
 
 export interface Control {
   action: string;
@@ -29,7 +29,17 @@ export const CONTROLS: Control[] = [
   {
     action: 'Peck: pick up, put down, talk, use',
     keyboard: { words: 'E or Enter', picture: { kind: 'keys', groups: [['E'], ['Enter']] } },
-    touch: { words: 'The round Peck button', picture: { kind: 'peckButton' } },
+    touch: { words: 'The round Peck button', picture: { kind: 'button', name: 'peck' } },
+  },
+  {
+    action: 'Hop onto low things',
+    keyboard: { words: 'Space', picture: { kind: 'keys', groups: [['Space']] } },
+    touch: { words: 'The round Hop button', picture: { kind: 'button', name: 'hop' } },
+  },
+  {
+    action: 'Sit',
+    keyboard: { words: 'Keep still on something round' },
+    touch: { words: 'Keep still on something round' },
   },
   {
     action: 'Hear Reginald again',

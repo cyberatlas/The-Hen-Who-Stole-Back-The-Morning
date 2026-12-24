@@ -25,16 +25,40 @@ export class Walker {
   travelled = 0;
   speed = 0;
   velocity: Spot = { x: 0, z: 0 };
+  private readonly floor: Ground;
 
   constructor(
     public spot: Spot,
     /** 0 faces +z, a quarter turn faces +x. */
     public heading: number,
-    private readonly ground: Ground,
+    private ground: Ground,
     /** The ground direction that points up the screen. */
     private readonly up: Spot,
   ) {
     this.spot = settle(spot, BODY_RADIUS, ground);
+    this.floor = ground;
+  }
+
+  /** The heading a push points to, or null without one. */
+  wayOf(push: Push): number | null {
+    if (Math.hypot(push.x, push.y) <= 0.01) return null;
+    const { up } = this;
+    return Math.atan2(up.x * push.y - up.z * push.x, up.z * push.y + up.x * push.x);
+  }
+
+  /** Makes the top of something her whole ground, or, with null, puts her back on the floor. */
+  standOn(top: Ground | null): void {
+    this.ground = top ?? this.floor;
+    this.velocity = { x: 0, z: 0 };
+  }
+
+  /** Moves her through the air, over whatever is below. Her legs don't count it as walking. */
+  glide(spot: Spot, heading: number, seconds: number): void {
+    if (seconds <= 0) return;
+    this.velocity = { x: (spot.x - this.spot.x) / seconds, z: (spot.z - this.spot.z) / seconds };
+    this.speed = 0;
+    this.spot = spot;
+    this.heading += turnBetween(this.heading, heading) * (1 - Math.exp(-TURN * seconds));
   }
 
   move(push: Push, seconds: number): void {

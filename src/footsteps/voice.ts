@@ -7,6 +7,8 @@ export const TAKES = 8;
 const VOLUME = 0.075;
 /** How much louder or quieter one take may be than another. */
 const UNEVEN = 0.16;
+/** How much louder a landing is than a step. */
+const FIRMER = 1.5;
 /** Hertz. An iPad's speaker gives little below this, so it does not count towards loudness. */
 const HEARD_FROM = 350;
 
@@ -34,6 +36,21 @@ export function footstep(style: Style, surface: Surface, take: number, rate: num
   let peak = 0;
   for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
   const gain = Math.min(wanted / loudness(samples, rate), 0.7 / peak);
+  for (let i = 0; i < samples.length; i++) samples[i] *= gain;
+  return samples;
+}
+
+/** Both feet coming down after a hop: a little apart, and deeper and firmer than a step. */
+export function landing(style: Style, surface: Surface, take: number, rate: number): Float32Array<ArrayBuffer> {
+  // Made for a faster tape and played on a slower one. Five half steps down stays in the farm's scale.
+  const feet = [0, 3].map((other) => footstep(style, surface, (take + other) % TAKES, Math.round(rate * 2 ** (5 / 12))));
+  const apart = Math.round(0.035 * rate);
+  const samples = new Float32Array(Math.max(feet[0].length, feet[1].length + apart));
+  feet[0].forEach((sample, i) => (samples[i] += sample));
+  feet[1].forEach((sample, i) => (samples[i + apart] += sample * 0.7));
+  let peak = 0;
+  for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+  const gain = Math.min((VOLUME * FIRMER) / loudness(samples, rate), 0.7 / peak);
   for (let i = 0; i < samples.length; i++) samples[i] *= gain;
   return samples;
 }

@@ -1,3 +1,5 @@
+import type { Surface } from '../footsteps/styles';
+
 /** Something Maude cannot walk through, seen from above. */
 export type Solid =
   | { kind: 'circle'; x: number; z: number; radius: number }
@@ -13,6 +15,26 @@ export interface Ground {
   height?(spot: Spot): number;
   /** 0 indoors, 1 out under the sky. Without it, everywhere is indoors. */
   outdoors?(spot: Spot): number;
+  /** What she may hop onto. Without it, nothing. */
+  perches?: Perch[];
+}
+
+/** Something low that would hold a hen. */
+export interface Perch {
+  name: string;
+  /** Its middle. */
+  x: number;
+  z: number;
+  /** How far above the floor her feet are on it. */
+  height: number;
+  /** How far from its middle hers may go. Nothing, on something small. */
+  top: { halfWidth: number; halfDepth: number };
+  /** Something round, with her feet this far above the floor as she sits on it. */
+  sitting?: number;
+  /** What her feet sound like on it. */
+  surface: Surface;
+  /** What keeps her out at floor level. The same object as in `solids`. */
+  solid: Solid;
 }
 
 export interface Spot {

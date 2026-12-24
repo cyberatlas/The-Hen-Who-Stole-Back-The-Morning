@@ -4,7 +4,7 @@ import { Sound } from '../../src/core/sound';
 import { Footfall, footAt } from '../../src/footsteps/footfall';
 import { styles, surfaces } from '../../src/footsteps/styles';
 import { Takes } from '../../src/footsteps/takes';
-import { footstep, loudness, TAKES } from '../../src/footsteps/voice';
+import { footstep, landing, loudness, TAKES } from '../../src/footsteps/voice';
 import { designs } from '../../src/puppet/designs';
 import { buildMaudeForRoom } from '../../src/puppet/maude';
 import { STRIDE } from '../../src/puppet/poses';
@@ -45,6 +45,19 @@ describe('footsteps', () => {
 
   it('come out the same on every load', () => {
     expect(footstep(styles[0], 'snow', 3, RATE)).toEqual(footstep(styles[0], 'snow', 3, RATE));
+  });
+});
+
+describe('a landing after a hop', () => {
+  it('is firmer than a step, never clips, and starts and ends in silence', () => {
+    const mix = styles.find(({ id }) => id === 'mix')!;
+    for (const surface of surfaces) {
+      const sound = landing(mix, surface, 6, RATE);
+      expect(loudness(sound, RATE), surface).toBeGreaterThan(loudness(footstep(mix, surface, 6, RATE), RATE) * 1.1);
+      expect(sound.every((sample) => Math.abs(sample) <= 0.71), surface).toBe(true);
+      expect(Math.abs(sound[0]), surface).toBeLessThan(0.02);
+      expect(Math.abs(sound[sound.length - 1]), surface).toBeLessThan(0.001);
+    }
   });
 });
 

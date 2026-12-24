@@ -26,11 +26,16 @@ export interface GameState {
     rising: string | null;
     /** True while she works out why something refused her. */
     balking: boolean;
+    /** The name of what she has hopped onto, or null on the floor. */
+    on: string | null;
+    airborne: boolean;
+    /** True once she has kept still on something round. */
+    sitting: boolean;
   };
   /** How many footprints she has left in the snow. */
   footprints: number;
-  /** Her footsteps: their style, how many could be heard, and on what ground the last one fell. */
-  steps: { style: string; heard: number; last: string | null };
+  /** Her footsteps: their style, how many steps and landings could be heard, and on what ground the last one fell. */
+  steps: { style: string; heard: number; landings: number; last: string | null };
   door: {
     /** True once she can walk through. */
     open: boolean;

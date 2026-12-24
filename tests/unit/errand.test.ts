@@ -215,3 +215,28 @@ describe('the porch lamp', () => {
     expect(yard.atTheGate).toBe(true);
   });
 });
+
+describe('hopping in the yard', () => {
+  it('never takes her past Soot on the steps, or over the woodpile, the truck or the snow', () => {
+    const { ground, maude, yard, lantern } = visit();
+    const [hx, hz] = farm.house.at;
+    const starts = [
+      placedAt({ x: 0.3, z: 3.1 }, out(hx, hz), farm.house.turn), byTheJar,
+      placedAt({ x: 0, z: 1.6 }, out(pile.x, pile.z), farm.woodpile.turn), out(1.6, -10.9), out(0, -4),
+    ];
+    for (const start of starts) {
+      for (let way = 0; way < 16; way++) {
+        const angle = (way / 16) * Math.PI * 2;
+        maude.stand(start, angle);
+        for (let i = 0; i < 150; i++) {
+          maude.update({ x: Math.cos(angle), y: Math.sin(angle) }, FRAME, false, i % 25 === 0);
+          yard.update({ maude: maude.motion.spot, holding: maude.holding, lantern: lantern.prop }, FRAME);
+          const { x, z } = maude.motion.spot;
+          const at = settle({ x, z }, BODY_RADIUS, ground);
+          expect(Math.hypot(at.x - x, at.z - z)).toBeLessThan(0.005);
+          expect(maude.perch).toBeNull();
+        }
+      }
+    }
+  });
+});

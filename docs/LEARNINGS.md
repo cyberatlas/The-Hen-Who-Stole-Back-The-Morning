@@ -9,6 +9,11 @@ What worked, what didn't, and prompts worth reusing.
 - Three.js 0.188 removed `PCFSoftShadowMap`; it now warns, and the browser test treats warnings as failures.
 - A screenshot in both orientations caught the room's corners being cut off on an upright screen.
 
+## Story
+
+- Test a new story idea against the timeline, not only the theme. "The candles are made of the morning" was lovely, but the egg was only stolen tonight and candles were already everywhere. The fix, a sliver a night since autumn, also explained why winter days are short.
+- A running joke needs its owner on stage. The Aunties' silence belongs in Chapter 1, and no task had built the Aunties.
+
 ## Stage 1
 
 - Amber lamplight pushes every colour toward orange. Maude's browns are mixed duller and greyer than the photo so that she looks right once the lamp is on her, and her pale parts lean grey or pink so nothing reads as gold.

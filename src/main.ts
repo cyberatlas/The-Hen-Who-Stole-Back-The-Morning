@@ -20,6 +20,9 @@ import { paperBehind } from './core/paper';
 import { Programme } from './core/programme';
 import { PeckButton } from './core/peckButton';
 import { Beckon } from './core/beckon';
+import { Footfall, footAt } from './footsteps/footfall';
+import { Steps } from './footsteps/steps';
+import { chosenSteps } from './footsteps/styles';
 import { Sound } from './core/sound';
 import { addSoundTag } from './core/soundTag';
 import { Steer } from './core/steer';
@@ -36,8 +39,8 @@ import { coopGround } from './rooms/coop/ground';
 import { Latch } from './rooms/coop/latch';
 import { layout } from './rooms/coop/layout';
 import { buildRoom } from './rooms/coop/room';
-import { snowTop } from './rooms/yard/ground';
 import { CoopOutside } from './rooms/yard/coopOutside';
+import { surfaceAt } from './rooms/surface';
 import { farm } from './rooms/yard/layout';
 import { Tracks } from './rooms/yard/tracks';
 import { YardStory } from './rooms/yard/yardStory';
@@ -102,7 +105,7 @@ async function start(): Promise<void> {
   room.scene.add(coopOutside.group);
   const moonAt = room.moon.position.clone();
   const floorAt = (spot: Spot) => ground.height?.(spot) ?? FLOOR_HEIGHT;
-  const tracks = new Tracks(floorAt, (spot) => spot.z < doorway.z - farm.step.depth && floorAt(spot) < snowTop(spot.x - doorway.x, spot.z - doorway.z));
+  const tracks = new Tracks(floorAt, (spot) => surfaceAt(spot) === 'snow');
   room.scene.add(tracks.group);
   const yard = new YardStory(doorway, ground, () => sound.play('sootMumble', sootMumble));
   sound.prepare('sootMumble', sootMumble);
@@ -132,6 +135,8 @@ async function start(): Promise<void> {
   addSoundTag(corner, sound, () => reginald.answer('cluck'));
   const band = new Band(sound);
   const programme = new Programme(band);
+  const steps = new Steps(sound, chosenSteps);
+  const footfall = new Footfall(maude.travelled);
   let musicTag: MusicTag | null = null;
   if (params.compare) {
     addCompareButton(corner, maude);
@@ -231,6 +236,17 @@ async function start(): Promise<void> {
   let frame = 0;
   let seconds = 0;
   let previous = performance.now();
+  /** The one moment when a foot lands: it sounds and, in snow, leaves its print. */
+  function land(): void {
+    const foot = footfall.update(maude.travelled);
+    if (!foot) return;
+    const { spot, heading } = maude.motion;
+    const at = footAt(spot, heading, foot);
+    const surface = surfaceAt(at);
+    steps.land(surface);
+    if (surface === 'snow') tracks.press(at, heading, foot);
+  }
+
   /** Moves everything on by a moment, without drawing it. */
   function play(step: number): void {
     seconds += step;
@@ -270,6 +286,7 @@ async function start(): Promise<void> {
     // The moon goes round with the camera, or everything would be black when it looks home.
     room.moon.position.copy(moonAt).applyAxisAngle(THREE.Object3D.DEFAULT_UP, trail.turn * outlook.amount);
     tracks.update(maude.motion.spot, maude.motion.heading);
+    land();
     placeCamera();
     // Test mode holds the flame still, so screenshots can be compared.
     room.lamp.setLevel(params.test ? 1 : flicker(seconds));
@@ -321,6 +338,7 @@ async function start(): Promise<void> {
         maude: maude.state(),
         footprints: tracks.count,
         looksHome: trail.looksHome,
+        steps: { style: steps.style.id, heard: steps.heard, last: steps.last },
         door: { open: latch.clear, angle: latch.angle, outlook: outlook.amount },
         fog: { near: fog.near, far: fog.far },
         reginald: { beat: reginald.beat, pose: reginald.pose, words: reginald.words?.lines.slice() ?? [], heard: reginald.heard },

@@ -29,6 +29,8 @@ export interface GameState {
   };
   /** How many footprints she has left in the snow. */
   footprints: number;
+  /** Her footsteps: their style, how many could be heard, and on what ground the last one fell. */
+  steps: { style: string; heard: number; last: string | null };
   door: {
     /** True once she can walk through. */
     open: boolean;

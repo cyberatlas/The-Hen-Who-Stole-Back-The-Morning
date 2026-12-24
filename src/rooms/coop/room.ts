@@ -43,6 +43,27 @@ function boards(count: number, length: number, base: number, rand: () => number)
   return group;
 }
 
+/** Loose straw kicked out of the nest, as far as it rustles underfoot. */
+function looseStraw(): THREE.InstancedMesh {
+  const rand = random(67);
+  const { at, radius } = layout.strewn[0];
+  const count = 130;
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.28, 0.008, 0.018), card(palette.straw), count);
+  const piece = new THREE.Object3D();
+  for (let i = 0; i < count; i++) {
+    const angle = rand() * Math.PI * 2;
+    // Thickest beside the nest.
+    const away = layout.nest.radius + (radius - layout.nest.radius) * rand() ** 1.4;
+    piece.position.set(at[0] + Math.cos(angle) * away, 0.082 + rand() * 0.02, at[1] + Math.sin(angle) * away);
+    piece.rotation.set((rand() - 0.5) * 0.15, rand() * Math.PI, (rand() - 0.5) * 0.15);
+    piece.scale.setScalar(0.5 + rand() * 0.8);
+    piece.updateMatrix();
+    mesh.setMatrixAt(i, piece.matrix);
+  }
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
 function straw(rand: () => number): THREE.InstancedMesh {
   const count = 420;
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.28, 0.008, 0.018), card(palette.straw), count);
@@ -111,7 +132,7 @@ export function buildRoom(sound: Sound): Room {
   farm.group.position.set(layout.door.position[0], 0, layout.door.position[2]);
   scene.add(farm.group);
 
-  scene.add(boards(14, FLOOR, palette.balsa, rand), straw(rand));
+  scene.add(boards(14, FLOOR, palette.balsa, rand), straw(rand), looseStraw());
 
   const back = boards(11, 0.18, palette.barnRed, rand);
   const side = boards(11, 0.18, palette.barnRed, rand);

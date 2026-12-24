@@ -22,8 +22,6 @@ What worked, what didn't, and prompts worth reusing.
 - Hang the main lamp on the camera's side of whatever matters. With the lamp behind it, the potato was a dark blob.
 - Amber light turns tan into gold. Straw and pale wood need greyer colours than they seem to.
 - A pale colour that glows turns white on screen. Paint lamp glass deeper than it should look, and put a soft orange haze around it.
-- Amber lamplight pushes every colour toward orange. Maude's browns are mixed duller and greyer than the photo so that she looks right once the lamp is on her, and her pale parts lean grey or pink so nothing reads as gold.
-- `maude.html` shows hens on a table under the lamp, from the tilt of the game's camera. Look at a puppet there from the front, both sides and behind, not only from its best side.
 - Let the lamp throw a character's shadow on a wall. Reginald's is bigger than he is, so his speech card hangs above it, not over it.
 - A white speech card outshines the lamp. Paper on screen should be as dark as paper in that light.
 - Seen from the side, a wing lifted sideways shows only its thin edge. Throw it up and back so the feathers face the player.
@@ -41,6 +39,9 @@ What worked, what didn't, and prompts worth reusing.
 - Test machines take about a second to draw one picture, so clicks queue behind the drawing. In test mode the game now draws every fifth tick, and the clicking and walking tests run three times faster.
 - A thumb that only works on half the screen looks like a fault unless the game says so. Show where to touch, not only what it does.
 - An iPad in silent mode mutes sound made in code, though videos still play. That is the player's choice, so the game obeys it and offers a tag to turn sound on anyway (`navigator.audioSession.type`).
+- Many small sounds need many takes. Maude's feet land five times a second, so each step has eight takes and never plays one twice in a row.
+- Compare sounds at the same loudness, or the loudest one wins. Measure it without the low notes an iPad cannot play.
+- When two things must agree, such as a step's sound and its print, let one moment cause both. The prints used to count their own distance and were closer together than her feet.
 - A sound can be loud and still muffled. Measure how much of it lies between 1,500 and 5,000 hertz: the first crow had almost nothing there. A unit test now checks it.
 - Bright is not the same as open. The second crows had little body below 1,000 hertz and a buzz that never changed, which is a kazoo. The person liked the wobble of the toy trumpet one, so that stayed. A throat needs body from 500 hertz up, a beak that opens and closes during each note, and overtones that waver separately.
 - A scene that starts by itself loses its first sound, because a page is silent until the first tap, and in Safari a drag to walk is not a tap. Ask for a tap, wait until the sound is awake, and make the sounds while the room loads. The tests all tapped first, so they missed it.

@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { Prop } from '../puppet/prop';
 import { card, rod } from '../rooms/craft';
 import { Flame, halo, litPaper } from './glow';
 import { palette } from './palette';
@@ -9,15 +10,26 @@ export interface Lantern {
    * a beak. The base is `LANTERN_HEIGHT` below.
    */
   group: THREE.Group;
+  /** The light and its haze. Goes into the scene beside the group, so it can glide while the tin steps. */
+  glow: THREE.Group;
   flame: Flame;
+  /** What Maude carries. */
+  prop: Prop;
 }
 
 /** From the top of the handle to the base. Under half a hen. */
 export const LANTERN_HEIGHT = 0.5;
+/** From the base up to the flame. */
+const FLAME_HEIGHT = 0.155;
 
-/** Maude's lantern. It belongs to no room, so it can be carried between them. */
-export function buildLantern(): Lantern {
+/**
+ * Maude's lantern. It belongs to no room, so it can be carried between them.
+ * `hook` is where the top of its handle starts out.
+ */
+export function buildLantern(hook: { position: [number, number, number]; turn: number }): Lantern {
   const group = new THREE.Group();
+  group.position.set(...hook.position);
+  group.rotation.y = hook.turn;
   const tin = card(palette.lanternTin);
   // Parts are measured up from the base. They cast no shadow, as the flame is inside.
   const body = new THREE.Group();
@@ -31,13 +43,13 @@ export function buildLantern(): Lantern {
     return mesh;
   };
   add(new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.135, 0.06, 10), tin), 0.03);
-  add(litPaper(0.092, 0.19, 10), 0.155);
+  add(litPaper(0.092, 0.19, 10), FLAME_HEIGHT);
   add(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.135, 0.06, 10), tin), 0.28);
   add(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.045, 10), tin), 0.33);
 
   for (let i = 0; i < 4; i++) {
     const angle = ((i + 0.5) / 4) * Math.PI * 2;
-    const wire = add(rod(0.2, 0.008, tin), 0.155);
+    const wire = add(rod(0.2, 0.008, tin), FLAME_HEIGHT);
     wire.position.x = Math.sin(angle) * 0.108;
     wire.position.z = Math.cos(angle) * 0.108;
   }
@@ -47,14 +59,45 @@ export function buildLantern(): Lantern {
   handle.scale.y = 1.8;
   add(handle, 0.285);
 
+  body.add(luggageTag());
+
+  const glow = new THREE.Group();
   const haze = halo(1.5, 0.5);
-  haze.position.y = 0.155;
-  body.add(haze);
+  glow.add(haze);
 
   // A simple glow: only the room's main lamp casts shadows.
   const light = new THREE.PointLight(palette.amber, 1, 3.6, 1.6);
-  light.position.y = 0.155;
-  body.add(light);
+  glow.add(light);
 
-  return { group, flame: new Flame(light, 2.6, haze) };
+  const prop = new Prop({
+    name: 'lantern',
+    group,
+    glow: { object: glow, below: LANTERN_HEIGHT - FLAME_HEIGHT },
+    height: LANTERN_HEIGHT,
+    radius: 0.15,
+  });
+  return { group, glow, flame: new Flame(light, 2.6, haze), prop };
+}
+
+/** A paper tag tied to the handle with yarn: a cut-out hen's head, so it is plainly meant for a hen. */
+function luggageTag(): THREE.Group {
+  const tag = new THREE.Group();
+  const cut = (points: [number, number][], color: number, z: number) => {
+    const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
+    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.004, bevelEnabled: false }), card(color));
+    mesh.position.z = z;
+    tag.add(mesh);
+  };
+  cut([[-0.03, 0], [0.03, 0], [0.062, -0.035], [0.066, -0.19], [-0.062, -0.186], [-0.062, -0.035]], palette.tagPaper, 0);
+  cut([[-0.04, -0.17], [0.03, -0.17], [0.022, -0.11], [0.028, -0.085], [0.01, -0.06], [-0.016, -0.062], [-0.028, -0.09]], palette.russet, 0.005);
+  cut([[0.024, -0.1], [0.056, -0.092], [0.024, -0.08]], palette.pin, 0.006);
+  cut([[-0.024, -0.066], [-0.026, -0.04], [-0.012, -0.05], [-0.002, -0.034], [0.006, -0.05], [0.016, -0.042], [0.01, -0.062]], palette.yarn, 0.006);
+  const yarn = rod(0.12, 0.007, card(palette.yarn));
+  yarn.position.set(-0.04, 0.035, -0.015);
+  yarn.rotation.z = 0.85;
+  tag.add(yarn);
+  // Clear of the roof, and turned a little towards whoever is looking.
+  tag.position.set(0.185, 0.36, 0.045);
+  tag.rotation.set(0, 0.25, -0.08);
+  return tag;
 }

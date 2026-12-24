@@ -7,7 +7,9 @@ export type ControlPicture =
   /** Paper key caps, one group after another. */
   | { kind: 'keys'; groups: string[][] }
   /** A small screen with its left half shaded and a thumb on it. */
-  | { kind: 'leftHalf' };
+  | { kind: 'leftHalf' }
+  /** A small screen with the Peck button in its corner. */
+  | { kind: 'peckButton' };
 
 export interface Control {
   action: string;
@@ -23,5 +25,10 @@ export const CONTROLS: Control[] = [
       picture: { kind: 'keys', groups: [['W', 'A', 'S', 'D'], ['↑', '←', '↓', '→']] },
     },
     touch: { words: 'Drag anywhere on the left half', picture: { kind: 'leftHalf' } },
+  },
+  {
+    action: 'Peck: pick up, put down',
+    keyboard: { words: 'E or Enter', picture: { kind: 'keys', groups: [['E'], ['Enter']] } },
+    touch: { words: 'The round Peck button', picture: { kind: 'peckButton' } },
   },
 ];

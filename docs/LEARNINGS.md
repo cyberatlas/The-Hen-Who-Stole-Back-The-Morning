@@ -27,6 +27,12 @@ What worked, what didn't, and prompts worth reusing.
 - See-through paper needs pale ink. Dark ink vanishes once the night shows through.
 - Test machines take about a second to draw one picture, so clicks queue behind the drawing. In test mode the game now draws every fifth tick, and the clicking and walking tests run three times faster.
 - A thumb that only works on half the screen looks like a fault unless the game says so. Show where to touch, not only what it does.
+- Let the tin of a carried lantern step with her poses, but let its light glide. A light that jumps 12 times a second makes the whole room twitch.
+- When something changes hands, measure its glide from the new holder at once. Leaving that out for one frame threw the lantern's light across the floor. A row of stills showed it, and now a test does.
+- A lantern held out in front goes through walls unless it pushes her back. Slide her back a little each frame, so turning at a wall is no jolt.
+- The controls reminder grows with every control. Test it unfolded, on a phone held sideways, with the longest list.
+- One thumb walking and one on a button is a pinch to an iPad. Safari zoomed the page and ignored the page's own no-zoom setting, so the game stops the gesture itself (`src/core/still.ts`), from the very first finger. The first fix only acted on the second finger, and the zoom came back on the iPad. Now a zoom that still gets through is also shrunk back. Anything that uses two thumbs needs a test with two touches at once.
+- When something looks like a camera fault, check the paper buttons. If they grew too, the page zoomed, not the camera.
 
 ## Prompts: before and after
 

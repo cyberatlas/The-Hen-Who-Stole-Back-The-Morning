@@ -6,4 +6,5 @@ Joints, poses and stepped animation.
 - `stepper.ts`: the clock that changes poses 12 times a second.
 - `poses.ts`: Maude's walk and her standing still, each pose worked out from its number.
 - `walk.ts`: where she is, moving smoothly. `hen.ts` puts the two together.
+- `prop.ts`: something she can carry, hanging, held or standing.
 - `showcase.ts`: the page at `maude.html`, for looking at the hens up close.

@@ -59,6 +59,8 @@ export function litPaper(radius: number, height: number, sides: number): THREE.M
 
 /** Something burning: its light and its haze, brightened and dimmed together. */
 export class Flame {
+  /** Turned up a little when it wants to be noticed. 1 is normal. */
+  boost = 1;
   private readonly hazeRest: number;
 
   constructor(
@@ -72,8 +74,8 @@ export class Flame {
 
   /** 1 is the resting brightness. */
   setLevel(level: number): void {
-    this.light.intensity = this.rest * level;
+    this.light.intensity = this.rest * level * this.boost;
     // The eye sees the haze change more than the light it casts.
-    this.haze.material.opacity = this.hazeRest * (1 + (level - 1) * 2);
+    this.haze.material.opacity = this.hazeRest * (1 + (level - 1) * 2) * this.boost;
   }
 }

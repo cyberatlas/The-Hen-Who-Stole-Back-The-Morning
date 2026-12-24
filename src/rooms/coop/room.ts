@@ -149,10 +149,8 @@ export function buildRoom(): Room {
   peg.position.set(x, y - 0.03, z + 0.15);
   peg.rotation.x = Math.PI / 2 - 0.12;
   scene.add(peg);
-  const lantern = buildLantern();
-  lantern.group.position.set(x, y + 0.02, z + 0.25);
-  lantern.group.rotation.set(0, 0.35, 0.03);
-  scene.add(lantern.group);
+  const lantern = buildLantern({ position: [x, y + 0.02, z + 0.25], turn: 0.35 });
+  scene.add(lantern.group, lantern.glow);
 
   const edge = FLOOR / 2 + 0.2;
   const corners = [

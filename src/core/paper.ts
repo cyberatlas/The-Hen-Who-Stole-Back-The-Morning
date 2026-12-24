@@ -1,7 +1,7 @@
 import { seeded, type Random } from '../puppet/craft';
 
-/** A luggage tag with a punched hole, a torn sheet folded in three, or a small slip. */
-export type PaperShape = 'tag' | 'sheet' | 'slip';
+/** A luggage tag with a punched hole, a torn sheet folded in three, a small slip, or a round torn by hand. */
+export type PaperShape = 'tag' | 'sheet' | 'slip' | 'round';
 
 type Point = [number, number];
 
@@ -31,7 +31,7 @@ function drawPaper(width: number, height: number, shape: PaperShape): string {
   const pen = canvas.getContext('2d')!;
   pen.scale(canvas.width / width, canvas.height / height);
 
-  const outline = tornEdge(corners(width, height, shape), shape === 'sheet' ? 1.5 : 0.7, rand);
+  const outline = tornEdge(corners(width, height, shape), shape === 'sheet' || shape === 'round' ? 1.5 : 0.7, rand);
 
   // A shadow all round, with the paper's own area cut back out of it so it stays see-through.
   pen.save();
@@ -69,6 +69,12 @@ function corners(width: number, height: number, shape: PaperShape): Point[] {
   if (shape === 'tag') {
     const slant = 11;
     return [[left + slant, top], [right, top + 1], [right - 2, height / 2], [right, bottom - 1], [left + slant, bottom], [left, bottom - slant], [left, top + slant]];
+  }
+  if (shape === 'round') {
+    return Array.from({ length: 22 }, (_, i) => {
+      const angle = (i / 22) * Math.PI * 2;
+      return [width / 2 + (Math.cos(angle) * (right - left)) / 2, height / 2 + (Math.sin(angle) * (bottom - top)) / 2];
+    });
   }
   const skew = shape === 'sheet' ? 2 : 1;
   return [[left, top + skew], [right - skew, top], [right, bottom - skew], [left + skew, bottom]];

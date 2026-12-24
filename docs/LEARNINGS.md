@@ -84,7 +84,9 @@ What worked, what didn't, and prompts worth reusing.
 - Show the cold only once it is a danger. With her lantern Maude is a little chilly all the time, and frost that never leaves says nothing.
 - `tests/browser/errand.spec.ts` plays the chapter from the lantern to the gate. It jumps from place to place, so it proves that every step works, not that a player will find it.
 - A camera that only ever looks one way makes every way back a blind walk. The person felt it at once: footprints and lamplight are no help to a player who can't see where they are going.
-- When the camera swings round, a held push must keep its old direction until the player lets go. Otherwise the push that turned the camera turns it back again, for ever.
+- A camera that flips half a turn in under a second feels broken, even when it ends up in the right place. It now drifts round at a steady speed, and starts before she reaches the edge of the picture.
+- When the camera turns, a held push must keep its direction on the ground until the player lets go or clearly moves the thumb. Otherwise the push that turned the camera turns it back again, for ever.
+- Test a camera with a random, busy thumb and look at the worst moment: how fast it turns, how far it jumps, whether she is in the picture, whether it is in a wall. `tests/unit/turning.test.ts` found the doorway and the porch, which no planned walk had.
 - A number just below zero raised to a broken power is no number at all. Here it drew nothing odd; on the iPad it was a black ring round the water tin. Put a floor under anything that fades to nothing at a rim.
 
 ## Prompts: before and after

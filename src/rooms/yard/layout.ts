@@ -69,9 +69,10 @@ export const farm = {
     { at: [-1.6, -31] as FarPlace, height: 3.4, seed: 11 },
     { at: [-12, -26] as FarPlace, height: 5, seed: 23 },
   ],
-  /** What the camera can neither stand in nor see over: the house with its porch, the tree by the truck and the scarecrow. */
+  /** What the camera can neither stand in nor see over: the house with its porch and eaves, the coop, the tree by the truck and the scarecrow. */
   tooTall: [
-    { at: [-6.25, -18.6] as FarPlace, turn: 0.22, halfWidth: 3.2, halfDepth: 2.6 },
+    { at: [-6.25, -18.5] as FarPlace, turn: 0.22, halfWidth: 3.2, halfDepth: 2.7 },
+    { at: [-1.818, 4.3] as FarPlace, turn: 0, halfWidth: 4.9, halfDepth: 4.6 },
     { at: [7.5, -15.6] as FarPlace, turn: 0, halfWidth: 0.3, halfDepth: 0.3 },
     { at: [0.5, -21] as FarPlace, turn: 0, halfWidth: 0.7, halfDepth: 0.4 },
   ],

@@ -82,8 +82,7 @@ async function start(): Promise<void> {
   new ControlsTag(document.body);
   // Up the screen is away from the camera.
   const away = new THREE.Vector2(-VIEW.x, -VIEW.z).normalize();
-  const indoors: Spot = { x: away.x, z: away.y };
-  const up = { ...indoors };
+  const up: Spot = { x: away.x, z: away.y };
   const ground = coopGround();
   const latch = new Latch(room.door, layout.door, ground);
   const doorway = { x: layout.door.position[0], z: layout.door.position[2] };
@@ -238,9 +237,7 @@ async function start(): Promise<void> {
     maude.watch(reginald.performing ? { spot: stage, loud: reginald.words?.loud ?? false } : null);
     const peck = input.takePeck();
     const stick = rescue.busy ? { x: 0, y: 0 } : input.push();
-    const steering = steer.read(stick, up);
-    Object.assign(up, steering.up);
-    maude.update(steering.push, step, peck && !rescue.busy);
+    maude.update(steer.read(stick, up), step, peck && !rescue.busy);
     invitation?.update();
     cue.update(step);
     const showing = reginald.performing || cue.waiting || (invitation?.waiting ?? false);
@@ -265,12 +262,8 @@ async function start(): Promise<void> {
     if (yard.lamp.lit) glance.start();
     glance.update(step);
     chapterEnd.update(yard.atTheGate, step);
-    const wasOut = outlook.isOutside;
     outlook.update(maude.motion.spot, step, trail.looksHome);
-    const swings = trail.update(maude.motion.spot, maude.motion.velocity, floorAt(maude.motion.spot), step, outlook.isOutside && glance.amount === 0 && !rescue.busy && !steer.holding);
-    if (swings) steer.hold(stick, trail.up);
-    // Home again. The camera inside looks the other way.
-    if (wasOut && !outlook.isOutside && trail.looksHome) steer.hold(stick, indoors);
+    trail.update(maude.motion.spot, maude.motion.velocity, floorAt(maude.motion.spot), step, outlook.amount === 1 && glance.amount === 0 && !rescue.busy);
     if (outlook.amount === 0) trail.faceFarm();
     // Not yet lifted off when the camera has only just begun to turn away from it.
     coopOutside.update(Math.cos(trail.turn) < 0.98, Math.min(1, (1 - outlook.amount) * 2.2));

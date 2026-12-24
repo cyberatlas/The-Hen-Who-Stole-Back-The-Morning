@@ -80,7 +80,7 @@ for (const [name, width, height] of [
 
     await peck();
     await until('maude.balking');
-    await expect(page.locator('.noise')).toBeVisible();
+    await expect(page.locator('.noise:visible')).toHaveText('clonk');
     await photograph('clonk');
     expect((await state(page)).maude.holding).toBe('lantern');
     expect((await state(page)).door.angle).toBe(0);

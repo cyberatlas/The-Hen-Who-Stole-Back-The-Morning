@@ -20,7 +20,7 @@ for (const [name, size] of [
     await page.setViewportSize(size);
     await page.goto('/?test=1');
     await page.waitForFunction(() => (window.__game?.state().frame ?? 0) > 3, undefined, { timeout: 60_000 });
-    await expect(page.locator('.card')).toBeHidden();
+    await expect(page.locator('.card:visible')).toBeHidden();
 
     for (const [moment, seconds, beat, lines] of moments) {
       const frame = await page.evaluate((at) => {
@@ -31,7 +31,7 @@ for (const [name, size] of [
       const state = await page.evaluate(() => window.__game!.state().reginald);
       expect(state.beat).toBe(beat);
       expect(state.words).toHaveLength(lines);
-      const box = (await page.locator('.card').boundingBox())!;
+      const box = (await page.locator('.card:visible').boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.y).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(size.width);
@@ -118,7 +118,7 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     // Longer than he used to wait before crowing at nobody.
     await page.waitForTimeout(4000);
     await expect(page.locator('.invitation')).toHaveText('Tap to begin');
-    await expect(page.locator('.card')).toBeHidden();
+    await expect(page.locator('.card:visible')).toBeHidden();
     await page.screenshot({ path: `screenshots/opening-${name}.png` });
   });
 }
@@ -129,7 +129,7 @@ test('his very first crow can be heard', async ({ page }) => {
   await expect(page.locator('#debug')).toContainText('Sound waits for a tap', { timeout: 60_000 });
   await page.mouse.click(340, 230);
   await expect(page.locator('.invitation')).toHaveCount(0);
-  await expect(page.locator('.card')).toHaveText('Cock-a-doodle-doo!', { timeout: 60_000 });
+  await expect(page.locator('.card:visible')).toHaveText('Cock-a-doodle-doo!', { timeout: 60_000 });
   // The second crow comes more than four seconds later, so this one is the first.
   await expect(page.locator('#debug')).toContainText('1 played', { timeout: 3000 });
 });

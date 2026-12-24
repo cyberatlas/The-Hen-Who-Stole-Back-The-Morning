@@ -127,7 +127,8 @@ A paper tag in the top left corner, labelled Controls, unfolds into a reminder a
 
 - Lamps, stoves and windows are warm. Snow and wind are cold.
 - Away from warmth, Maude slowly puffs up and frost creeps in at the edges of the screen. This replaces a health bar.
-- If she gets too cold or is caught, a friend carries her back to the last lamp. She loses a few steps and nothing else.
+- If she gets too cold or is caught, a friend carries her back to the last warm place. She loses a few steps and nothing else: the lantern comes back with her. In Chapter 1 the friend is Reginald, who would never admit he went looking.
+- Beside her lantern, held or standing, she never freezes. Out in the open it takes most of a minute. A dark porch is shelter: she gets no colder there, and no warmer.
 - A lantern on the ground keeps shining. Most puzzles are about where to leave it.
 - When a friend carries Maude back, the lantern comes back too, so nobody gets stuck.
 
@@ -140,8 +141,8 @@ A paper tag in the top left corner, labelled Controls, unfolds into a reminder a
 **Peck it, hop on it, sit on it.** The world should answer whatever a curious hen tries.
 
 - **Peck.** With an empty beak, anything within reach answers: a wobble, a tap, sometimes a line. Things that matter to the story always win over things that are only funny.
-- **Hop.** From Chapter 1, Space takes her onto anything that looks as if it would hold a hen and is no higher than she is: crates, logs, buckets, the potato. She can do it with the lantern in her beak. Flutter, from Chapter 3, adds the high places: roosts, fence posts, the truck’s roof. She can go back for the ones she couldn’t reach.
-- **Sit.** On something round, she settles by herself after about a second of keeping still. Moving gets her up at once. It has no button, and it never happens just because she stopped next to something.
+- **Hop.** From Chapter 1, Space takes her onto anything that looks as if it would hold a hen and is no higher than she is: crates, logs, buckets, the potato. She can do it with the lantern in her beak. With nothing to land on it is a small hop on the spot, or on the run. On top she can walk as far as the edge; pushing on for a moment takes her down, and so does another hop. Flutter, from Chapter 3, adds the high places: roosts, fence posts, the truck’s roof. She can go back for the ones she couldn’t reach.
+- **Sit.** On something round, she settles by herself after about a second of keeping still, shuffling round until the player can see her face. Left alone she nods off, unless she is holding the lantern. Moving gets her up at once. It has no button, and it never happens just because she stopped next to something.
 - **What a hop never does** is skip a puzzle. The levels say what can be stood on, and walls, Soot’s steps and closed doors stay closed.
 - **Friends and other creatures** can’t be stood on. They each have an opinion about the attempt.
 
@@ -206,10 +207,10 @@ This is the first full chapter to build, so it needs to teach everything without
 1. **The coop.** Reginald crows at the dark. Maude dozes on her potato through all of it, looks at him, at the dark and at the potato, and gets up. The player takes over the moment she lands; a slip of paper says how to walk until they do. Pushing her early only makes her settle deeper, but a player who insists for a second or so gets her up before he has finished. The player learns to walk and peck.
 2. **The lantern.** It hangs by the door. Picking it up shows the main idea: the light follows her, and her beak is full.
 3. **The door.** The latch needs a beak. She has to put the lantern down to open it. The camera comes down to hen height and looks out: the farmhouse with its porch lamp out, the truck, the woodpile, cut corn and a scarecrow, the old barn, the bare hill. One small window is still lit, high in the grain elevator.
-4. **The yard.** Cold for the first time. Warm spots lead across: the water heater, the porch and, once Maude has warmed it, the truck hood.
+4. **The yard.** The camera follows Maude at hen height, looking towards the farm, and rises to see over things she goes behind. When she turns back it drifts round behind her, no faster than a hand could carry it, and a held push keeps taking her the same way meanwhile. A single step back doesn't turn it. Right by the door it backs into the coop instead, so she is never out of the picture. It never goes through a house. From the yard the coop has a snowy roof and a lit window shaped like an egg; the roof lifts off like a dollhouse lid as she goes in. Her footprints and the light from the open door show the way home. The gate to the field is shut and snowed in. Cold for the first time. Warm spots lead across: the water heater, the porch and, once Maude has warmed it, the truck hood.
 5. **The woodpile.** The jar of oil for the porch lamp is behind it, too dark to see. This is the basic lantern puzzle.
 6. **Soot.** The cat blocks the porch steps. He wants a warm spot on the truck, but the hood is cold. Maude leaves the lantern there to warm it, and it stays warm after she takes the lantern back.
-7. **The porch lamp.** She fills it and lights it from the lantern. The yard glows, and gold-flecked handprints appear, leading out to the field. A dropped candle stub lies beside the first one, with the same gold in it. Nobody remarks on it.
+7. **The porch lamp.** She fills it and lights it from the lantern. The yard glows, and gold-flecked handprints appear, leading out to the field. A dropped candle stub lies beside the first one, with the same gold in it. Nobody remarks on it. For a moment the camera looks down on the prints, then gives the view back. When Maude has followed them to the shut gate, a paper slip says the chapter is over; she can go on walking about.
 
 ## Look and sound
 
@@ -246,7 +247,7 @@ Rule 3 is also practical. Paper joints avoid the bending and stretching problems
 - A paper slip in the top right corner names the song that is playing. It starts on automatic, where each place plays its own. Each tap picks the next song, which then plays everywhere, and after the last it is automatic again.
 - Drums are things from the coop: a feed sack, a seed scoop and a broom. In Barn groove, players drop out and come back from section to section, so it takes three times through the tune to repeat.
 - Music thins out as Maude gets cold, and returns near warmth. The drums leave first, then the strings, then the bass. The music box never stops.
-- Handmade effects: paper rustles, felt taps, a cork for footsteps.
+- Handmade effects: paper rustles, felt taps, a cork for footsteps, softly in tune with the farm’s music.
 - After the egg hatches, the first sound is ordinary birdsong.
 
 **Things to make yourself.** These would make the game unmistakably yours, and a phone is enough:

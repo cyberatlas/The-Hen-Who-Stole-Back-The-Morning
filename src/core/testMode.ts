@@ -1,5 +1,6 @@
 export interface GameState {
   ready: boolean;
+  /** Where Maude is: `coop` or `yard`. */
   room: string;
   backend: 'webgpu' | 'webgl2';
   /** Frames drawn since the start. */
@@ -11,7 +12,7 @@ export interface GameState {
   /** Where the top of its handle is. */
   lantern: { x: number; y: number; z: number; intensity: number };
   maude: {
-    x: number; z: number; heading: number; speed: number;
+    x: number; y: number; z: number; heading: number; speed: number;
     /** The number of the pose on show. */
     pose: number;
     /** Where she is drawn, which trails her real spot when her position is stepped. */
@@ -25,7 +26,16 @@ export interface GameState {
     rising: string | null;
     /** True while she works out why something refused her. */
     balking: boolean;
+    /** The name of what she has hopped onto, or null on the floor. */
+    on: string | null;
+    airborne: boolean;
+    /** True once she has kept still on something round. */
+    sitting: boolean;
   };
+  /** How many footprints she has left in the snow. */
+  footprints: number;
+  /** Her footsteps: their style, how many steps and landings could be heard, and on what ground the last one fell. */
+  steps: { style: string; heard: number; landings: number; last: string | null };
   door: {
     /** True once she can walk through. */
     open: boolean;
@@ -53,6 +63,28 @@ export interface GameState {
     /** True while it can be heard. */
     playing: boolean;
   };
+  /** True while the camera out of doors looks back at the coop. */
+  looksHome: boolean;
+  /** How warm Maude is, from 0, frozen, to 1. */
+  warmth: number;
+  /** How often she has been carried back. */
+  rescues: number;
+  yard: {
+    /** How well the oil jar can be seen, from 0 to 1. */
+    oilSeen: number;
+    /** How warm the truck's hood is, from 0 to 1. */
+    hood: number;
+    /** The porch lamp: `empty`, `filled` or `lit`. */
+    lamp: string;
+    /** How many of the gold handprints have come out. */
+    prints: number;
+    /** True while the slip at the end of the chapter shows. */
+    ended: boolean;
+    /** Where Soot is: on the `steps`, on the way, or on the `hood`. */
+    soot: string;
+    /** The words on his card. */
+    words: string[];
+  };
 }
 
 export interface TestTools {
@@ -61,6 +93,8 @@ export interface TestTools {
   crow(): boolean;
   /** Freezes Reginald's scene at a number of seconds, with the camera already on him. */
   holdCrow(seconds: number): void;
+  /** Opens the coop door and stands Maude somewhere, with the camera already there. */
+  stand(x: number, z: number, heading: number): void;
   /** With `?opening=1`: freezes Maude at a number of seconds into getting up. Below zero she sits. */
   holdRise(seconds: number): void;
   /** Plays this many seconds at once, without drawing them. Everything happens in its usual order. */

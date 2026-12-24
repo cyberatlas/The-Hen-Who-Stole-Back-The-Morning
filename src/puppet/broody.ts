@@ -34,7 +34,7 @@ const FURTHEST = 2.3;
 const ARC = 0.26;
 
 /** One held position. Pitches tip forward; zero is how she stands. */
-interface Frame {
+export interface Posture {
   /** 0 standing, 1 legs folded away under her. */
   fold: number;
   body: number;
@@ -51,17 +51,19 @@ interface Frame {
   shut: boolean;
 }
 
-const standing: Frame = { fold: 0, body: 0, roll: 0, neck: 0, head: 0, look: 0, tilt: 0, wings: 0, raise: 0, tail: 0, shut: false };
+const standing: Posture = { fold: 0, body: 0, roll: 0, neck: 0, head: 0, look: 0, tilt: 0, wings: 0, raise: 0, tail: 0, shut: false };
 /** Wings a little out, to keep the potato warm. */
-const sitting: Frame = { ...standing, fold: 1, body: -0.03, neck: -0.02, wings: 0.14 };
-const dozing: Frame = { ...sitting, neck: 0.3, head: 0.3, shut: true };
-const crouched: Frame = { ...sitting, body: 0.16, neck: 0.2, head: -0.2, wings: 0.3, tail: 0.15 };
-const landed: Frame = { ...standing, fold: 0.6, body: 0.16, neck: 0.1, head: -0.1, wings: 0.5 };
+const sitting: Posture = { ...standing, fold: 1, body: -0.03, neck: -0.02, wings: 0.14 };
+const dozing: Posture = { ...sitting, neck: 0.3, head: 0.3, shut: true };
+/** For sitting on anything else. */
+export const seated = { sitting, dozing };
+const crouched: Posture = { ...sitting, body: 0.16, neck: 0.2, head: -0.2, wings: 0.3, tail: 0.15 };
+const landed: Posture = { ...standing, fold: 0.6, body: 0.16, neck: 0.1, head: -0.1, wings: 0.5 };
 
-function between(from: Frame, to: Frame, amount: number): Frame {
+function between(from: Posture, to: Posture, amount: number): Posture {
   const t = MathUtils.smoothstep(amount, 0, 1);
   const frame = { ...to };
-  for (const key of Object.keys(to) as (keyof Frame)[]) {
+  for (const key of Object.keys(to) as (keyof Posture)[]) {
     if (key !== 'shut') frame[key] = MathUtils.lerp(from[key], to[key], t);
   }
   return frame;
@@ -184,7 +186,7 @@ export class Broody {
     return seat.standing * (1 - leapt) + ARC * 4 * leapt * (1 - leapt);
   }
 
-  private frame(poseNumber: number): Frame {
+  private frame(poseNumber: number): Posture {
     const moment = this.moment();
     const blink = poseNumber % 41 < 2;
     if (!moment) return this.free ? standing : this.onSeat(poseNumber, blink);
@@ -218,7 +220,7 @@ export class Broody {
     }
   }
 
-  private onSeat(poseNumber: number, blink: boolean): Frame {
+  private onSeat(poseNumber: number, blink: boolean): Posture {
     const breath = Math.sin((poseNumber / 24) * Math.PI * 2) * 0.014;
     // Pushed about, she only settles herself deeper.
     if (this.fidget > 0) return { ...sitting, roll: Math.floor(poseNumber / 2) % 2 ? 0.09 : -0.09, wings: 0.32, neck: -0.12, shut: false };

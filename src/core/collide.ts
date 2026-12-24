@@ -1,17 +1,53 @@
 /** Something Maude cannot walk through, seen from above. */
 export type Solid =
   | { kind: 'circle'; x: number; z: number; radius: number }
-  | { kind: 'box'; minX: number; maxX: number; minZ: number; maxZ: number };
+  | { kind: 'box'; minX: number; maxX: number; minZ: number; maxZ: number }
+  /** A box standing at an angle, `x` and `z` being its middle. `turn` is its rotation about the upright. */
+  | { kind: 'turned'; x: number; z: number; halfWidth: number; halfDepth: number; turn: number };
 
 export interface Ground {
   /** The edges of the floor. */
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
   solids: Solid[];
+  /** How high the ground is at a spot. Without it, it is a flat floor. */
+  height?(spot: Spot): number;
+  /** 0 indoors, 1 out under the sky. Without it, everywhere is indoors. */
+  outdoors?(spot: Spot): number;
 }
 
 export interface Spot {
   x: number;
   z: number;
+}
+
+/** A spot as seen from a thing at `foot` that has been turned: x along its width, z towards its front. */
+export function seenFrom({ x, z }: Spot, foot: Spot, turn: number): Spot {
+  const [dx, dz, cos, sin] = [x - foot.x, z - foot.z, Math.cos(turn), Math.sin(turn)];
+  return { x: dx * cos - dz * sin, z: dx * sin + dz * cos };
+}
+
+/** The other way round: from the thing's own measurements to the ground's. */
+export function placedAt({ x, z }: Spot, foot: Spot, turn: number): Spot {
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  return { x: foot.x + x * cos + z * sin, z: foot.z - x * sin + z * cos };
+}
+
+type Box = Pick<Extract<Solid, { kind: 'box' }>, 'minX' | 'maxX' | 'minZ' | 'maxZ'>;
+
+function leaveBox({ x, z }: Spot, radius: number, box: Box): Spot {
+  const nearX = Math.min(box.maxX, Math.max(box.minX, x));
+  const nearZ = Math.min(box.maxZ, Math.max(box.minZ, z));
+  const away = Math.hypot(x - nearX, z - nearZ);
+  if (away >= radius) return { x, z };
+  if (away > 1e-6) return { x: nearX + ((x - nearX) / away) * radius, z: nearZ + ((z - nearZ) / away) * radius };
+  // Her middle is inside: leave by the closest side.
+  const exits = [
+    { gap: x - box.minX, x: box.minX - radius, z },
+    { gap: box.maxX - x, x: box.maxX + radius, z },
+    { gap: z - box.minZ, x, z: box.minZ - radius },
+    { gap: box.maxZ - z, x, z: box.maxZ + radius },
+  ];
+  return exits.reduce((best, exit) => (exit.gap < best.gap ? exit : best));
 }
 
 /** The nearest free spot for a round body. Pushing straight out is what lets her slide along things. */
@@ -29,23 +65,13 @@ export function settle(spot: Spot, radius: number, { bounds, solids }: Ground): 
         z = solid.z + nz * reach;
         continue;
       }
-      const nearX = Math.min(solid.maxX, Math.max(solid.minX, x));
-      const nearZ = Math.min(solid.maxZ, Math.max(solid.minZ, z));
-      const away = Math.hypot(x - nearX, z - nearZ);
-      if (away >= radius) continue;
-      if (away > 1e-6) {
-        x = nearX + ((x - nearX) / away) * radius;
-        z = nearZ + ((z - nearZ) / away) * radius;
+      if (solid.kind === 'box') {
+        ({ x, z } = leaveBox({ x, z }, radius, solid));
         continue;
       }
-      // Her middle is inside: leave by the closest side.
-      const exits = [
-        { gap: x - solid.minX, x: solid.minX - radius, z },
-        { gap: solid.maxX - x, x: solid.maxX + radius, z },
-        { gap: z - solid.minZ, x, z: solid.minZ - radius },
-        { gap: solid.maxZ - z, x, z: solid.maxZ + radius },
-      ];
-      ({ x, z } = exits.reduce((best, exit) => (exit.gap < best.gap ? exit : best)));
+      const { halfWidth, halfDepth, turn } = solid;
+      const free = leaveBox(seenFrom({ x, z }, solid, turn), radius, { minX: -halfWidth, maxX: halfWidth, minZ: -halfDepth, maxZ: halfDepth });
+      ({ x, z } = placedAt(free, solid, turn));
     }
     x = Math.min(bounds.maxX - radius, Math.max(bounds.minX + radius, x));
     z = Math.min(bounds.maxZ - radius, Math.max(bounds.minZ + radius, z));

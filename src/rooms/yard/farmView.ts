@@ -3,23 +3,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { halo } from '../../light/glow';
 import { palette } from '../../light/palette';
 import { box, card, random, uneven } from '../craft';
+import { snowHeight } from './ground';
 import { farm, type FarPlace } from './layout';
 
 /** How high up the grain elevator somebody is still awake. */
 const ELEVATOR_WINDOW = 7.95;
-/** The snow's height beside the coop. */
-const SNOW = -0.12;
-
-/** How high the snow lies. Flat beside the coop, rising to the back, with the hill at the edge. */
-export function snowHeight(x: number, z: number): number {
-  const { rake, hill } = farm;
-  const rise = THREE.MathUtils.smoothstep(-z, rake.from, rake.to);
-  const rolls = 0.16 * Math.sin(x * 0.33 + 1) * Math.sin(z * 0.27) * THREE.MathUtils.smoothstep(-z, 7, 13);
-  const [hx, hz] = hill.at;
-  const mound = hill.height * Math.exp(-((x - hx) ** 2 + (z - hz) ** 2) / (2 * hill.spread ** 2));
-  return SNOW + rise * rake.height + rolls + mound;
-}
-
 /** Collects pieces of card by colour and glues each colour into one mesh, to spare the iPad. */
 class Pile {
   private readonly parts = new Map<number, THREE.BufferGeometry[]>();
@@ -72,20 +60,28 @@ function cardBox(w: number, h: number, d: number): THREE.BufferGeometry {
 type Glue = ReturnType<Pile['at']>;
 
 function fence(pile: Pile, rand: () => number): void {
-  const { z, from, to, gate, height } = farm.fence;
-  const gap = 1.35;
-  for (let x = from; x <= to; x += gap) {
-    if (x > gate[0] && x < gate[1]) continue;
-    const post = pile.at([x, z], (rand() - 0.5) * 0.3);
-    post.box(palette.farWood, [0.13, height + rand() * 0.15, 0.13], [0, height / 2, 0], [0, 0, (rand() - 0.5) * 0.1]);
-    post.box(palette.farSnow, [0.17, 0.05, 0.17], [0, height + 0.08, 0]);
-    if (x + gap > to || (x + gap > gate[0] && x < gate[1])) continue;
-    for (const y of [0.38, 0.8]) post.box(palette.farWood, [gap + 0.1, 0.09, 0.05], [gap / 2, y, 0.08], [0, 0, (rand() - 0.5) * 0.07]);
+  const { runs, gate, height } = farm.fence;
+  const post = (at: FarPlace, turn: number) => {
+    const foot = pile.at(at, turn + (rand() - 0.5) * 0.3);
+    foot.box(palette.farWood, [0.13, height + rand() * 0.15, 0.13], [0, height / 2, 0], [0, 0, (rand() - 0.5) * 0.1]);
+    foot.box(palette.farSnow, [0.17, 0.05, 0.17], [0, height + 0.08, 0]);
+  };
+  for (const [from, to] of runs) {
+    const [dx, dz] = [to[0] - from[0], to[1] - from[1]];
+    const gaps = Math.round(Math.hypot(dx, dz) / 1.35);
+    const gap = Math.hypot(dx, dz) / gaps;
+    const turn = -Math.atan2(dz, dx);
+    for (let i = 0; i <= gaps; i++) {
+      const at: FarPlace = [from[0] + (dx * i) / gaps, from[1] + (dz * i) / gaps];
+      post(at, turn);
+      if (i === gaps) continue;
+      for (const y of [0.38, 0.8]) pile.at(at, turn).box(palette.farWood, [gap + 0.1, 0.09, 0.05], [gap / 2, y, 0.08], [0, 0, (rand() - 0.5) * 0.07]);
+    }
   }
-  // The gate has been left open.
-  const hinge = pile.at([gate[1] + 0.05, z], -1.15);
-  for (const y of [0.3, 0.6, 0.9]) hinge.box(palette.farWood, [1.5, 0.09, 0.05], [-0.8, y, 0]);
-  hinge.box(palette.farWood, [1.5, 0.08, 0.04], [-0.8, 0.6, 0.05], [0, 0, 0.4]);
+  const wide = gate.to[0] - gate.from[0];
+  const leaf = pile.at([(gate.from[0] + gate.to[0]) / 2, gate.from[1]]);
+  for (const y of [0.3, 0.6, 0.9]) leaf.box(palette.farWood, [wide - 0.16, 0.09, 0.05], [0, y, 0]);
+  leaf.box(palette.farWood, [wide - 0.1, 0.08, 0.04], [0, 0.6, 0.05], [0, 0, 0.29]);
 }
 
 function woodpile({ rod, box: piece }: Glue, rand: () => number): void {
@@ -152,7 +148,8 @@ function truck({ box: piece, rod, cut, bend }: Glue): void {
 }
 
 function house({ box: piece, cut, rod }: Glue): void {
-  const [wide, tall, deep] = [5.6, 2.9, 3.6];
+  const { wide, deep, porch } = farm.house;
+  const tall = 2.9;
   cut(palette.farWall, [[-wide / 2, 0], [wide / 2, 0], [wide / 2, tall], [0, tall + 2.2], [-wide / 2, tall]], deep, [0, 0, -deep]);
   for (const side of [-1, 1]) {
     const slope = Math.atan2(2.2, wide / 2);
@@ -172,10 +169,19 @@ function house({ box: piece, cut, rod }: Glue): void {
   window(1.75, 1.45);
   piece(palette.darkWindow, [0.85, 1.7, 0.06], [0, 1.15, 0.05]);
   // The porch, and its lamp that has gone out.
-  piece(palette.farWood, [wide, 0.3, 1.5], [0, 0.15, 0.75]);
-  piece(palette.farWood, [1.4, 0.14, 0.5], [0, 0.08, 1.7]);
+  piece(palette.farWood, [wide, porch.floor, porch.deep], [0, porch.floor / 2, porch.deep / 2]);
+  const { step, postsOut } = porch;
+  piece(palette.farWood, [step.width, step.height, step.out - porch.deep], [0, step.height / 2, (step.out + porch.deep) / 2]);
   piece(palette.farSnow, [wide + 0.4, 0.16, 1.8], [0, 2.42, 0.8], [0.14, 0, 0]);
-  for (const x of [-2.6, -1, 1, 2.6]) piece(palette.farRoof, [0.13, 2.1, 0.13], [x, 1.3, 1.4]);
+  for (const x of porch.posts) piece(palette.farRoof, [0.13, 2.1, 0.13], [x, 1.3, postsOut]);
+  // Rails, everywhere but above the steps.
+  const [left, , , right] = porch.posts;
+  for (const y of [0.62, 0.92]) {
+    for (const side of [-1, 1]) {
+      piece(palette.farRoof, [right - porch.posts[2], 0.07, 0.05], [side * (right + porch.posts[2]) / 2, y, postsOut]);
+      piece(palette.farRoof, [0.05, 0.07, postsOut], [side > 0 ? right : left, y, postsOut / 2]);
+    }
+  }
   rod(palette.tin, 0.3, 0.13, [0.55, 1.95, 1.4]);
 }
 
@@ -269,7 +275,7 @@ function snowfield(): THREE.Mesh {
   for (let i = 0; i < points.count; i++) {
     points.setY(i, snowHeight(points.getX(i), points.getZ(i)));
     // The paper's fibres run away from the door. Across, they would look like waves.
-    uv.setXY(i, points.getZ(i) / 70, points.getX(i) / 60);
+    uv.setXY(i, points.getZ(i) / 30, points.getX(i) / 24);
   }
   shape.computeVertexNormals();
   // Darker beside the coop, where it meets the snow round the other sides.
@@ -284,7 +290,7 @@ function snowfield(): THREE.Mesh {
 
 /** Sugar on the cotton. */
 function sparkle(rand: () => number): THREE.InstancedMesh {
-  const count = 170;
+  const count = 260;
   const mesh = new THREE.InstancedMesh(new THREE.CircleGeometry(0.009, 5), new THREE.MeshBasicMaterial({ color: palette.farSnow }), count);
   const grain = new THREE.Object3D();
   for (let i = 0; i < count; i++) {
@@ -300,34 +306,77 @@ function sparkle(rand: () => number): THREE.InstancedMesh {
   return mesh;
 }
 
-/** Heaps of torn cotton beside the step and across the end of it. */
+/** Heaps of torn cotton: beside the step, along the coop, at the gate and behind the truck. */
 function drifts(rand: () => number): THREE.Group {
-  const group = new THREE.Group();
-  const cotton = card(palette.farSnow);
-  cotton.color.multiplyScalar(0.7);
-  const { width, depth } = farm.step;
-  const heap = (x: number, z: number, w: number, h: number, d: number) => {
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), cotton);
-    const points = mesh.geometry.getAttribute('position');
+  const heaps: { shape: THREE.BufferGeometry; shade: number }[] = [];
+  const heap = (x: number, z: number, w: number, h: number, d: number, shade = 0.7) => {
+    const shape = new THREE.SphereGeometry(1, 32, 20);
+    const points = shape.getAttribute('position');
     for (let i = 0; i < points.count; i++) {
       const [px, py, pz] = [points.getX(i), points.getY(i), points.getZ(i)];
       const lump = 1 + 0.09 * Math.sin(px * 5 + x * 3) * Math.cos(pz * 6 + z) + 0.05 * Math.sin(py * 9 + px * 7);
       points.setXYZ(i, px * lump, py * lump, pz * lump);
     }
-    mesh.geometry.computeVertexNormals();
-    mesh.scale.set(w, h, d);
-    mesh.position.set(x, SNOW - 0.02, z);
-    mesh.receiveShadow = true;
-    group.add(mesh);
+    shape.scale(w, h, d).translate(x, snowHeight(x, z) - 0.02, z);
+    shape.computeVertexNormals();
+    heaps.push({ shape, shade });
   };
+  const { step, banks, fence, truckDrift } = farm;
   for (const side of [-1, 1]) {
-    for (let i = 0; i < 4; i++) heap(side * (width / 2 + 0.3 + rand() * 0.2), -0.35 - i * 0.55, 0.42 + rand() * 0.15, 0.2 + rand() * 0.14, 0.45);
+    for (let i = 0; i < 4; i++) heap(side * (step.width / 2 + 0.3 + rand() * 0.2), -0.35 - i * 0.55, 0.42 + rand() * 0.15, 0.2 + rand() * 0.14, 0.45);
   }
-  // Up to her chest at the end, so it is plain why she stops there.
-  heap(-0.62, -depth - 0.2, 0.7, 0.6, 0.42);
-  heap(0.1, -depth - 0.34, 0.75, 0.68, 0.45);
-  heap(0.75, -depth - 0.2, 0.65, 0.56, 0.4);
-  return group;
+  // Their fronts lie along the banks, which are what stops her.
+  for (const corners of [banks.left, banks.right]) {
+    corners.slice(1).forEach((to, corner) => {
+      const from = corners[corner];
+      const long = Math.hypot(to[0] - from[0], to[1] - from[1]);
+      // At a right angle to the front, towards the coop.
+      const [backX, backZ] = [(to[1] - from[1]) / long * Math.sign(to[0]), Math.abs(to[0] - from[0]) / long];
+      const count = Math.round(long / 0.8);
+      for (let i = 0; i < count; i++) {
+        const along = (i + 0.6) / count;
+        const [w, d] = [0.62 + rand() * 0.2, 0.5 + rand() * 0.12];
+        const x = THREE.MathUtils.lerp(from[0], to[0], along) - backX * d;
+        heap(x, THREE.MathUtils.lerp(from[1], to[1], along) + backZ * d, w, 0.34 + rand() * 0.2, d);
+      }
+    });
+  }
+  // The gate is snowed in.
+  const [gateLeft, gateZ] = fence.gate.from;
+  for (let i = 0; i < 4; i++) heap(gateLeft + 0.1 + i * 0.63, gateZ - 0.12 + rand() * 0.1, 0.55, 0.32 + rand() * 0.16, 0.34, 1);
+  // And so is the back of the truck.
+  const { x: [left, right], z: [, front] } = truckDrift;
+  for (let i = 0; i < 7; i++) heap(left + 0.7 + (i / 6) * (right - left - 0.9), front - 0.75 - rand() * 0.2, 1.05, 0.62 + rand() * 0.3, 0.8, 1);
+
+  const colors = heaps.map(({ shape, shade }) => {
+    shape.setAttribute('color', new THREE.BufferAttribute(new Float32Array(shape.getAttribute('position').count * 3).fill(shade), 3));
+    return shape;
+  });
+  const cotton = card(palette.farSnow);
+  cotton.vertexColors = true;
+  const mesh = new THREE.Mesh(mergeGeometries(colors), cotton);
+  mesh.receiveShadow = true;
+  return new THREE.Group().add(mesh);
+}
+
+/** Lamplight that falls out of the open door, so she can see from the yard where home is. */
+function doorlight(): THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> {
+  const [near, far, reach, columns, rows] = [0.5, 1.7, 7.5, 10, 16];
+  const shape = new THREE.PlaneGeometry(1, 1, columns, rows);
+  const points = shape.getAttribute('position');
+  const colors = new Float32Array(points.count * 4);
+  const amber = new THREE.Color(palette.haze);
+  for (let i = 0; i < points.count; i++) {
+    const [across, along] = [points.getX(i) * 2, 0.5 - points.getY(i)];
+    const x = across * THREE.MathUtils.lerp(near, far, along);
+    const z = -farm.step.depth - along * reach;
+    points.setXYZ(i, x, snowHeight(x, z) + 0.02, z);
+    const strength = (1 - along) ** 1.5 * (1 - THREE.MathUtils.smoothstep(Math.abs(across), 0.35, 1));
+    colors.set([amber.r, amber.g, amber.b, strength], i * 4);
+  }
+  shape.setAttribute('color', new THREE.BufferAttribute(colors, 4));
+  const light = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  return new THREE.Mesh(shape, light);
 }
 
 function step(rand: () => number): THREE.Group {
@@ -400,20 +449,29 @@ function sky(rand: () => number): THREE.Group {
   return group;
 }
 
-/** Everything beyond the coop door, with the middle of the doorway as its origin. Nothing here casts a shadow but the step. */
-export function buildFarmView(): THREE.Group {
+export interface Farm {
+  /** Its origin is the middle of the doorway. */
+  group: THREE.Group;
+  /** Lets the coop's light out over the snow. 0 is a shut door, 1 a wide open one. */
+  openDoor(amount: number): void;
+}
+
+/** Everything beyond the coop door. Nothing here casts a shadow but the step. */
+export function buildFarmView(): Farm {
   const rand = random(83);
   const group = new THREE.Group();
   const pile = new Pile();
   fence(pile, rand);
   woodpile(pile.at(farm.woodpile.at, farm.woodpile.turn), rand);
   truck(pile.at(farm.truck.at, farm.truck.turn));
-  house(pile.at(farm.house.at, farm.house.turn, 0.1));
+  house(pile.at(farm.house.at, farm.house.turn, farm.house.sunk));
   barn(pile.at(farm.barn.at, farm.barn.turn, 0.35));
   elevator(pile.at(farm.elevator.at, farm.elevator.turn, 0.6));
   scarecrow(pile.at(farm.scarecrow.at));
   for (const { at, height, seed } of farm.trees) tree(pile, at, height, random(seed));
   group.add(pile.build(), snowfield(), stubble(rand), sparkle(rand), step(rand), drifts(rand), sky(rand));
+  const spill = doorlight();
+  group.add(spill);
 
   // One small window, far off. Somebody is still up.
   const [x, z] = farm.elevator.at;
@@ -423,5 +481,5 @@ export function buildFarmView(): THREE.Group {
   haze.position.copy(lit.position);
   haze.position.z += 0.3;
   group.add(lit, haze);
-  return group;
+  return { group, openDoor: (amount) => (spill.material.opacity = 0.42 * amount) };
 }

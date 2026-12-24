@@ -1,4 +1,4 @@
-import { Color, MathUtils, Vector3 } from 'three/webgpu';
+import { Color, MathUtils, type Vector3 } from 'three/webgpu';
 import { palette } from '../light/palette';
 import type { Spot } from './collide';
 
@@ -26,7 +26,7 @@ export interface Doorway {
   z: number;
 }
 
-/** Brings the camera down to hen height to look out of a door, and takes it back when she comes in. */
+/** Brings the camera down to hen height to look out of a door, and takes it back up when she comes in. */
 export class Outlook {
   private progress = 0;
   /** True from the door's first opening until she walks away from it. */
@@ -55,14 +55,14 @@ export class Outlook {
     return MathUtils.smootherstep(this.progress, 0, 1);
   }
 
-  /** The shot for this moment, somewhere between the usual one and the doorway. */
-  blend(usual: Shot, aspect: number): Shot {
-    const { amount, doorway: { x, z } } = this;
+  /** The shot for this moment, somewhere between the usual one and `outside`, the one out of doors. */
+  blend(usual: Shot, outside: Pick<Shot, 'position' | 'target'>, aspect: number): Shot {
+    const { amount } = this;
     if (amount === 0) return usual;
     const fov = Math.max(FOV, MathUtils.radToDeg(2 * Math.atan(HALF_WIDE / aspect)));
     return {
-      position: usual.position.clone().lerp(new Vector3(x, 1.36, z + 0.48), amount),
-      target: usual.target.clone().lerp(new Vector3(x + 0.05, 1.5, z - 9), amount),
+      position: usual.position.clone().lerp(outside.position, amount),
+      target: usual.target.clone().lerp(outside.target, amount),
       fov: MathUtils.lerp(usual.fov, fov, amount),
       fog: {
         near: MathUtils.lerp(usual.fog.near, 9, amount), far: MathUtils.lerp(usual.fog.far, 95, amount),

@@ -58,6 +58,25 @@ never need to be told what to do.
 
 If time runs short, cut title screen polish (2.3) first, then 2.10, then 2.15.
 
+## Stage 3, first half: Chapter 2, the Stubble
+
+Starts once Stage 2 has passed. The story and the rules are in "Chapter 2, step by step" in [GAME.md](GAME.md).
+
+| # | Task (what you see) | Needs |
+| --- | --- | --- |
+| 3.1 | The Owl crossing in plain shapes, on a test page: the rule, the shadow, the warning. **You decide if stopping and starting is fun.** If it isn't, the rest of this table changes | Stage 2 |
+| 3.2 | Saving, so a reload doesn't lose two chapters | Stage 2 |
+| 3.3 | Hold Peck to scratch, and snow that can be dug. A quick tap still pecks; with a full beak it now puts things down when the button is let go | 3.1 |
+| 3.4 | The field as a place of its own, and the way under the gate | 3.1, 3.3 |
+| 3.5 | The Owl as a puppet: flight, voice and manners | 3.1 |
+| 3.6 | The trail under the snow, and corn bundles to wait behind | 3.4, 3.5 |
+| 3.7 | Light running through the ice ditch | 3.4 |
+| 3.8 | The scarecrow, the pie tins and the Owl's bedtime | 3.5, 3.7 |
+| 3.9 | The stub, the round dent, Wick's hints and the way out to the creek | 3.8 |
+| 3.10 | The first tall tale, as shadow puppets on the coop wall | 2.13, 3.9 |
+
+The music can start from Tiptoe, in the songbook. The painted egg and the sledding game come after the crossing is fun.
+
 ## Later stages: story threads to remember
 
 Not tasks yet. See "The threads underneath" in [GAME.md](GAME.md).

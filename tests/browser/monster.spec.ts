@@ -28,7 +28,7 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await page.evaluate(() => window.__game!.stand(3, -3.1, 3.1));
     await peck();
     await stand(0, -3.4, 2.7);
-    expect((await state()).wick).toMatchObject({ state: 'hiding', words: ['Psst. Red hen.', 'There’s a monster out here.'] });
+    expect((await state()).wick).toMatchObject({ state: 'hiding', words: ['Psst! No closer, red hen!', 'It’s a monster. It has hands.'] });
     await photograph('psst');
     await stand(3.5, -6.1, 2.2);
     const close = (await state()).monster.size;

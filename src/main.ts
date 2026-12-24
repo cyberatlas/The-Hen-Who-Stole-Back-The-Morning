@@ -156,6 +156,7 @@ async function start(): Promise<void> {
 
   // The game opens on both of them, because he is about to crow. Tests start on Maude.
   const attention = new Attention(params.opening ? 1 : 0);
+  const interest = new Attention();
   const stage = { x: layout.reginald.position[0], z: layout.reginald.position[2] };
   const follow = new Follow(attention.between(maude.motion.spot, stage), 0.55, layout.view);
   let distance = 1;
@@ -180,6 +181,11 @@ async function start(): Promise<void> {
     camera.position.copy(shot.position);
     camera.fov = shot.fov;
     camera.updateProjectionMatrix();
+    // It turns a little towards the bedsheet, or an upright screen would cut the monster in half.
+    const her = maude.motion.spot;
+    const seen = interest.between(her, yard.washing.middle);
+    shot.target.x += (seen.x - her.x) * outlook.amount;
+    shot.target.z += (seen.z - her.z) * outlook.amount;
     camera.lookAt(shot.target);
     Object.assign(room.scene.fog as THREE.Fog, shot.fog);
     // Up the screen stays up the screen, wherever the camera has turned to.
@@ -268,6 +274,7 @@ async function start(): Promise<void> {
     cue.update(step);
     const showing = reginald.performing || cue.waiting || (invitation?.waiting ?? false);
     attention.turn(showing, step);
+    interest.turn(yard.washing.worthALook(maude.motion.spot) && !trail.looksHome, step);
     // The silence after his crow is the joke, so the music waits for him to finish.
     // It does the same for Soot, who has been asked to speak up and won't.
     band.update(showing || yard.soot.talking, warmth.value);

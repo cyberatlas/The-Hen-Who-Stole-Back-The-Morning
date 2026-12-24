@@ -146,6 +146,16 @@ export class Washing implements Fixture {
     return false;
   }
 
+  /** The middle of the sheet, in the world. */
+  get middle(): Spot {
+    return placedAt({ x: errand.washing.sheet.x, z: 0 }, this.at, errand.washing.turn);
+  }
+
+  /** True while the monster is up and she is on the side where it shows. */
+  worthALook(from: Spot): boolean {
+    return !this.unmasked && this.seen && seenFrom(from, this.at, errand.washing.turn).z > 0;
+  }
+
   /** Whether anything can be made out by the light there is. */
   get seen(): boolean {
     return this.thrown.light > DIM;

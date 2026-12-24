@@ -127,7 +127,7 @@ describe('Wick', () => {
   it('calls from his sock, and helps a player who is stuck', () => {
     const { said, run, go } = visit();
     run(1);
-    expect(said).toContain('Psst. Red hen.');
+    expect(said).toContain(wickLines.psst[0].lines[0]);
     run(8);
     go(atTheRake);
     run(30);

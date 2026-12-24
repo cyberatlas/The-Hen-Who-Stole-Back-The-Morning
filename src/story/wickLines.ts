@@ -3,10 +3,7 @@ import type { CardText } from './performance';
 /** What Wick has to say. He is very small, very sure of himself, and easily startled. */
 export const wickLines = {
   /** From inside the sock, the first time a light comes near. */
-  psst: [
-    { lines: ['Psst. Red hen.', 'There’s a monster out here.'] },
-    { lines: ['Don’t bring that light closer.', 'It has hands.'] },
-  ],
+  psst: [{ lines: ['Psst! No closer, red hen!', 'It’s a monster. It has hands.'] }],
   bigger: [{ lines: ['It got BIGGER!', 'Why did it get bigger?'], loud: true }],
   smaller: [{ lines: ['Oh. It went small again.', 'Maybe it’s shy.'] }],
   /** She has reached for it while it fills the sheet. */

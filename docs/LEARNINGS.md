@@ -96,6 +96,8 @@ What worked, what didn't, and prompts worth reusing.
 - A hop on the run lands with the thumb still pushing. Give the player a third of a second on top before a push at the edge means "down", or every running hop bounces straight off.
 - When two branches meet, look for what neither could have: a hop had no sound, because the branch with hops had no footsteps and the branch with footsteps had no hops.
 - A sound that comes with every step must sit well under the music. The footsteps were halved after the first play with both together. Judge the loudness of a sound in the whole mix, not on its own page.
+- Straight-cut card turns a person into a stick figure. The first scarecrow was a flat coat and a box for a head. Stuffed cloth that sags between its strings, straw at every opening and patches with stitches made him somebody. The fold shading is painted into his corners, so he is still one mesh.
+- The moon stands behind the field, so everything there faces us from its dark side. Anything with a face needs paler colours than it seems to: the scarecrow is twice as pale in the yard as he will be beside a lantern (`buildScarecrow(pale)`).
 
 ## Prompts: before and after
 

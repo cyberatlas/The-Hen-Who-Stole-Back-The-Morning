@@ -10,13 +10,17 @@ export function playsAt({ sections, beatsPerBar, beatsPerMinute }: Tune, player:
   return sections[section % sections.length].includes(player);
 }
 
-/** Where each player gives up as it gets colder, and where they are back at full strength. */
+/**
+ * Where each player gives up as it gets colder, and where they are back at full
+ * strength. Out in the yard with the lantern beside her, Maude's warmth settles near
+ * 0.6, and that should still be the whole band.
+ */
 const COMFORT: Record<Exclude<Player, 'box'>, [gone: number, full: number]> = {
-  sack: [0.6, 0.9],
-  scoop: [0.6, 0.9],
-  broom: [0.6, 0.9],
-  strings: [0.35, 0.65],
-  bass: [0.08, 0.4],
+  sack: [0.38, 0.58],
+  scoop: [0.38, 0.58],
+  broom: [0.38, 0.58],
+  strings: [0.22, 0.42],
+  bass: [0.06, 0.26],
 };
 
 function rise(value: number, [from, to]: [number, number]): number {
@@ -31,5 +35,5 @@ function rise(value: number, [from, to]: [number, number]): number {
  */
 export function level(player: Player, playing: boolean, warmth: number): number {
   if (player !== 'box') return playing ? rise(warmth, COMFORT[player]) : 0;
-  return playing ? 1 : 1 - rise(warmth, [0.1, 0.5]);
+  return playing ? 1 : 1 - rise(warmth, [0.1, 0.35]);
 }

@@ -3,7 +3,8 @@ import { placedAt, type Spot } from '../../core/collide';
 import { halo } from '../../light/glow';
 import { palette } from '../../light/palette';
 import type { Prop } from '../../puppet/prop';
-import { card } from '../craft';
+import { blanket, type Line } from './blanket';
+import { cottonSnow } from './cotton';
 import { snowHeight } from './ground';
 import { errand, farm } from './layout';
 
@@ -73,15 +74,12 @@ export class Hood {
   }
 }
 
-/** Soft snow, the shape of a loaf that hasn't risen. */
+/** Laid like the rest of the truck's snow, measured from the middle of the hood so it can melt towards it. */
 function heap(): THREE.Mesh {
-  const shape = new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2);
-  const points = shape.getAttribute('position');
-  for (let i = 0; i < points.count; i++) {
-    const [x, y, z] = [points.getX(i), points.getY(i), points.getZ(i)];
-    const lump = 1 + 0.07 * Math.sin(x * 6 + 1) * Math.cos(z * 5) + 0.05 * Math.sin(z * 9 + x * 4);
-    points.setXYZ(i, x * lump * 0.62, y * lump * 0.17, z * lump * 0.42);
-  }
-  shape.computeVertexNormals();
-  return new THREE.Mesh(shape, card(palette.farSnow));
+  const { x, y } = errand.hood;
+  const line: Line = [[-1.95, 1.31], [-1.7, 1.38], [-1.1, 1.45], [-0.8, 1.46]];
+  const shape = blanket(line, { depth: 0.86, thick: 0.13, round: 0.18, seed: 22 }).translate(-x, -y, 0);
+  // As pale as the rest of the snow that lies on things.
+  shape.setAttribute('color', new THREE.BufferAttribute(new Float32Array(shape.getAttribute('position').count * 3).fill(1.4), 3));
+  return new THREE.Mesh(shape, cottonSnow());
 }

@@ -71,6 +71,11 @@ What worked, what didn't, and prompts worth reusing.
 - A loop of 44 seconds sounds samey soon. Letting players join and drop out by section makes it over two minutes long without writing a new note.
 - Change the tune a moment after Maude has changed place, not at the threshold, or it flips back and forth while she stands in the doorway.
 - `npx playwright test` by itself tests the last build. Run `npm run build` first, or the tests pass on old code.
+- Repeating the paper grain more often makes snow into carpet, and dark patches make it mud. What says cotton is pale: soft tufts with blurred creases, and loose fibres lying in wisps. The early tries failed on contrast, not on detail.
+- Without real shadows, things float. A dark patch that fades out over half a unit to a unit is enough to ground a house. Too faint is the usual mistake.
+- Something that should be made of the ground must be the ground. Drifts laid on top looked like stones, even in the right colour. Pushing up the sheet of snow itself leaves no seam.
+- A rounded lip that hangs unevenly over the edge does more for snow on a roof than the lumps on top. Keep the board underneath a little smaller, or it cuts through.
+- Compare from fixed spots with the same test tools each time: `window.__game.stand` puts Maude and the camera back exactly.
 
 ## Prompts: before and after
 

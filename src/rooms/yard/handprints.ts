@@ -5,7 +5,7 @@ import { palette } from '../../light/palette';
 import { seeded } from '../../puppet/craft';
 import { Stepper } from '../../puppet/stepper';
 import { card, rod } from '../craft';
-import { snowHeight } from './ground';
+import { snowTop } from './ground';
 import { errand } from './layout';
 
 /** Seconds after the lamp catches before the first print shows, and between one and the next. */
@@ -52,7 +52,7 @@ function trail(): Print[] {
       const [x, z] = [x0 + (dx * left) / long - (dz / long) * 0.1 * side, z0 + (dz * left) / long + (dx / long) * 0.1 * side];
       side = -side;
       if (z < gate.from && z > gate.to) continue;
-      prints.push({ at: new THREE.Vector3(x, snowHeight(x, z) + 0.04, z), turn: Math.atan2(-dx, -dz) + side * 0.12 });
+      prints.push({ at: new THREE.Vector3(x, snowTop(x, z) + 0.04, z), turn: Math.atan2(-dx, -dz) + side * 0.12 });
     }
     left -= long;
   }
@@ -95,7 +95,7 @@ export class Handprints {
     this.flecks = new THREE.InstancedMesh(scrap, gold, this.spots.length);
     for (const mesh of [this.hands, this.flecks]) mesh.frustumCulled = false;
     const [x, z] = errand.stub;
-    this.stub.position.set(x, snowHeight(x, z) + 0.05, z);
+    this.stub.position.set(x, snowTop(x, z) + 0.05, z);
     this.stub.scale.setScalar(0.001);
     this.group.add(this.hands, this.flecks, this.stub);
     this.show();

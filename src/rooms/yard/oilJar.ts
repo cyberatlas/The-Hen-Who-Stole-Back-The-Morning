@@ -4,7 +4,7 @@ import { halo } from '../../light/glow';
 import { palette } from '../../light/palette';
 import { Prop } from '../../puppet/prop';
 import { card, rod } from '../craft';
-import { snowHeight } from './ground';
+import { snowTop } from './ground';
 import { errand, farm } from './layout';
 
 /** From the top of the wire handle to the base. */
@@ -33,7 +33,7 @@ export class OilJar {
     const { woodpile } = farm;
     const at = placedAt(errand.jar.behindWoodpile, { x: woodpile.at[0], z: woodpile.at[1] }, woodpile.turn);
     this.build();
-    this.group.position.set(doorway.x + at.x, snowHeight(at.x, at.z) + JAR_HEIGHT, doorway.z + at.z);
+    this.group.position.set(doorway.x + at.x, snowTop(at.x, at.z) + JAR_HEIGHT, doorway.z + at.z);
     this.group.rotation.y = errand.jar.turn;
     this.scenery.add(this.gloom);
     this.scenery.position.set(doorway.x, 0, doorway.z);
@@ -121,7 +121,7 @@ function shadow(): THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> {
   for (let i = 0; i < points.count; i++) {
     const [px, py] = [points.getX(i), points.getY(i)];
     const at = placedAt({ x: x + px * halfWidth, z: z - py * halfDepth }, { x: woodpile.at[0], z: woodpile.at[1] }, woodpile.turn);
-    points.setXYZ(i, at.x, snowHeight(at.x, at.z) + 0.025, at.z);
+    points.setXYZ(i, at.x, snowTop(at.x, at.z) + 0.025, at.z);
     colors.set([ink.r, ink.g, ink.b, 0.8 * (1 - THREE.MathUtils.smoothstep(Math.hypot(px, py), 0.25, 1))], i * 4);
   }
   shape.setAttribute('color', new THREE.BufferAttribute(colors, 4));

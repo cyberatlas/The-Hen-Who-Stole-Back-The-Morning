@@ -18,6 +18,8 @@ export const farm = {
   },
   fence: {
     height: 1.05,
+    /** About how far apart the posts stand. */
+    gap: 1.35,
     runs: [
       [[-9.5, -4.2], [-9.5, -15.9]],
       [[-2.7, -17.1], [-1, -17.1]],

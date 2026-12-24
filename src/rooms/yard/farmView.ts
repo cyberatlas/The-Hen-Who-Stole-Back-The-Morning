@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { halo } from '../../light/glow';
 import { palette } from '../../light/palette';
 import { box, card, random, uneven } from '../craft';
+import { contactShadows } from './contact';
 import { cottonSnow, layCotton } from './cotton';
 import { snowHeight } from './ground';
 import { farm, type FarPlace } from './layout';
@@ -69,7 +70,7 @@ function fence(pile: Pile, rand: () => number): void {
   };
   for (const [from, to] of runs) {
     const [dx, dz] = [to[0] - from[0], to[1] - from[1]];
-    const gaps = Math.round(Math.hypot(dx, dz) / 1.35);
+    const gaps = Math.round(Math.hypot(dx, dz) / farm.fence.gap);
     const gap = Math.hypot(dx, dz) / gaps;
     const turn = -Math.atan2(dz, dx);
     for (let i = 0; i <= gaps; i++) {
@@ -214,7 +215,7 @@ function elevator({ box: piece, cut }: Glue): void {
   cut(palette.farSnow, [[-1.05, 9.5], [1.05, 9.5], [0, 10.3]], 2, [0, 0, -1]);
   for (const side of [-1, 1]) piece(palette.farSnow, [1.35, 0.14, 3.1], [side * 1.3, 7.2, 0], [0, 0, -side * 0.87]);
   // The drive shed at its foot, and the long chute.
-  piece(palette.farWood, [2.6, 2.4, 2.4], [2.9, 1.2, 0.3]);
+  piece(palette.farWood, [2.6, 3.8, 2.4], [2.9, 0.5, 0.3]);
   piece(palette.farSnow, [2.9, 0.16, 2.7], [2.9, 2.5, 0.3], [0, 0, -0.12]);
   piece(palette.farWood, [0.28, 6.4, 0.28], [-2.5, 4.7, 0.4], [0, 0, -0.38]);
 }
@@ -466,14 +467,14 @@ export function buildFarmView(): Farm {
   const group = new THREE.Group();
   const pile = new Pile();
   fence(pile, rand);
-  woodpile(pile.at(farm.woodpile.at, farm.woodpile.turn), rand);
-  truck(pile.at(farm.truck.at, farm.truck.turn));
+  woodpile(pile.at(farm.woodpile.at, farm.woodpile.turn, 0.05), rand);
+  truck(pile.at(farm.truck.at, farm.truck.turn, 0.05));
   house(pile.at(farm.house.at, farm.house.turn, farm.house.sunk));
   barn(pile.at(farm.barn.at, farm.barn.turn, 0.35));
   elevator(pile.at(farm.elevator.at, farm.elevator.turn, 0.6));
   scarecrow(pile.at(farm.scarecrow.at));
   for (const { at, height, seed } of farm.trees) tree(pile, at, height, random(seed));
-  group.add(pile.build(), snowfield(), stubble(rand), sparkle(rand), step(rand), drifts(rand), sky(rand));
+  group.add(pile.build(), snowfield(), contactShadows(), stubble(rand), sparkle(rand), step(rand), drifts(rand), sky(rand));
   const spill = doorlight();
   group.add(spill);
 

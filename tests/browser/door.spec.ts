@@ -53,6 +53,19 @@ for (const [name, width, height] of [
       await touch(walking ? 'touchMove' : 'touchEnd', others);
     };
 
+    // Coarse pictures while she walks, or a slow test machine takes minutes. Sharp ones to look at.
+    // The odd pixel makes the page notice.
+    const draw = (how: 'coarse' | 'sharp') =>
+      cdp.send('Emulation.setDeviceMetricsOverride', { width, height: how === 'sharp' ? height : height - 1, deviceScaleFactor: how === 'sharp' ? 1 : 0.3, mobile: true });
+    const photograph = async (what: string) => {
+      await draw('sharp');
+      const { frame } = await state(page);
+      await page.waitForFunction((from) => window.__game!.state().frame > from + 1, frame, { timeout: 40_000 });
+      await page.screenshot({ path: `screenshots/door-${what}-${name}.png` });
+      await draw('coarse');
+    };
+    await draw('coarse');
+
     // To the lantern, and peck without letting go of the walk.
     await walk(1, -0.05);
     await until('maude.x > 2.5');
@@ -68,7 +81,7 @@ for (const [name, width, height] of [
     await peck();
     await until('maude.balking');
     await expect(page.locator('.noise')).toBeVisible();
-    await page.screenshot({ path: `screenshots/door-clonk-${name}.png` });
+    await photograph('clonk');
     expect((await state(page)).maude.holding).toBe('lantern');
     expect((await state(page)).door.angle).toBe(0);
     await until('!maude.balking');
@@ -78,8 +91,7 @@ for (const [name, width, height] of [
     expect((await state(page)).lantern.intensity).toBeGreaterThan(0);
     await peck();
     await until('door.open && door.outlook === 1');
-    await page.waitForTimeout(1500);
-    await page.screenshot({ path: `screenshots/door-farm-${name}.png` });
+    await photograph('farm');
 
     // Take the light along, and go out.
     await peck();
@@ -91,8 +103,7 @@ for (const [name, width, height] of [
     await until('maude.z < -5.4');
     await stop();
     await until('door.outlook === 1');
-    await page.waitForTimeout(1500);
-    await page.screenshot({ path: `screenshots/door-step-${name}.png` });
+    await photograph('step');
 
     expect(await page.evaluate(() => window.visualViewport!.scale)).toBe(1);
     // And back into the warm.

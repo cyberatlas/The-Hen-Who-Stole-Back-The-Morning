@@ -55,6 +55,9 @@ What worked, what didn't, and prompts worth reusing.
 - Build a view like a stage: the ground rises towards the back and far things are small and close. From hen height flat ground shows only a thin strip.
 - Paper grain on snow looks like waves on water when its fibres run across the view. Run them away from the camera.
 - Fog the colour of the night sky makes far things vanish. A slightly paler fog keeps the barn and the hill readable while they stay dark.
+- Something seen for the first time is built at that moment, and the game waits for it. Draw every new view once while loading. Test machines hardly show the difference, so ask the person on the iPad.
+- An edge of the world needs something in the way. Maude stopped at the end of the step for no visible reason, which looked like a fault. A bank of snow says it.
+- Straight-cut card is fine for a barn, but not for things near the camera. The truck needed curved sides and rounded edges.
 
 ## Prompts: before and after
 

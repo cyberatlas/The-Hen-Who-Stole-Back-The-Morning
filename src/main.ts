@@ -136,6 +136,17 @@ async function start(): Promise<void> {
     card.place(((speech.x + 1) / 2) * canvas.clientWidth, ((1 - speech.y) / 2) * canvas.clientHeight, shake - 0.012);
   }
 
+  // Draw everything once, seen or not. Otherwise the farm's first picture is made
+  // while the door swings, and the game stops to wait for it.
+  placeCamera();
+  const unseen: THREE.Object3D[] = [];
+  room.scene.traverse((object) => {
+    if (object.frustumCulled) unseen.push(object);
+    object.frustumCulled = false;
+  });
+  renderer.render(room.scene, camera);
+  for (const object of unseen) object.frustumCulled = true;
+
   let doorShut = true;
   let tick = 0;
   let frame = 0;

@@ -13,7 +13,7 @@ export const farm = {
   step: { width: 1.3, depth: 2.75 },
   fence: { z: -12.5, from: -13, to: 14, gate: [-1.3, 1.1] as [number, number], height: 1.05 },
   woodpile: { at: [-3.7, -9.4] as FarPlace, turn: 0.35 },
-  truck: { at: [4.1, -10.6] as FarPlace, turn: -0.42 },
+  truck: { at: [4.0, -10.8] as FarPlace, turn: 0.45 },
   house: { at: [-6.1, -20] as FarPlace, turn: 0.22 },
   barn: { at: [8.2, -29] as FarPlace, turn: -0.2 },
   /** Mr. Tallow's. The only light left burning. */

@@ -39,8 +39,11 @@ class Pile {
     };
     return {
       box: (color: number, [w, h, d]: number[], at: number[], turned?: number[]) => glue(color, cardBox(w, h, d), at, turned),
-      rod: (color: number, length: number, radius: number, at: number[], turned?: number[]) =>
-        glue(color, new THREE.CylinderGeometry(radius * 0.8, radius, length, 7), at, turned),
+      rod: (color: number, length: number, radius: number, at: number[], turned?: number[], sides = 7) =>
+        glue(color, new THREE.CylinderGeometry(radius * (sides > 7 ? 0.96 : 0.8), radius, length, sides), at, turned),
+      /** Thick card with rounded edges, `depth` wide in all and centred on z. */
+      bend: (color: number, outline: THREE.Shape, depth: number, round: number, z = 0) =>
+        glue(color, new THREE.ExtrudeGeometry(outline, { depth: depth - round * 2 + 0.001, bevelThickness: round, bevelSize: round, bevelSegments: 3, curveSegments: 14 }), [0, 0, z - depth / 2 + round]),
       cut: (color: number, points: [number, number][], depth: number, at: number[], turned?: number[]) =>
         glue(color, new THREE.ExtrudeGeometry(new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y))), { depth, bevelEnabled: false }), at, turned),
     };
@@ -89,28 +92,63 @@ function woodpile({ rod, box: piece }: Glue, rand: () => number): void {
   for (let row = 0; row < 4; row++) {
     for (let i = 0; i < 7 - row; i++) {
       const color = rand() < 0.5 ? palette.farBark : palette.farWood;
-      rod(color, 1.0 + rand() * 0.15, 0.17, [(i - (6 - row) / 2) * 0.33, 0.16 + row * 0.28, (rand() - 0.5) * 0.12], [Math.PI / 2, 0, 0]);
+      rod(color, 1.0 + rand() * 0.15, 0.17, [(i - (6 - row) / 2) * 0.33, 0.16 + row * 0.28, (rand() - 0.5) * 0.12], [Math.PI / 2, 0, 0], 12);
     }
   }
   piece(palette.farSnow, [1.5, 0.1, 0.95], [0, 1.24, 0], [0, 0, 0.03]);
 }
 
-function truck({ box: piece, rod, cut }: Glue): void {
-  // Side on, nose to the left, sunk to its axles.
-  cut(palette.truckTeal, [
-    [-2.1, 0.45], [-2.15, 1.1], [-0.95, 1.25], [-0.62, 2.0], [0.55, 2.02], [0.62, 1.2], [2.2, 1.2], [2.2, 0.45],
-  ], 1.5, [0, 0, -0.75]);
-  piece(palette.darkWindow, [0.85, 0.52, 0.03], [-0.02, 1.62, 0.76]);
-  piece(palette.farWood, [1.6, 0.42, 0.04], [1.4, 0.92, 0.77]);
-  for (const x of [-1.35, 1.35]) {
-    rod(palette.shade, 0.3, 0.46, [x, 0.36, 0.66], [Math.PI / 2, 0, 0]);
-    rod(palette.pin, 0.32, 0.17, [x, 0.36, 0.67], [Math.PI / 2, 0, 0]);
+/** A round-shouldered old pickup, side on, nose to the left. Card bent over ribs, so no edge is quite sharp. */
+function truck({ box: piece, rod, cut, bend }: Glue): void {
+  const paint = palette.truckTeal;
+  const nose = new THREE.Shape().moveTo(-2.05, 0.5).lineTo(-2.12, 0.92).quadraticCurveTo(-2.12, 1.24, -1.72, 1.29).quadraticCurveTo(-1.1, 1.36, -0.6, 1.36).lineTo(-0.6, 0.5);
+  bend(paint, nose, 0.86, 0.11);
+  const cab = new THREE.Shape().moveTo(-0.72, 0.5).lineTo(-0.72, 1.3).quadraticCurveTo(-0.62, 2.02, -0.16, 2.06).lineTo(0.3, 2.06).quadraticCurveTo(0.68, 2.03, 0.68, 1.66).lineTo(0.68, 0.5);
+  bend(paint, cab, 1.24, 0.09);
+  const pane = new THREE.Shape().moveTo(-0.48, 1.34).quadraticCurveTo(-0.42, 1.86, -0.14, 1.88).lineTo(0.28, 1.88).quadraticCurveTo(0.48, 1.86, 0.48, 1.64).lineTo(0.48, 1.34);
+  bend(palette.darkWindow, pane, 1.44, 0.012);
+  // The windscreen, in two halves.
+  for (const z of [-0.29, 0.29]) piece(palette.darkWindow, [0.03, 0.46, 0.46], [-0.77, 1.62, z], [0, 0, -0.24]);
+  // The door's edges and handle.
+  for (const x of [-0.55, 0.55]) piece(palette.farRoof, [0.022, 0.72, 0.01], [x, 0.92, 0.715]);
+  rod(palette.pin, 0.17, 0.022, [0.38, 1.16, 0.735], [0, 0, Math.PI / 2]);
+
+  // Slatted sides on the bed.
+  piece(palette.farWood, [1.62, 0.1, 1.4], [1.53, 0.6, 0]);
+  for (const z of [-0.7, 0.7]) {
+    for (const y of [0.76, 0.96, 1.16]) piece(palette.farWood, [1.6, 0.15, 0.05], [1.53, y, z]);
+    for (const x of [0.82, 1.52, 2.24]) piece(palette.farRoof, [0.08, 0.66, 0.06], [x, 0.94, z * 1.05]);
   }
-  rod(palette.paperMoon, 0.08, 0.15, [-2.15, 0.88, 0.5], [0, 0, Math.PI / 2]);
-  piece(palette.pin, [0.1, 0.13, 1.6], [-2.2, 0.55, 0]);
-  piece(palette.farSnow, [1.2, 0.1, 1.5], [-0.03, 2.05, 0], [0, 0, 0.02]);
-  piece(palette.farSnow, [1.5, 0.12, 1.3], [1.4, 1.24, 0]);
-  piece(palette.farSnow, [1.05, 0.09, 1.4], [-1.55, 1.21, 0], [0, 0, 0.12]);
+  for (const y of [0.76, 0.96, 1.16]) piece(palette.farWood, [0.05, 0.15, 1.4], [2.3, y, 0]);
+
+  for (const side of [-1, 1]) {
+    for (const x of [-1.42, 1.5]) {
+      const arch = new THREE.Shape().absarc(x, 0.42, 0.66, -0.15, Math.PI + 0.15, false).absarc(x, 0.42, 0.5, Math.PI + 0.15, -0.15, true);
+      bend(paint, arch, 0.3, 0.05, side * 0.68);
+      rod(palette.shade, 0.24, 0.45, [x, 0.4, side * 0.7], [Math.PI / 2, 0, 0], 28);
+      rod(palette.pin, 0.26, 0.2, [x, 0.4, side * 0.71], [Math.PI / 2, 0, 0], 20);
+      rod(palette.farRoof, 0.28, 0.07, [x, 0.4, side * 0.72], [Math.PI / 2, 0, 0], 14);
+    }
+    piece(paint, [1.7, 0.07, 0.26], [0.03, 0.42, side * 0.7]);
+    // Headlights like round eyes, both out.
+    rod(paint, 0.3, 0.16, [-1.96, 1.05, side * 0.6], [0, 0, Math.PI / 2], 20);
+    rod(palette.paperMoon, 0.04, 0.13, [-2.12, 1.05, side * 0.6], [0, 0, Math.PI / 2], 20);
+  }
+  // A grille with a mouthful of slats, and a bumper.
+  piece(palette.darkWindow, [0.04, 0.5, 0.62], [-2.22, 0.88, 0]);
+  for (let i = 0; i < 6; i++) piece(palette.pin, [0.05, 0.5, 0.035], [-2.25, 0.88, (i - 2.5) * 0.11]);
+  rod(palette.pin, 1.65, 0.075, [-2.32, 0.5, 0], [Math.PI / 2, 0, 0], 12);
+
+  // Snow has settled in soft heaps.
+  const heap = (from: number, to: number, y: number, high: number, depth: number, lean = 0) => {
+    const middle = (from + to) / 2;
+    const top = new THREE.Shape().moveTo(from, y).quadraticCurveTo(from, y + high, middle, y + high).quadraticCurveTo(to, y + high + lean, to, y + lean);
+    bend(palette.farSnow, top, depth, 0.05);
+  };
+  heap(-0.42, 0.55, 2.13, 0.09, 1.1);
+  heap(-1.95, -0.85, 1.38, 0.09, 0.7, 0.06);
+  heap(0.88, 2.2, 1.0, 0.42, 1.2);
+  cut(palette.farWood, [[1.2, 1.2], [1.28, 1.18], [1.7, 1.85], [1.62, 1.9]], 0.06, [0, 0, 0.2]);
 }
 
 function house({ box: piece, cut, rod }: Glue): void {
@@ -269,7 +307,7 @@ function drifts(rand: () => number): THREE.Group {
   cotton.color.multiplyScalar(0.7);
   const { width, depth } = farm.step;
   const heap = (x: number, z: number, w: number, h: number, d: number) => {
-    const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 3), cotton);
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), cotton);
     const points = mesh.geometry.getAttribute('position');
     for (let i = 0; i < points.count; i++) {
       const [px, py, pz] = [points.getX(i), points.getY(i), points.getZ(i)];
@@ -285,8 +323,10 @@ function drifts(rand: () => number): THREE.Group {
   for (const side of [-1, 1]) {
     for (let i = 0; i < 4; i++) heap(side * (width / 2 + 0.3 + rand() * 0.2), -0.35 - i * 0.55, 0.42 + rand() * 0.15, 0.2 + rand() * 0.14, 0.45);
   }
-  heap(-0.4, -depth - 0.3, 0.75, 0.34, 0.36);
-  heap(0.45, -depth - 0.38, 0.8, 0.28, 0.4);
+  // Up to her chest at the end, so it is plain why she stops there.
+  heap(-0.62, -depth - 0.2, 0.7, 0.6, 0.42);
+  heap(0.1, -depth - 0.34, 0.75, 0.68, 0.45);
+  heap(0.75, -depth - 0.2, 0.65, 0.56, 0.4);
   return group;
 }
 

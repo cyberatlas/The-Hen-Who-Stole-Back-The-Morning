@@ -39,8 +39,31 @@ export function card(color: number): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({ color, map: grain, roughness: 0.95, metalness: 0 });
 }
 
+/** One sheet of paper grain on a board, in units. Pulled out along the board, or it looks like tweed and not like balsa. */
+const GRAIN = { along: 4, over: 1.1 };
+
+/**
+ * Lays the paper grain on a box at one size, however big the box is, with its fibres
+ * running along each side as they would in a board. `offset` slides the sheet, so that
+ * boards side by side don't match.
+ */
+export function layGrain(shape: THREE.BufferGeometry, [w, h, d]: [number, number, number], offset = 0): void {
+  const uv = shape.getAttribute('uv');
+  // Four corners to a side: right, left, top, bottom, front, back.
+  const sides = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  for (let i = 0; i < 24; i++) {
+    const [across, up] = sides[Math.floor(i / 4)];
+    // The corners by their order, not by their old places on the sheet, so this can be done twice.
+    const [x, y] = [(i % 2) * across, i % 4 < 2 ? up : 0];
+    const [along, over] = across >= up ? [x, y] : [y, x];
+    uv.setXY(i, along / GRAIN.along + offset, over / GRAIN.over + offset * 0.61);
+  }
+}
+
 export function box(w: number, h: number, d: number, material: THREE.Material): THREE.Mesh {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  const shape = new THREE.BoxGeometry(w, h, d);
+  layGrain(shape, [w, h, d]);
+  const mesh = new THREE.Mesh(shape, material);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   return mesh;

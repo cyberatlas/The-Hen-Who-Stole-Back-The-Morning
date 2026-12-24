@@ -78,6 +78,7 @@ What worked, what didn't, and prompts worth reusing.
 - Something that should be made of the ground must be the ground. Drifts laid on top looked like stones, even in the right colour. Pushing up the sheet of snow itself leaves no seam.
 - A rounded lip that hangs unevenly over the edge does more for snow on a roof than the lumps on top. Keep the board underneath a little smaller, or it cuts through.
 - Compare from fixed spots with the same test tools each time: `window.__game.stand` puts Maude and the camera back exactly.
+- Lay the grain on boards by their size, not one sheet to a side, or a long board smears it. The right size alone still looked like tweed. Wood needs fibres that run along the board, about four times longer than they are wide.
 - A thing that is "too dark to see" must really be gone until it is lit, and the peck must not find it either. A darker patch on the snow is enough of a hint that there is something to look for.
 - When she puts something down to free her beak, give the next peck a longer reach for what she freed it for. Otherwise she takes the lantern straight back.
 - Someone who answers every peck stops her from ever putting the lantern down beside them. Soot answers each thing once, until she has gone away and come back.

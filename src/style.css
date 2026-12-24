@@ -78,6 +78,29 @@ body {
   font-weight: bold;
 }
 
+/* Asks for the first tap. Fingers go through it, to the game. */
+.invitation {
+  position: fixed;
+  left: 50%;
+  bottom: 22%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 14px 26px;
+  background: none; /* the paper is drawn in src/core/paper.ts */
+  color: #f7eee8;
+  font: bold clamp(20px, 2.2vmax, 27px) / 1.2 Georgia, serif;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgb(15 10 25 / 90%);
+  pointer-events: none;
+}
+
+/* On a phone held sideways, lower, so it stays off Maude. */
+@media (max-height: 500px) {
+  .invitation {
+    bottom: 8%;
+  }
+}
+
 /* The thumb stick: a stitched felt ring with a button in it. */
 .stick {
   position: fixed;

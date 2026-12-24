@@ -5,6 +5,9 @@ declare global {
   }
 }
 
+/** Samples a second. The browser fits them to whatever the device uses. */
+const RATE = 44100;
+
 /**
  * Sound made in code. Browsers keep a page silent until the first tap or key
  * press, so nothing here makes a noise, or any error, before that.
@@ -65,17 +68,23 @@ export class Sound {
     this.play(name, make);
   }
 
-  /** Plays a sound, making its samples the first time. Says whether it could be heard. */
-  play(name: string, make: (rate: number) => Float32Array<ArrayBuffer>): boolean {
-    const { context } = this;
-    if (!context || !this.awake) return false;
+  /** Makes a sound ahead of time, so that nothing has to load when it is wanted. */
+  prepare(name: string, make: (rate: number) => Float32Array<ArrayBuffer>): AudioBuffer {
     let buffer = this.made.get(name);
     if (!buffer) {
-      const samples = make(context.sampleRate);
-      buffer = context.createBuffer(1, samples.length, context.sampleRate);
+      const samples = make(RATE);
+      buffer = new AudioBuffer({ length: samples.length, sampleRate: RATE });
       buffer.copyToChannel(samples, 0);
       this.made.set(name, buffer);
     }
+    return buffer;
+  }
+
+  /** Plays a sound. Says whether it could be heard. */
+  play(name: string, make: (rate: number) => Float32Array<ArrayBuffer>): boolean {
+    const { context } = this;
+    if (!context || !this.awake) return false;
+    const buffer = this.prepare(name, make);
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.connect(context.destination);

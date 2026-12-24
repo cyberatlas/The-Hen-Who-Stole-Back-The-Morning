@@ -38,6 +38,7 @@ export class Reginald {
       const name = sounds[id];
       if (name && sound.play(...this.sing(name))) this.heard += 1;
     });
+    for (const name of ['crow', 'crowLouder', 'mutter', 'cluck'] as const) sound.prepare(...this.sing(name));
     this.show();
   }
 

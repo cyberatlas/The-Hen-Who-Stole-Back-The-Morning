@@ -105,3 +105,31 @@ test.describe('on a touch screen', () => {
     await page.waitForFunction(() => window.__game!.state().reginald.heard === 1, undefined, { timeout: 60_000 });
   });
 });
+
+for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820, 1180], ['phone', 390, 844], ['phone-sideways', 844, 390]] as const) {
+  test(`the opening waits for a tap, ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => {
+      const real = window.matchMedia.bind(window);
+      window.matchMedia = (query) => (query === '(pointer: coarse)' ? real('all') : real(query));
+    });
+    await page.goto('/?debug=1');
+    await expect(page.locator('#debug')).toContainText('Sound waits for a tap', { timeout: 60_000 });
+    // Longer than he used to wait before crowing at nobody.
+    await page.waitForTimeout(4000);
+    await expect(page.locator('.invitation')).toHaveText('Tap to begin');
+    await expect(page.locator('.card')).toBeHidden();
+    await page.screenshot({ path: `screenshots/opening-${name}.png` });
+  });
+}
+
+test('his very first crow can be heard', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 250 });
+  await page.goto('/?debug=1');
+  await expect(page.locator('#debug')).toContainText('Sound waits for a tap', { timeout: 60_000 });
+  await page.mouse.click(340, 230);
+  await expect(page.locator('.invitation')).toHaveCount(0);
+  await expect(page.locator('.card')).toHaveText('Cock-a-doodle-doo!', { timeout: 60_000 });
+  // The second crow comes more than four seconds later, so this one is the first.
+  await expect(page.locator('#debug')).toContainText('1 played', { timeout: 3000 });
+});

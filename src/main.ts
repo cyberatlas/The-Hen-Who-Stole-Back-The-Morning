@@ -7,6 +7,8 @@ import { Input } from './core/input';
 import { frameSeconds } from './core/loop';
 import { readParams } from './core/params';
 import { keepPageStill } from './core/still';
+import { Cue } from './core/cue';
+import { Invitation } from './core/opening';
 import { onTap } from './core/tap';
 import { paperBehind } from './core/paper';
 import { PeckButton } from './core/peckButton';
@@ -24,9 +26,6 @@ import { PaperCard } from './story/card';
 const FOV = 30;
 /** Three-quarter view: turned to one side and looking down. */
 const VIEW = new THREE.Vector3(0.62, 0.72, 1).normalize();
-
-/** How long Reginald gathers himself after the room appears. */
-const CROW_AFTER = 2;
 
 /** How much around Maude stays on screen, in units: about two hens each way. */
 const CLOSE = { halfWidth: 2.7, halfHeight: 2.3 };
@@ -91,11 +90,14 @@ async function start(): Promise<void> {
   resize();
   new ResizeObserver(resize).observe(canvas);
 
+  const cue = new Cue(sound, () => reginald.crow());
+  // Tests start him themselves.
+  const invitation = params.test ? null : new Invitation(sound, () => cue.ask());
   // Tap him to see it again. Talking to him with a peck will replace this.
   onTap(canvas, ({ x, y }) => {
     const ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2((x / canvas.clientWidth) * 2 - 1, 1 - (y / canvas.clientHeight) * 2), camera);
-    if (reginald.isUnder(ray)) reginald.crow();
+    if (reginald.isUnder(ray)) cue.ask();
   });
 
   const speech = new THREE.Vector3();
@@ -113,12 +115,12 @@ async function start(): Promise<void> {
   let previous = performance.now();
   renderer.setAnimationLoop((now: number) => {
     const step = frameSeconds(now, previous);
-    // Tests start him themselves.
-    if (!params.test && seconds < CROW_AFTER && seconds + step >= CROW_AFTER) reginald.crow();
     seconds += step;
     previous = now;
     maude.update(input.push(), step, input.takePeck());
-    attention.turn(reginald.performing || (!params.test && seconds < CROW_AFTER), step);
+    invitation?.update();
+    cue.update(step);
+    attention.turn(reginald.performing || cue.waiting || (invitation?.waiting ?? false), step);
     follow.update(attention.between(maude.motion.spot, stage), maude.motion.velocity, step);
     camera.position.copy(VIEW).multiplyScalar(distance).add(follow.target);
     camera.lookAt(follow.target);

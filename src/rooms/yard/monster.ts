@@ -60,14 +60,30 @@ function contains(points: Outline, x: number, y: number): boolean {
   return inside;
 }
 
-/** The part of the rake's own plane that the shadow's picture covers. */
+/** The side of a hen, looking towards +x. Her shadow is simpler than she is. */
+const hen: Outline[] = [
+  [
+    [-0.34, 0.3], [-0.5, 0.46], [-0.64, 0.66], [-0.6, 0.76], [-0.5, 0.76], [-0.4, 0.68], [-0.26, 0.58], [-0.06, 0.54], [0.12, 0.6], [0.2, 0.74],
+    [0.24, 0.87], [0.32, 0.93], [0.41, 0.91], [0.46, 0.85], [0.6, 0.79], [0.47, 0.76], [0.45, 0.66], [0.42, 0.5], [0.36, 0.34], [0.22, 0.22], [0, 0.17], [-0.2, 0.2],
+  ],
+  [[0.22, 0.88], [0.19, 0.99], [0.26, 0.96], [0.28, 1.06], [0.33, 0.98], [0.38, 1.05], [0.4, 0.96], [0.44, 0.98], [0.42, 0.88]],
+  ...[-0.08, 0.08].flatMap((x): Outline[] => [[[x - 0.018, -0.1], [x + 0.018, -0.1], [x + 0.018, 0.24], [x - 0.018, 0.24]], [[x - 0.03, 0], [x + 0.13, 0], [x + 0.13, 0.025], [x - 0.03, 0.03]]]),
+];
+
+/** The part of a thing's own upright plane that its shadow's picture covers. */
 export const picture = { width: 1.6, height: 1.6, bottom: -0.08 };
 
-/** White where light gets past the monster and black where it doesn't, so it can be laid over a glow. */
 export function monsterShadow(): THREE.DataTexture {
+  return shadowPicture((x, y) => (contains(sack, x, y) && !holes.some((hole) => contains(hole, x, y))) || [handle, bar, ...tines, ...gloves].some((part) => contains(part, x, y)));
+}
+
+export function henShadow(): THREE.DataTexture {
+  return shadowPicture((x, y) => hen.some((part) => contains(part, x, y)));
+}
+
+/** White where light gets past and black where it doesn't, so it can be laid over a glow. */
+function shadowPicture(dark: (x: number, y: number) => boolean): THREE.DataTexture {
   const size = 144;
-  const parts = [handle, bar, ...tines, ...gloves];
-  const dark = (x: number, y: number) => (contains(sack, x, y) && !holes.some((hole) => contains(hole, x, y))) || parts.some((part) => contains(part, x, y));
   const cover = new Float32Array(size * size);
   for (let row = 0; row < size; row++) {
     for (let column = 0; column < size; column++) {
@@ -88,7 +104,6 @@ export function monsterShadow(): THREE.DataTexture {
       data.fill(Math.round(255 * (1 - sum / 9)), at, at + 3);
     }
   }
-  // Below the picture the handle goes on into the snow, but outside it there must be nothing.
   const texture = new THREE.DataTexture(data, size, size);
   texture.magFilter = texture.minFilter = THREE.LinearFilter;
   texture.matrixAutoUpdate = false;

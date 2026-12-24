@@ -90,8 +90,8 @@ export interface GameState {
     /** The words on his card. */
     words: string[];
   };
-  /** The shadow on the bedsheet: how many times bigger than the rake it is, or 0 without one. */
-  monster: { size: number; unmasked: boolean };
+  /** The shadow on the bedsheet: how many times bigger than the rake it is, or 0 without one. `hen` is the same for Maude's own. */
+  monster: { size: number; unmasked: boolean; hen: number; giant: boolean };
   wick: { state: string; words: string[]; x: number; z: number };
 }
 

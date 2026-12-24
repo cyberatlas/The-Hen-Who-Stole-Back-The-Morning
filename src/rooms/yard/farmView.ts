@@ -296,8 +296,8 @@ const spread = (from: number, to: number, count: number) => Array.from({ length:
 function snowfield(): THREE.Mesh {
   const { width } = farm.sky;
   // Fine squares in the yard, where she walks, and wide ones beyond it.
-  const across = [...spread(-width / 2, -12, 24), ...spread(-12, 12, 150), ...spread(12, width / 2, 24), width / 2];
-  const away = [...spread(-76, -20, 40), ...spread(-20, 0, 125), 0];
+  const across = [...spread(-width / 2, -14, 24), ...spread(-14, 14, 170), ...spread(14, width / 2, 24), width / 2];
+  const away = [...spread(-80, -23, 40), ...spread(-23, 0, 140), 0];
   const shape = new THREE.PlaneGeometry(1, 1, across.length - 1, away.length - 1);
   const points = shape.getAttribute('position');
   for (let i = 0; i < points.count; i++) {

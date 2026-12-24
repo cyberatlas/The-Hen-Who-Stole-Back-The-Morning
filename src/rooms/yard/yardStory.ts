@@ -16,6 +16,7 @@ import { Wick, type Errand } from './wick';
 /** What the yard needs to know about Maude and her lantern. */
 export interface Visit {
   maude: Spot;
+  heading?: number;
   holding: string | null;
   lantern: Prop;
 }
@@ -57,7 +58,7 @@ export class YardStory {
   }
 
   /** `flicker` is how bright a flame is at this moment. */
-  update({ maude, holding, lantern }: Visit, seconds: number, flicker = 1): void {
+  update({ maude, heading = 0, holding, lantern }: Visit, seconds: number, flicker = 1): void {
     const hasJar = holding === this.jar.prop.name;
     this.oilFound ||= hasJar;
     this.jar.update(lantern.spot, hasJar, seconds);
@@ -69,7 +70,7 @@ export class YardStory {
     const [x, z] = [maude.x - this.doorway.x, maude.z - this.doorway.z];
     this.atTheGate = this.lamp.lit && Math.abs(x - (left[0] + right[0]) / 2) < 1.8 && z < left[1] + 1.7;
     this.waterer.update(flicker);
-    this.washing.update(lantern, seconds, flicker);
+    this.washing.update(maude, heading, lantern, seconds, flicker, this.wick.settled);
     this.wick.update({ maude, lantern, washing: this.washing, errand: this.next(), quiet: this.soot.talking, outdoors: maude.z < this.doorway.z }, seconds);
     this.feel(maude, lantern);
   }
@@ -102,7 +103,7 @@ export class YardStory {
       || (this.hood.warm && from(this.hood.top) < warmWithin.hood)
       || (this.lamp.lit && from(this.lamp.spot) < warmWithin.lamp)
     );
-    this.air = { heated: inside || outdoors, lantern: from(lantern.spot) < warmWithin.lantern, sheltered: onPorch };
+    this.air = { heated: inside || outdoors, lantern: from(lantern.spot) < warmWithin.lantern, sheltered: onPorch || this.washing.shelters(she) };
     if (inside) this.lastWarm = { spot: { x: doorway.x, z: doorway.z + 1.3 }, heading: Math.PI };
     // Where she stood, so it is certainly a place where she can.
     else if (outdoors) this.lastWarm = { spot: { ...she }, heading: Math.PI };

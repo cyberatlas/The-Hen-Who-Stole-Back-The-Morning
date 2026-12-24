@@ -7,7 +7,7 @@ import { coopGround } from '../../src/rooms/coop/ground';
 import { layout } from '../../src/rooms/coop/layout';
 import { openYard } from '../../src/rooms/yard/ground';
 import { errand, farm } from '../../src/rooms/yard/layout';
-import { thrownFrom, TOO_BIG } from '../../src/rooms/yard/washing';
+import { GIANT, thrownFrom, TOO_BIG } from '../../src/rooms/yard/washing';
 import { YardStory } from '../../src/rooms/yard/yardStory';
 import { wickLines } from '../../src/story/wickLines';
 
@@ -33,7 +33,7 @@ function visit() {
   const run = (seconds: number) => {
     for (let i = 0; i < seconds * 60; i++) {
       maude.update({ x: 0, y: 0 }, FRAME);
-      yard.update({ maude: maude.motion.spot, holding: maude.holding, lantern: lantern.prop }, FRAME);
+      yard.update({ maude: maude.motion.spot, heading: maude.motion.heading, holding: maude.holding, lantern: lantern.prop }, FRAME);
       const words = yard.wick.words?.lines[0];
       if (words) said.add(words);
     }
@@ -52,6 +52,9 @@ function visit() {
 }
 
 const atTheRake = byTheLine(washing.rake.x, washing.rake.z + 0.75);
+/** Close to a lantern left at `wellBack`, and side on to the sheet. */
+const atTheLight = byTheLine(washing.rake.x, 2.5);
+const SIDE_ON = washing.turn + Math.PI / 2;
 const wellBack = byTheLine(washing.rake.x, 3.9);
 
 describe('the monster on the bedsheet', () => {
@@ -88,7 +91,7 @@ describe('the monster on the bedsheet', () => {
     go(atTheRake);
     peck();
     expect(yard.washing.unmasked).toBe(true);
-    expect(yard.wick.state).toBe('free');
+    expect(yard.wick.state).toBe('hiding');
     // The rake is out of her way, and there is nothing left to peck.
     expect(ground.solids.length).toBe(solids);
     run(2);
@@ -122,6 +125,9 @@ describe('Wick', () => {
     all.run(4);
     all.go(atTheRake);
     all.peck();
+    all.run(1);
+    all.go(atTheLight, SIDE_ON);
+    all.run(2);
     return all;
   }
   it('calls from his sock, and helps a player who is stuck', () => {
@@ -134,12 +140,43 @@ describe('Wick', () => {
     expect(said).toContain('It got BIGGER!');
     expect(said).toContain('It grows when the light’s close.');
   });
+  it('stays in his sock until Maude is a giant on the sheet', () => {
+    const { yard, said, run, go, peck } = visit();
+    go(wellBack);
+    peck();
+    go(atTheLight, SIDE_ON);
+    run(3);
+    // While the monster is up, her own shadow is no comfort.
+    expect(yard.washing.giant).toBe(false);
+    go(atTheRake);
+    peck();
+    run(28);
+    expect(yard.washing.hers.size).toBeLessThan(GIANT);
+    expect(yard.wick.state).toBe('hiding');
+    expect(said).toContain(wickLines.bigIdea[0].lines[0]);
+    go(atTheLight, SIDE_ON);
+    run(1.2);
+    expect(yard.washing.giant).toBe(true);
+    expect(yard.wick.words).toBe(wickLines.giant[0]);
+    expect(yard.wick.state).toBe('greeting');
+  });
+  it('introduces himself beside her, with the camera on the two of them', () => {
+    const { yard, maude, said, run } = freed();
+    run(6);
+    expect(yard.washing.onStage).toBe(true);
+    expect(said).toContain(wickLines.hello[0].lines[0]);
+    const { x, z } = yard.wick.group.position;
+    expect(Math.hypot(x - maude.motion.spot.x, z - maude.motion.spot.z)).toBeLessThan(0.9);
+    run(20);
+    expect(yard.wick.state).toBe('free');
+    expect(yard.washing.onStage).toBe(false);
+  });
   it('comes along with the lantern and says what is wrong with the porch', () => {
     const { yard, lantern, maude, said, run, peck, go } = freed();
     go(byTheLine(washing.rake.x, 4.2));
     run(20);
-    expect(said).toContain(wickLines.lamp[0].lines[0]);
-    expect(said).toContain('It’ll want oil, and a flame.');
+    expect(said).toContain(wickLines.hello[1].lines[0]);
+    expect(said).toContain(wickLines.wants[0].lines[0]);
     peck();
     expect(maude.holding).toBe('lantern');
     go({ x: door.x - 1, z: door.z - 6 }, Math.PI);
@@ -150,6 +187,7 @@ describe('Wick', () => {
   it('leans towards the porch first, and towards the truck once she has met Soot', () => {
     const { yard, lantern, run, peck, go } = freed();
     go(byTheLine(washing.rake.x, 4.2));
+    run(26);
     peck();
     /** Which way he leans on the whole, compared with the way to a place. */
     const leansTo = (goal: Spot) => {

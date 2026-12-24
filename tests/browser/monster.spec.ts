@@ -1,6 +1,15 @@
 import { expect, test } from '@playwright/test';
+import { placedAt } from '../../src/core/collide';
+import { errand } from '../../src/rooms/yard/layout';
 
 const DOOR = { x: 1.818, z: -4.09 };
+const { washing } = errand;
+/** A spot in front of the sheet, in the yard's measurements: along the line, and out from it. */
+function byTheLine(x: number, z: number): [number, number] {
+  const spot = placedAt({ x, z }, { x: washing.at[0], z: washing.at[1] }, washing.turn);
+  return [spot.x, spot.z];
+}
+const TO_SHEET = washing.turn + Math.PI;
 
 for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820, 1180], ['phone', 390, 844]] as const) {
   test(`the monster on the bedsheet can be unmasked, ${name}`, async ({ page }) => {
@@ -27,28 +36,36 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
 
     await page.evaluate(() => window.__game!.stand(3, -3.1, 3.1));
     await peck();
-    await stand(0, -3.4, 2.7);
+    await stand(1.6, -5.4, 2.4);
+    await photograph('from-afar');
+    await stand(...byTheLine(-0.35, 4.9), TO_SHEET);
     expect((await state()).wick).toMatchObject({ state: 'hiding', words: ['Psst! No closer, red hen!', 'It’s a monster. It has hands.'] });
-    await photograph('psst');
-    await stand(3.5, -6.1, 2.2);
-    const close = (await state()).monster.size;
-    expect(close).toBeGreaterThan(2.4);
+    await stand(...byTheLine(-0.6, 2.7), TO_SHEET);
+    await skip(3);
+    expect((await state()).monster.size).toBeGreaterThan(2);
     await photograph('big');
 
     // Left further back, the lantern makes it small.
-    await stand(1.8, -4.9, 2.6);
+    await stand(...byTheLine(-0.35, 3.9), TO_SHEET);
     await peck();
-    await stand(3.2, -6.4, 2.2);
+    await stand(...byTheLine(-0.5, 1.9), TO_SHEET);
     await skip(4);
-    expect((await state()).monster.size).toBeLessThan(1.6);
+    expect((await state()).monster.size).toBeLessThan(1.7);
     await photograph('small');
     await peck();
     expect((await state()).monster.unmasked).toBe(true);
     await photograph('gloves');
-    await stand(1.4, -5.4, 0.5);
-    await skip(4);
-    expect((await state()).wick.state).toBe('free');
+
+    // Now she is the giant, and he comes out to say who he is.
+    await stand(...byTheLine(-0.2, 2.45), washing.turn + Math.PI / 2);
+    await skip(1);
+    expect((await state()).monster).toMatchObject({ giant: true });
+    await photograph('giant');
+    await skip(7);
+    expect((await state()).wick).toMatchObject({ state: 'greeting', words: ['I’m Wick. I’m a moth.', 'I live at the porch lamp.'] });
     await photograph('wick');
+    await skip(12.5);
+    expect((await state()).wick.state).toBe('free');
     expect(problems).toEqual([]);
   });
 }

@@ -141,7 +141,7 @@ async function start(): Promise<void> {
   const tink = new NoiseCard(document.body, 'tink');
   const chapterEnd = new ChapterEnd(document.body);
   // From over the yard, with the lamp at the left and the gate at the right.
-  const glance = new Glance(new THREE.Vector3(doorway.x - 2.3, 4.1, doorway.z - 8.4), new THREE.Vector3(doorway.x - 2.6, 0.55, doorway.z - 16.6));
+  const glance = new Glance(new THREE.Vector3(doorway.x - 3.5, 4.1, doorway.z - 12), new THREE.Vector3(doorway.x - 3.8, 0.55, doorway.z - 20.2));
   const latchAt = new THREE.Vector3(latch.spot.x, layout.door.latchHeight + 0.35, latch.spot.z);
   const corner = document.createElement('div');
   corner.className = 'corner';
@@ -163,7 +163,6 @@ async function start(): Promise<void> {
 
   // The game opens on both of them, because he is about to crow. Tests start on Maude.
   const attention = new Attention(params.opening ? 1 : 0);
-  const interest = new Attention();
   const stage = { x: layout.reginald.position[0], z: layout.reginald.position[2] };
   const follow = new Follow(attention.between(maude.motion.spot, stage), 0.55, layout.view);
   const gossiping = new Attention(0, ROOST.reach);
@@ -198,11 +197,6 @@ async function start(): Promise<void> {
     camera.position.copy(shot.position);
     camera.fov = shot.fov;
     camera.updateProjectionMatrix();
-    // It turns a little towards the bedsheet, or an upright screen would cut the monster in half.
-    const her = maude.motion.spot;
-    const seen = interest.between(her, yard.washing.middle);
-    shot.target.x += (seen.x - her.x) * outlook.amount;
-    shot.target.z += (seen.z - her.z) * outlook.amount;
     camera.lookAt(shot.target);
     Object.assign(room.scene.fog as THREE.Fog, shot.fog);
     // Up the screen stays up the screen, wherever the camera has turned to.
@@ -291,7 +285,6 @@ async function start(): Promise<void> {
     cue.update(step);
     const showing = reginald.performing || cue.waiting || (invitation?.waiting ?? false);
     attention.turn(showing, step);
-    interest.turn(yard.washing.worthALook(maude.motion.spot) && !trail.looksHome, step);
     // The silence after his crow is the joke, so the music waits for him to finish.
     // It does the same for Soot, who has been asked to speak up and won't.
     // In Maude's old nest box there is nothing to play.
@@ -305,7 +298,7 @@ async function start(): Promise<void> {
     if (doorShut && latch.opened) outlook.reveal();
     doorShut = !latch.opened;
     room.farm.openDoor(latch.gap);
-    yard.update({ maude: maude.motion.spot, holding: maude.holding, lantern: room.lantern.prop }, step, params.test ? 1 : flicker(seconds * 1.1 + 80));
+    yard.update({ maude: maude.motion.spot, heading: maude.motion.heading, holding: maude.holding, lantern: room.lantern.prop }, step, params.test ? 1 : flicker(seconds * 1.1 + 80));
     if (!rescue.busy) warmth.update(yard.air, step);
     if (warmth.frozen) rescue.start();
     rescue.update(step);
@@ -323,7 +316,7 @@ async function start(): Promise<void> {
     glance.update(step);
     chapterEnd.update(yard.atTheGate, step);
     outlook.update(maude.motion.spot, step, trail.looksHome);
-    trail.update(maude.motion.spot, maude.motion.velocity, floorAt(maude.motion.spot), step, outlook.amount === 1 && glance.amount === 0 && !rescue.busy);
+    trail.update(maude.motion.spot, maude.motion.velocity, floorAt(maude.motion.spot), step, outlook.amount === 1 && glance.amount === 0 && !rescue.busy, yard.washing.onStage ? yard.washing.view : null);
     if (outlook.amount === 0) trail.faceFarm();
     // Not yet lifted off when the camera has only just begun to turn away from it.
     coopOutside.update(Math.cos(trail.turn) < 0.98, Math.min(1, (1 - outlook.amount) * 2.2));
@@ -396,7 +389,7 @@ async function start(): Promise<void> {
         warmth: warmth.value,
         rescues: rescue.times,
         yard: { oilSeen: yard.jar.seen, hood: yard.hood.warmth, soot: yard.soot.state, lamp: yard.lamp.lit ? 'lit' : yard.lamp.filled ? 'filled' : 'empty', prints: yard.prints.count, ended: chapterEnd.showing, words: yard.soot.words?.lines.slice() ?? [] },
-        monster: { size: yard.washing.thrown.size, unmasked: yard.washing.unmasked },
+        monster: { size: yard.washing.thrown.size, unmasked: yard.washing.unmasked, hen: yard.washing.hers.size, giant: yard.washing.giant },
         wick: { state: yard.wick.state, words: yard.wick.words?.lines.slice() ?? [], x: yard.wick.group.position.x, z: yard.wick.group.position.z },
       };
     };

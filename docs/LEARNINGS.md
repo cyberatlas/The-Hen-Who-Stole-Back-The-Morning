@@ -105,6 +105,9 @@ What worked, what didn't, and prompts worth reusing.
 - Seen head on from above, a sitting hen is a ball with a comb. Turn each one a different way and keep her beak up, and she has a face again.
 - Somebody high up needs the camera to look higher and stand back a little, or a card about Maude hangs over an empty wall.
 - Funny lines about the player belong to moments, not to a timer. The Aunties remark on each thing once, drop a remark that is six seconds late, and say nothing while the door opens on the farm.
+- A puzzle that sends her back and forth fights a camera that comes round behind her. In the person's recording it turned right round five times in twenty seconds. In front of such a puzzle the camera now stays put, like a camera at a stage (`stage` in `src/core/trail.ts`).
+- Somebody who explains himself must be in the picture while he does it. Wick used to talk from beside the lantern, which was behind the camera.
+- The best second half of a puzzle turns the first half round: what was too big and frightening is what you then have to become.
 
 ## Prompts: before and after
 

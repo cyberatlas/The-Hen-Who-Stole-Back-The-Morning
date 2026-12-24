@@ -10,10 +10,11 @@ import { wickLines, type WickTopic } from '../../story/wickLines';
 import { TOO_BIG, type Washing } from './washing';
 
 /** How near Maude comes before he whispers to her, and how near she must be for the rest. */
-const WHISPERS = 6.5;
+const WHISPERS = 8.5;
 const HEARS = 5;
 /** Seconds without getting anywhere before he helps. */
-const STUCK = 22;
+const STUCK = 16;
+const IDEA = 15;
 const NUDGES = 30;
 /** How far from the lantern he flies, and how far he leans towards what matters. */
 const CIRCLE = 0.27;
@@ -39,7 +40,7 @@ export interface Surroundings {
 
 /** What he says about each errand, and after how many seconds. Clues come soon, help comes late. */
 const remarks: Record<Errand['id'], [topic: WickTopic, after: number][]> = {
-  porch: [['sock', 8], ['nudgePorch', NUDGES]],
+  porch: [['holes', 7], ['sock', 9], ['nudgePorch', NUDGES]],
   soot: [['nudgeSoot', 14]],
   oil: [['nudgeOil', NUDGES]],
   lamp: [['hidden', 1]],
@@ -50,10 +51,12 @@ const remarks: Record<Errand['id'], [topic: WickTopic, after: number][]> = {
 /** Wick the moth. He hides in a sock until the monster is unmasked, and lives by the lantern ever after. */
 export class Wick {
   readonly group: THREE.Group;
-  state: 'hiding' | 'free' = 'hiding';
+  /** In the sock, with her as he introduces himself, or at home by the lantern. */
+  state: 'hiding' | 'greeting' | 'free' = 'hiding';
   private readonly moth = buildWick();
   private readonly stepper = new Stepper();
   private readonly talk: Talk;
+  private readonly begun = new Set<WickTopic>();
   private readonly told = new Set<WickTopic>();
   private readonly home: THREE.Vector3;
   private readonly at = new THREE.Vector3();
@@ -69,7 +72,7 @@ export class Wick {
   private scares = 0;
   private errand: Errand['id'] | null = null;
   private sinceTink = 100;
-  private lastCard: CardText | null = null;
+  private wasUnmasked = false;
 
   constructor(sock: THREE.Vector3, facing: number, mumble: () => void = () => {}) {
     this.home = sock.clone();
@@ -94,6 +97,11 @@ export class Wick {
     return this.stepper.pose;
   }
 
+  /** True once he has said who he is, and the two of them can go. */
+  get settled(): boolean {
+    return this.state === 'free' && (!this.talking || this.sinceTink > 1.5);
+  }
+
   /** Where his card hangs. */
   get speech(): THREE.Vector3 {
     return this.mouth.copy(this.at).add(UP);
@@ -109,14 +117,22 @@ export class Wick {
     this.waited += seconds;
     this.sinceTink += seconds;
     this.talk.update(seconds);
-    const { words } = this;
-    if (words && words !== this.lastCard && words === wickLines.tink[0]) this.sinceTink = 0;
-    this.lastCard = words;
+    // The sight of the flame is too much for him.
+    if (this.state === 'greeting' && this.words === wickLines.tink[0]) {
+      this.state = 'free';
+      this.sinceTink = 0;
+    }
     if (this.state === 'hiding') this.hide(around);
-    else this.help(around);
+    else if (this.state === 'free') this.help(around);
     this.fly(around, seconds);
     if (this.stepper.tick(seconds)) this.strike();
     this.group.position.copy(this.at);
+  }
+
+  /** True once the first card of a topic has come up, while its talk goes on. */
+  private said(topic: WickTopic): boolean {
+    if (this.words === wickLines[topic][0]) this.begun.add(topic);
+    return this.begun.has(topic);
   }
 
   private say(...topics: WickTopic[]): void {
@@ -128,16 +144,24 @@ export class Wick {
   }
 
   private hide({ maude, lantern, washing, quiet }: Surroundings): void {
-    if (washing.unmasked) {
-      this.state = 'free';
+    if (washing.giant) {
+      this.state = 'greeting';
       this.talk.hush();
-      this.say('unmasked', 'lamp', 'tink', 'wants');
+      this.say('giant', 'hello', 'tink', 'wants');
       return;
     }
     const away = Math.hypot(maude.x - washing.spot.x, maude.z - washing.spot.z);
     if (quiet || away > WHISPERS) return;
     const { told } = this;
     const { size } = washing.thrown;
+    if (washing.unmasked) {
+      if (!this.wasUnmasked) {
+        this.wasUnmasked = true;
+        this.talk.hush();
+        this.say('unmasked');
+      } else if (!this.talking && washing.seen && this.waited > (told.has('bigIdea') ? STUCK : IDEA)) this.say('bigIdea');
+      return;
+    }
     if (washing.scares > this.scares) {
       this.scares = washing.scares;
       this.talk.hush();
@@ -163,9 +187,10 @@ export class Wick {
     if (next) this.say(next[0]);
   }
 
-  private fly({ maude, lantern, errand }: Surroundings, seconds: number): void {
+  private fly({ maude, lantern, washing, errand }: Surroundings, seconds: number): void {
     const { at, target } = this;
-    if (this.state === 'hiding') {
+    // He takes a good look at her first.
+    if (this.state === 'hiding' || (this.state === 'greeting' && !this.said('hello'))) {
       at.copy(this.home);
       this.facing = this.heading;
       return;
@@ -181,6 +206,11 @@ export class Wick {
       gripHeight + 0.14 + 0.07 * Math.sin(this.seconds * 3.7) + 0.03 * Math.sin(this.seconds * 9),
       spot.z + Math.cos(round) * CIRCLE + dz * lean,
     );
+    // Beside her head, on the right of the picture, where the player is looking.
+    if (this.state === 'greeting') {
+      const out = 0.62 + 0.05 * Math.sin(round);
+      target.set(maude.x + Math.cos(washing.view) * out, this.rim - 0.85 + 0.06 * Math.sin(this.seconds * 3.7), maude.z - Math.sin(washing.view) * out);
+    }
     // Straight into the glass, and off it again.
     if (this.sinceTink < 0.18) target.set(spot.x, gripHeight - 0.3, spot.z);
     const before = at.clone();
@@ -197,7 +227,7 @@ export class Wick {
     const { moth, state } = this;
     const { pose } = this.stepper;
     const talks = this.words !== null && pose % 4 < 2;
-    if (state === 'hiding') {
+    if (state === 'hiding' || (state === 'greeting' && !this.said('hello'))) {
       // Only his face shows, and it goes down whenever he remembers the monster.
       const ducks = pose % 46 < 7;
       moth.root.rotation.set(-1.15, this.heading, 0, 'YXZ');

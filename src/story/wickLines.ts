@@ -12,14 +12,30 @@ export const wickLines = {
   /** The lantern stands far enough back. */
   ready: [{ lines: ['It’s only little, from there.', 'Go on. Poke it. I’ll watch.'] }],
   stuck: [{ lines: ['It grows when the light’s close.', 'Leave the light further back?'] }],
-  /** The rake lies in the snow. */
+  /** The rake lies in the snow. He stays where he is. */
   unmasked: [
     { lines: ['Gloves. On a rake.', 'I knew that.'] },
-    { lines: ['The eye holes were me.', 'I get peckish.'] },
+    { lines: ['I’m still not coming out.', 'The dark’s big, and I’m not.'] },
+    { lines: ['Have you got anything bigger?', 'On our side, I mean.'] },
   ],
-  lamp: [{ lines: ['You’re here about the porch lamp?', 'Thank goodness. It’s my good l—'] }],
-  tink: [{ lines: ['...lamp.'] }],
-  wants: [{ lines: ['It’ll want oil, and a flame.', 'You’ve got a flame.'] }],
+  bigIdea: [{ lines: ['Your shadow’s on there, too.', 'What if YOU stood by the light?'] }],
+  /** Maude fills the sheet. */
+  giant: [
+    { lines: ['That’s ENORMOUS!'], loud: true },
+    { lines: ['Oh. That’s you.', 'Good. Stay like that.'] },
+  ],
+  /** Who he is, and what he wants. He says it beside her, where she can see him. */
+  hello: [
+    { lines: ['I’m Wick. I’m a moth.', 'I live at the porch lamp.'] },
+    { lines: ['Tonight it just went out.', 'I flew till I hit a sock.'] },
+    { lines: ['I can’t light it. No matches.', 'No hands. But you’ve got a l—'] },
+  ],
+  tink: [{ lines: ['...lantern.'] }],
+  wants: [
+    { lines: ['The lamp wants oil, and a flame.', 'You bring them. I’ll point.'] },
+  ],
+  /** He never could keep a secret. */
+  holes: [{ lines: ['The eye holes were me.', 'I get peckish.'] }],
   /** The first of three clues to Pockets, who will give it back in Chapter 5. */
   sock: [{ lines: ['There were two socks up there.', 'Somebody took the good one.'] }],
   /** One nudge for each errand, for a player who has been wondering for a while. */

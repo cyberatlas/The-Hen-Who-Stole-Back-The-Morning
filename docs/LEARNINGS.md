@@ -60,6 +60,9 @@ What worked, what didn't, and prompts worth reusing.
 - Something seen for the first time is built at that moment, and the game waits for it. Draw every new view once while loading. Test machines hardly show the difference, so ask the person on the iPad.
 - An edge of the world needs something in the way. Maude stopped at the end of the step for no visible reason, which looked like a fault. A bank of snow says it.
 - Straight-cut card is fine for a barn, but not for things near the camera. The truck needed curved sides and rounded edges.
+- Something pale and round lying in straw is an egg, whatever it was meant to be, and in this story an egg is never a prop. The first doorknob looked exactly like one. Now it is faceted, blue and still on its plate with the keyhole.
+- The card that bounces light onto Maude is a real light near the floor. Anything standing under it gets a white spot, so it is held higher over furniture.
+- A hop on the run lands with the thumb still pushing. Give the player a third of a second on top before a push at the edge means "down", or every running hop bounces straight off.
 
 ## Prompts: before and after
 

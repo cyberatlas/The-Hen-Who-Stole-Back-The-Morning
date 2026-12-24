@@ -51,6 +51,21 @@ export interface SeatPlace {
   leap: number;
 }
 
+/** A wooden box standing upside down. */
+export interface CratePlace {
+  position: [number, number, number];
+  width: number;
+  height: number;
+  depth: number;
+}
+
+/** A pail or a doorknob: something round, seen from above. */
+export interface RoundPlace {
+  position: [number, number, number];
+  height: number;
+  radius: number;
+}
+
 export const layout = {
   floor: 8,
   lamp: [0.5, 2.35, 0.5] as [number, number, number],
@@ -78,6 +93,12 @@ export const layout = {
   nest: { position: [-1.2, 0.07, 0.75], radius: 0.6 } satisfies Nest as Nest,
   /** Maude on the potato in it, side on to the player. */
   seat: { heading: 1.35, sitting: 0.36, standing: 0.47, leap: 1.05 } satisfies SeatPlace as SeatPlace,
+  /** Things to hop onto, in the empty front of the room, out of the way to the door. */
+  crate: { position: [2.2, 0.07, 2.75], width: 1.15, height: 0.4, depth: 0.85 } satisfies CratePlace as CratePlace,
+  /** Upside down, a hop from the crate. */
+  pail: { position: [3.35, 0.07, 2.05], height: 0.56, radius: 0.32 } satisfies RoundPlace as RoundPlace,
+  /** Off some door or other. Maude is not giving it back. */
+  doorknob: { position: [-0.75, 0.07, 2.75], height: 0.32, radius: 0.19 } satisfies RoundPlace as RoundPlace,
   /** Reginald, side on to the player, crowing towards the dark beyond the open side. */
   reginald: { position: [0.7, 0.07, -2.3], turn: 1.6, height: 1.55, reel: { height: 0.4, radius: 0.42 } } satisfies RoosterPlace as RoosterPlace,
 };

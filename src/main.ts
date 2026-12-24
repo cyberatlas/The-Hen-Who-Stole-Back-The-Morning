@@ -12,7 +12,7 @@ import { Cue } from './core/cue';
 import { Invitation } from './core/opening';
 import { onTap } from './core/tap';
 import { paperBehind } from './core/paper';
-import { PeckButton } from './core/peckButton';
+import { RoundButton } from './core/roundButton';
 import { Beckon } from './core/beckon';
 import { Sound } from './core/sound';
 import { addSoundTag } from './core/soundTag';
@@ -65,9 +65,10 @@ async function start(): Promise<void> {
   const ground = coopGround();
   const latch = new Latch(room.door, layout.door, ground);
   const outlook = new Outlook({ x: layout.door.position[0], z: layout.door.position[2] });
-  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop], [latch]);
+  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop], [latch], ({ name }) => room.wobbles[name]?.rock());
   room.scene.add(maude.puppet.root, maude.bounce);
-  const peckButton = new PeckButton(document.body, () => input.peck());
+  const peckButton = new RoundButton(document.body, 'Peck', () => input.peck());
+  const hopButton = new RoundButton(document.body, 'Hop', () => input.hop());
   const beckon = new Beckon(document.body, room.lantern);
   const clonk = new NoiseCard(document.body, 'clonk');
   const latchAt = new THREE.Vector3(latch.spot.x, layout.door.latchHeight + 0.35, latch.spot.z);
@@ -80,7 +81,7 @@ async function start(): Promise<void> {
 
   if (params.opening) {
     const [x, , z] = layout.nest.position;
-    maude.sitOn({ ...layout.seat, spot: { x, z } }, () => room.potato.rock());
+    maude.sitOn({ ...layout.seat, spot: { x, z } }, () => room.wobbles.potato.rock());
   }
   const walkHint = params.opening ? new WalkHint(document.body) : null;
 
@@ -163,7 +164,8 @@ async function start(): Promise<void> {
   function play(step: number): void {
     seconds += step;
     maude.watch(reginald.performing ? { spot: stage, loud: reginald.words?.loud ?? false } : null);
-    maude.update(input.push(), step, input.takePeck());
+    const push = input.push();
+    maude.update(push, step, input.takePeck(), input.takeHop());
     invitation?.update();
     cue.update(step);
     attention.turn(reginald.performing || cue.waiting || (invitation?.waiting ?? false), step);
@@ -178,10 +180,11 @@ async function start(): Promise<void> {
     // The lantern has its own flame, so it never flickers in step with the lamp.
     room.lantern.flame.setLevel(params.test ? 1 : flicker(seconds * 1.3 + 40));
     reginald.update(step);
-    room.potato.update(step);
+    for (const wobble of Object.values(room.wobbles)) wobble.update(step);
     walkHint?.update(maude.free, maude.travelled, step);
     placeCard();
     peckButton.invite(maude.inReach !== null || maude.atFixture);
+    hopButton.invite(maude.hopInReach(push) !== null);
     beckon.update(maude, camera, step);
     clonk.update(latch.clonking, latchAt, camera);
   }

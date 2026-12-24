@@ -7,6 +7,24 @@ export interface Ground {
   /** The edges of the floor. */
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
   solids: Solid[];
+  /** What she may hop onto. Without it, nothing. */
+  perches?: Perch[];
+}
+
+/** Something low that would hold a hen. */
+export interface Perch {
+  name: string;
+  /** Its middle. */
+  x: number;
+  z: number;
+  /** How far above the floor her feet are on it. */
+  height: number;
+  /** How far from its middle hers may go. Nothing, on something small. */
+  top: { halfWidth: number; halfDepth: number };
+  /** Something round, with her feet this far above the floor as she sits on it. */
+  sitting?: number;
+  /** What keeps her out at floor level. The same object as in `solids`. */
+  solid: Solid;
 }
 
 export interface Spot {

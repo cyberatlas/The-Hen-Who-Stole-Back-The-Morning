@@ -47,6 +47,7 @@ export class Input {
   private readonly held = new Set<string>();
   private thumb: { id: number; x: number; y: number; push: Push } | null = null;
   private wantsPeck = false;
+  private wantsHop = false;
   private readonly ring = document.createElement('div');
   private readonly button = document.createElement('div');
 
@@ -62,6 +63,12 @@ export class Input {
         if (event.code !== 'KeyE' && event.target instanceof HTMLButtonElement) return;
         event.preventDefault();
         this.peck();
+      }
+      if (event.code === 'Space' && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        // On a button, the space bar presses that button instead.
+        if (event.target instanceof HTMLButtonElement) return;
+        event.preventDefault();
+        this.hop();
       }
       if (!(event.code in KEYS) || event.metaKey || event.ctrlKey || event.altKey) return;
       event.preventDefault();
@@ -113,6 +120,17 @@ export class Input {
     return wanted;
   }
 
+  hop(): void {
+    this.wantsHop = true;
+  }
+
+  /** True once for each press. */
+  takeHop(): boolean {
+    const wanted = this.wantsHop;
+    this.wantsHop = false;
+    return wanted;
+  }
+
   private dropThumb(): void {
     this.thumb = null;
     this.ring.hidden = true;
@@ -121,6 +139,7 @@ export class Input {
   private letGo(): void {
     this.held.clear();
     this.wantsPeck = false;
+    this.wantsHop = false;
     this.dropThumb();
   }
 }

@@ -25,6 +25,13 @@ export interface GameState {
     rising: string | null;
     /** True while she works out why something refused her. */
     balking: boolean;
+    /** How high her feet are. */
+    y: number;
+    /** The name of what she has hopped onto, or null on the floor. */
+    on: string | null;
+    airborne: boolean;
+    /** True once she has kept still on something round. */
+    sitting: boolean;
   };
   door: {
     /** True once she can walk through. */

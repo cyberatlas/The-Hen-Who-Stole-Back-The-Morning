@@ -140,8 +140,8 @@ A paper tag in the top left corner, labelled Controls, unfolds into a reminder a
 **Peck it, hop on it, sit on it.** The world should answer whatever a curious hen tries.
 
 - **Peck.** With an empty beak, anything within reach answers: a wobble, a tap, sometimes a line. Things that matter to the story always win over things that are only funny.
-- **Hop.** From Chapter 1, Space takes her onto anything that looks as if it would hold a hen and is no higher than she is: crates, logs, buckets, the potato. She can do it with the lantern in her beak. Flutter, from Chapter 3, adds the high places: roosts, fence posts, the truck’s roof. She can go back for the ones she couldn’t reach.
-- **Sit.** On something round, she settles by herself after about a second of keeping still. Moving gets her up at once. It has no button, and it never happens just because she stopped next to something.
+- **Hop.** From Chapter 1, Space takes her onto anything that looks as if it would hold a hen and is no higher than she is: crates, logs, buckets, the potato. She can do it with the lantern in her beak. With nothing to land on it is a small hop on the spot, or on the run. On top she can walk as far as the edge; pushing on for a moment takes her down, and so does another hop. Flutter, from Chapter 3, adds the high places: roosts, fence posts, the truck’s roof. She can go back for the ones she couldn’t reach.
+- **Sit.** On something round, she settles by herself after about a second of keeping still, shuffling round until the player can see her face. Left alone she nods off, unless she is holding the lantern. Moving gets her up at once. It has no button, and it never happens just because she stopped next to something.
 - **What a hop never does** is skip a puzzle. The levels say what can be stood on, and walls, Soot’s steps and closed doors stay closed.
 - **Friends and other creatures** can’t be stood on. They each have an opinion about the attempt.
 

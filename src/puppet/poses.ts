@@ -1,4 +1,5 @@
 import { seeded } from './craft';
+import type { Posture } from './broody';
 import type { JointName, Puppet } from './maude';
 import { WALK_SPEED } from './walk';
 
@@ -36,6 +37,8 @@ export interface Doing {
   peck: { aim: PeckAim; step: number } | null;
   /** Poses since something refused her because her beak was full, or null. */
   balk?: number | null;
+  /** What hopping or sitting adds. */
+  posture?: Partial<Posture> | null;
 }
 
 /** At the floorboards, at something standing on them, or up at a peg. */
@@ -115,7 +118,7 @@ const IDLE: Doing = { carrying: false, noticing: null, peck: null };
  * One pose of Maude's walk. `travelled` places her feet, `effort` is 0 standing
  * to 1 at full speed. The same inputs always give the same pose.
  */
-export function maudePose(pose: number, travelled: number, effort: number, { carrying, noticing, peck, balk }: Doing = IDLE): Pose {
+export function maudePose(pose: number, travelled: number, effort: number, { carrying, noticing, peck, balk, posture }: Doing = IDLE): Pose {
   const touch = seeded(pose * 7919 + 101);
   // The first numbers from neighbouring seeds are alike.
   for (let i = 0; i < 3; i++) touch();
@@ -148,27 +151,29 @@ export function maudePose(pose: number, travelled: number, effort: number, { car
   const carry = carrying ? (frame?.carry ?? 1) : 0;
   /** Her neck pumps less with something swinging from it. */
   const pump = bob * (1 - 0.5 * carry);
-  const wings = frame?.wings ?? puzzled?.wings ?? 0;
+  const { fold = 0, body = 0, roll = 0, neck = 0, head = 0, wings: spreadWings = 0, raise = 0, tail = 0, shut = false } = posture ?? {};
+  const wings = (frame?.wings ?? puzzled?.wings ?? 0) + spreadWings;
   return {
     spread: Math.abs(rightLeg.hip),
+    fold,
     lift: (0.02 * Math.abs(passing) * effort) + nudge(0.004),
     hop: frame?.hop ?? puzzled?.hop ?? 0,
-    eyesShut: puzzled ? puzzled.shut === true : !frame && (pose % 41 < 2 || pose % 97 === 50),
+    eyesShut: shut || (puzzled ? puzzled.shut === true : !frame && (pose % 41 < 2 || pose % 97 === 50)),
     turns: {
       hipRight: [rightLeg.hip, 0, 0], ankleRight: [rightLeg.ankle, 0, 0], footRight: [rightLeg.foot, 0, 0],
       hipLeft: [leftLeg.hip, 0, 0], ankleLeft: [leftLeg.ankle, 0, 0], footLeft: [leftLeg.foot, 0, 0],
       // She rocks onto whichever foot is on the ground, and leads with her chest.
-      body: [0.05 * effort + CARRY.body * carry + (frame?.body ?? 0) + nudge(0.012), -0.07 * right * effort, 0.1 * waddle + nudge(0.012)],
-      neck: [0.12 * effort + 0.24 * pump + CARRY.neck * carry + (frame?.neck ?? 0) + balkNeck + nudge(0.02), glance * 0.45, -0.06 * waddle],
+      body: [0.05 * effort + CARRY.body * carry + (frame?.body ?? 0) + body + nudge(0.012), -0.07 * right * effort, 0.1 * waddle + roll + nudge(0.012)],
+      neck: [0.12 * effort + 0.24 * pump + CARRY.neck * carry + (frame?.neck ?? 0) + balkNeck + neck + nudge(0.02), glance * 0.45, -0.06 * waddle],
       // The head stays level while the neck pumps under it.
-      head: [-0.12 * effort - 0.2 * pump + CARRY.head * carry + (frame?.head ?? 0) + balkHead + nudge(0.02), glance * 0.55 + balkYaw, -0.05 * waddle + balkTilt + nudge(0.02)],
+      head: [-0.12 * effort - 0.2 * pump + CARRY.head * carry + (frame?.head ?? 0) + balkHead + head + nudge(0.02), glance * 0.55 + balkYaw, -0.05 * waddle + balkTilt + nudge(0.02)],
       jaw: [CARRY.jaw * carry + (frame?.jaw ?? 0), 0, 0],
-      comb: [0, 0, -0.14 * waddle + nudge(0.05)],
-      wattleRight: [-0.35 * bob + nudge(0.06), 0, 0.12 * waddle],
-      wattleLeft: [-0.35 * bob + nudge(0.06), 0, 0.12 * waddle],
-      wingRight: [-0.05 * bob + nudge(0.015), 0, 0.09 * effort + 0.05 * waddle + wings],
-      wingLeft: [-0.05 * bob + nudge(0.015), 0, -0.09 * effort + 0.05 * waddle - wings],
-      tail: [-0.08 * bob + nudge(0.02), -0.14 * waddle, 0],
+      comb: [0, 0, -0.14 * waddle - roll * 1.5 + nudge(0.05)],
+      wattleRight: [-0.35 * bob + nudge(0.06), 0, 0.12 * waddle - roll],
+      wattleLeft: [-0.35 * bob + nudge(0.06), 0, 0.12 * waddle - roll],
+      wingRight: [raise - 0.05 * bob + nudge(0.015), -spreadWings * 0.3, 0.09 * effort + 0.05 * waddle + wings],
+      wingLeft: [raise - 0.05 * bob + nudge(0.015), spreadWings * 0.3, -0.09 * effort + 0.05 * waddle - wings],
+      tail: [tail - 0.08 * bob + nudge(0.02), -0.14 * waddle + roll, 0],
     },
   };
 }

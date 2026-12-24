@@ -1,11 +1,12 @@
 import * as THREE from 'three/webgpu';
 import { AHEAD, Beak, type Fixture, type Peck } from '../core/beak';
-import type { Ground, Solid } from '../core/collide';
+import type { Ground, Perch, Solid } from '../core/collide';
 import type { Push } from '../core/input';
 import type { GameState } from '../core/testMode';
 import { Broody, type Attraction, type Seat } from './broody';
 import { seeded, shiftGrain } from './craft';
 import { CHOSEN, designs } from './designs';
+import { Hopper } from './hop';
 import { buildMaudeForRoom, type Puppet } from './maude';
 import { BALK_POSES, effortAt, maudePose, PECK_LANDS, PECK_POSES, Poser, type PeckAim } from './poses';
 import type { Prop } from './prop';
@@ -27,6 +28,9 @@ const CLONK = { back: 0.16, strength: 4.2 };
 /** Then she turns to the player, a little to one side so the lantern shows, after this many poses. */
 const APPEAL = { after: 4, aside: 0.45 };
 
+/** How far from facing the camera she may settle down, in radians. */
+const SIDE_ON = 1.1;
+
 /** Maude in the game: her body changes pose 12 times a second, her position glides. */
 export class Hen {
   readonly puppet: Puppet;
@@ -46,6 +50,7 @@ export class Hen {
   private readonly standing = new Map<Prop, Solid>();
   private readonly grip = new THREE.Vector3();
   private hop = 0;
+  private readonly hopper: Hopper;
   /** While she sits on something, and until she has got up from it. */
   private broody: Broody | null = null;
 
@@ -55,10 +60,13 @@ export class Hen {
     private readonly up: { x: number; z: number },
     private readonly props: Prop[] = [],
     fixtures: Fixture[] = [],
+    /** Runs as she jumps off something she had hopped onto. */
+    left: (perch: Perch) => void = () => {},
   ) {
     this.puppet = buildMaudeForRoom(designs.find(({ id }) => id === CHOSEN)!);
     this.poser = new Poser(this.puppet);
     this.walker = new Walker(start, start.heading, ground, up);
+    this.hopper = new Hopper(this.walker, ground, left);
     this.beak = new Beak(props, fixtures);
     this.pose();
     this.place();
@@ -100,30 +108,40 @@ export class Hen {
     return this.walker.travelled;
   }
 
-  /** `wantsPeck` is true on the frame the player presses Peck. */
-  update(push: Push, seconds: number, wantsPeck = false): void {
+  /** `wantsPeck` and `wantsHop` are true on the frame the player presses the button. */
+  update(push: Push, seconds: number, wantsPeck = false, wantsHop = false): void {
     if (this.broody) {
-      this.broody.update(wantsPeck || Math.hypot(push.x, push.y) > 0.01, seconds);
+      this.broody.update(wantsPeck || wantsHop || Math.hypot(push.x, push.y) > 0.01, seconds);
       this.followBroody();
       if (!this.free) {
         push = { x: 0, y: 0 };
         wantsPeck = false;
+        wantsHop = false;
       }
     }
 
     // Once her beak has landed she is free to peck again.
-    if (wantsPeck && (!this.pecking || this.pecking.landed)) this.startPeck();
+    if (wantsPeck && !this.hopper.airborne && (!this.pecking || this.pecking.landed)) this.startPeck();
+    if (wantsHop) this.hopper.ask();
+    if (this.free && this.hopper.update(push, this.pecking !== null && !this.pecking.landed, seconds)) {
+      this.balkedAt = null;
+      this.pecking = null;
+      this.stepper.hurry();
+    }
+    this.holdOut();
     // Walking off is an answer too.
     if (Math.hypot(push.x, push.y) > 0.01) this.balkedAt = null;
 
     const target = this.pecking && !this.pecking.landed ? whereTo(this.pecking.peck) : null;
     if (target) this.walker.lunge(target.spot, AHEAD + (this.refused(this.pecking!.peck) ? CLONK.back : 0), seconds);
     // She plants her feet for a peck.
-    else if (this.free) this.walker.move(this.pecking && !this.pecking.landed ? { x: 0, y: 0 } : push, seconds);
+    else if (this.free && !this.hopper.carried) this.walker.move(this.pecking && !this.pecking.landed ? { x: 0, y: 0 } : push, seconds);
 
-    if (this.balkedAt !== null && this.stepper.pose - this.balkedAt >= APPEAL.after) {
+    if (this.balkedAt !== null && !this.hopper.carried && this.stepper.pose - this.balkedAt >= APPEAL.after) {
       this.walker.turnTo(Math.atan2(-this.up.x, -this.up.z) - APPEAL.aside, seconds);
     }
+
+    if (this.hopper.sitting) this.faceThePlayer(seconds);
 
     const newPose = this.stepper.tick(seconds);
     if (newPose) {
@@ -140,12 +158,17 @@ export class Hen {
 
   /** What a peck from here would pick up. What is hinted at is always what happens. */
   get inReach(): string | null {
-    return this.pecking || !this.free ? null : (this.beak.wouldTake(this.walker.spot)?.name ?? null);
+    return this.pecking || !this.free || this.hopper.airborne ? null : (this.beak.wouldTake(this.walker.spot)?.name ?? null);
   }
 
   /** True when a peck here would work something, such as the latch. */
   get atFixture(): boolean {
-    return !this.pecking && this.free && this.beak.fixtureInReach(this.walker.spot) !== null;
+    return !this.pecking && this.free && !this.hopper.airborne && this.beak.fixtureInReach(this.walker.spot) !== null;
+  }
+
+  /** What a hop from here, pushed this way, would take her onto. */
+  hopInReach(push: Push): string | null {
+    return this.free ? (this.hopper.inReach(push)?.name ?? null) : null;
   }
 
   get holding(): string | null {
@@ -165,6 +188,7 @@ export class Hen {
       x: spot.x, z: spot.z, heading, speed, pose: this.stepper.pose, drawn: { x, z },
       holding: this.holding, inReach: this.inReach, pecking: this.pecking !== null, balking: this.balkedAt !== null,
       rising: this.broody?.beat ?? null,
+      y: this.puppet.root.position.y, on: this.hopper.perch?.name ?? null, airborne: this.hopper.airborne, sitting: this.hopper.sitting,
     };
   }
 
@@ -182,7 +206,7 @@ export class Hen {
   private startPeck(): void {
     const { spot, heading } = this.walker;
     const peck = this.beak.choose(spot, heading, this.ground);
-    const height = whereTo(peck)?.height ?? 0;
+    const height = (whereTo(peck)?.height ?? 0) - this.hopper.level;
     const aim = height > 0.95 ? 'high' : height > 0.25 || peck.kind === 'putDown' ? 'low' : 'floor';
     this.balkedAt = null;
     this.stepper.hurry();
@@ -227,19 +251,27 @@ export class Hen {
       this.ground.solids.push(solid);
       this.standing.set(left, solid);
     }
-    this.walker.front = after ? { ahead: AHEAD, radius: after.radius } : null;
+    this.holdOut();
+  }
+
+  /** What she carries keeps her off walls. Up on something it hangs out over the edge instead. */
+  private holdOut(): void {
+    const { holding } = this.beak;
+    this.walker.front = holding && !this.hopper.perch && !this.hopper.carried ? { ahead: AHEAD, radius: holding.radius } : null;
   }
 
   private pose(): void {
     const { speed, travelled, heading } = this.walker;
+    const extra = this.hopper.posture(this.stepper.pose, this.beak.holding !== null);
     const pose = this.broody?.pose(this.stepper.pose) ?? maudePose(this.stepper.pose, travelled, effortAt(speed), {
       carrying: this.beak.holding !== null,
       noticing: this.noticing(),
+      posture: extra?.posture,
       balk: this.balkedAt === null ? null : this.stepper.pose - this.balkedAt,
       peck: this.pecking && { aim: this.pecking.aim, step: this.stepper.pose - this.pecking.startedAt },
     });
     this.poser.show(pose);
-    this.hop = pose.hop;
+    this.hop = pose.hop - (extra?.sink ?? 0);
     // Turning is part of the pose, so it steps.
     this.puppet.root.rotation.y = heading;
     // Standing still she is left alone, or she would seem to crawl with static.
@@ -255,10 +287,28 @@ export class Hen {
     return Math.abs(turn) < 2 ? Math.max(-NECK_TURN, Math.min(NECK_TURN, turn)) : null;
   }
 
+  /** Sits side on or better, turning as little as she can. With her back to the player, the joke is lost. */
+  private faceThePlayer(seconds: number): void {
+    const camera = Math.atan2(-this.up.x, -this.up.z);
+    const turned = turnBetween(camera, this.walker.heading);
+    if (Math.abs(turned) > SIDE_ON) this.walker.turnTo(camera + Math.sign(turned) * SIDE_ON, seconds);
+  }
+
+  /** Holds the card above what stands under it. Close to a surface, its light would burn a white spot. */
+  private liftOver(spot: { x: number; z: number }): number {
+    const near = 0.8;
+    return (this.ground.perches ?? []).reduce((lift, { x, z, height }) => {
+      const away = Math.max(0, Math.hypot(spot.x - x, spot.z - z) - 0.5);
+      return Math.max(lift, height * THREE.MathUtils.smoothstep(near - away, 0, near));
+    }, 0);
+  }
+
   private place(): void {
     const { x, z } = this.walker.spot;
-    this.puppet.root.position.set(x, FLOOR_HEIGHT + this.hop, z);
-    this.bounce.position.set(x - this.up.x * BOUNCE.out, BOUNCE.height, z - this.up.z * BOUNCE.out);
+    const { level } = this.hopper;
+    const light = { x: x - this.up.x * BOUNCE.out, z: z - this.up.z * BOUNCE.out };
+    this.puppet.root.position.set(x, FLOOR_HEIGHT + level + this.hop, z);
+    this.bounce.position.set(light.x, BOUNCE.height + Math.max(level, this.liftOver(light)), light.z);
   }
 }
 

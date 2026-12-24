@@ -23,6 +23,16 @@ export interface GameState {
     pecking: boolean;
     /** The step of getting up off her potato, or null once she is up. */
     rising: string | null;
+    /** True while she works out why something refused her. */
+    balking: boolean;
+  };
+  door: {
+    /** True once she can walk through. */
+    open: boolean;
+    /** How far it has turned on its hinges, in radians. */
+    angle: number;
+    /** 0 is the usual camera, 1 is the view out over the farm. */
+    outlook: number;
   };
   fog: { near: number; far: number };
   reginald: {

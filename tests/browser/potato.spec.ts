@@ -18,7 +18,7 @@ for (const [name, width, height] of [
   test(`Maude sits, stands up on her potato and jumps down, ${name}`, async ({ page }) => {
     const problems = await open(page, width, height);
     for (const [moment, seconds, beat] of [
-      ['sitting', -1, 'sitting'], ['potato', 2.3, 'potato'], ['standing', 3.7, 'stand'], ['leap', 4.2, 'leap'], ['look-back', 5.5, 'lookBack'],
+      ['sitting', -1, 'sitting'], ['potato', 1.7, 'potato'], ['standing', 2.7, 'stand'], ['leap', 3.2, 'leap'], ['look-back', 4.5, 'lookBack'],
     ] as const) {
       const frame = await page.evaluate((at) => {
         window.__game!.holdRise(at);
@@ -34,7 +34,7 @@ for (const [name, width, height] of [
   });
 }
 
-test('the whole opening: a tap, his crows, her getting up, a hint, and she walks', async ({ page }) => {
+test('the whole opening: a tap, his crows, her getting up, a hint, and she walks to the door', async ({ page }) => {
   // Small, because test machines draw slowly.
   const problems = await open(page, 360, 250);
   const hint = page.locator('.walk-hint');
@@ -68,6 +68,37 @@ test('the whole opening: a tap, his crows, her getting up, a hint, and she walks
   await page.waitForFunction((from) => window.__game!.state().maude.x > from + 0.6, x, { timeout: 40_000 });
   await page.keyboard.up('ArrowRight');
   await expect(hint).toBeHidden();
+
+  // On to the lantern and out of the door, so the whole of the coop plays in one go.
+  const maude = () => page.evaluate(() => window.__game!.state().maude);
+  const walk = async (keys: string[], there: (at: Awaited<ReturnType<typeof maude>>) => boolean) => {
+    for (const key of keys) await page.keyboard.down(key);
+    for (let i = 0; i < 80 && !there(await maude()); i++) await skip(0.1);
+    for (const key of keys) await page.keyboard.up(key);
+    await skip(0.3);
+    expect(there(await maude()), `${keys} took her to ${JSON.stringify(await maude())}`).toBe(true);
+  };
+  const peck = async () => {
+    await page.keyboard.press('e');
+    await skip(1);
+  };
+  await walk(['ArrowRight'], ({ x }) => x > 2.6);
+  await walk(['ArrowRight', 'ArrowUp'], ({ inReach }) => inReach === 'lantern');
+  await peck();
+  expect((await maude()).holding).toBe('lantern');
+  await walk(['ArrowLeft', 'ArrowUp'], ({ x }) => x < 2.3);
+  await peck();
+  expect((await maude()).holding).toBe('lantern');
+  await skip(4);
+  await peck();
+  expect((await maude()).holding).toBeNull();
+  await peck();
+  await skip(4);
+  expect(await page.evaluate(() => window.__game!.state().door)).toMatchObject({ open: true, outlook: 1 });
+  // Skipped time is not drawn, so wait for a new picture.
+  const { frame } = await page.evaluate(() => window.__game!.state());
+  await page.waitForFunction((from) => window.__game!.state().frame > from + 1, frame, { timeout: 40_000 });
+  await page.screenshot({ path: 'screenshots/opening-to-farm.png' });
   expect(problems).toEqual([]);
 });
 
@@ -80,7 +111,7 @@ for (const [name, width, height] of [
   test(`the walking hint lies under the left thumb, ${name}`, async ({ page }) => {
     const problems = await open(page, width, height);
     await page.locator('#game').dispatchEvent('pointerdown', { pointerType: 'touch', pointerId: 7, clientX: width - 5, clientY: 5 });
-    await page.evaluate(() => window.__game!.holdRise(5.5));
+    await page.evaluate(() => window.__game!.holdRise(4.5));
     const hint = page.locator('.walk-hint');
     await expect(hint).toHaveText('Drag here to walk', { timeout: 30_000 });
     await expect(hint).toBeVisible({ timeout: 30_000 });

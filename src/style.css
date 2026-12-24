@@ -387,6 +387,22 @@ body {
   display: none;
 }
 
+/* A noise, written on a scrap of paper where it was made. */
+.noise {
+  position: fixed;
+  top: 0;
+  left: 0;
+  padding: 11px 18px 13px;
+  color: #f7eee8;
+  font: italic bold 23px/1 Georgia, serif;
+  text-shadow: 0 1px 3px rgb(15 10 25 / 90%);
+  pointer-events: none;
+}
+
+.noise[hidden] {
+  display: none;
+}
+
 .key-slip kbd {
   width: 26px;
   border-radius: 3px;

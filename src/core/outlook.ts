@@ -1,0 +1,73 @@
+import { Color, MathUtils, Vector3 } from 'three/webgpu';
+import { palette } from '../light/palette';
+import type { Spot } from './collide';
+
+/** Where the camera stands, what it looks at, and how far the fog lets it see. */
+export interface Shot {
+  position: Vector3;
+  target: Vector3;
+  /** Vertical field of view, in degrees. */
+  fov: number;
+  fog: { near: number; far: number; color: Color };
+}
+
+/** Seconds to come down to the doorway, and to go back. */
+const DOWN = 2.6;
+const BACK = 1.5;
+/** A narrow screen still shows this much of the farm to each side: the tangent of half the angle. */
+const HALF_WIDE = 0.205;
+const FOV = 40;
+/** Out of doors the far things fade to a paler blue than the night above them. */
+const HAZE = new Color(palette.nightHaze);
+
+/** The doorway, seen from above. Outside is towards -z. */
+export interface Doorway {
+  x: number;
+  z: number;
+}
+
+/** Brings the camera down to hen height to look out of a door, and takes it back when she comes in. */
+export class Outlook {
+  private progress = 0;
+  /** True from the door's first opening until she walks away from it. */
+  private revealing = false;
+  private outside = false;
+
+  constructor(private readonly doorway: Doorway) {}
+
+  /** The door has just been opened, so show what is behind it. */
+  reveal(): void {
+    this.revealing = true;
+  }
+
+  update(maude: Spot, seconds: number): void {
+    const { x, z } = this.doorway;
+    const within = Math.abs(maude.x - x) < 1.1 && maude.z < z + 1.45;
+    this.revealing &&= within;
+    // Two lines a little apart, so the camera can't dither on the threshold.
+    this.outside = maude.z < z + (this.outside ? 0.3 : 0.05);
+    const looking = this.revealing || this.outside;
+    this.progress = MathUtils.clamp(this.progress + (looking ? seconds / DOWN : -seconds / BACK), 0, 1);
+  }
+
+  /** 0 is the usual view, 1 is looking out. */
+  get amount(): number {
+    return MathUtils.smootherstep(this.progress, 0, 1);
+  }
+
+  /** The shot for this moment, somewhere between the usual one and the doorway. */
+  blend(usual: Shot, aspect: number): Shot {
+    const { amount, doorway: { x, z } } = this;
+    if (amount === 0) return usual;
+    const fov = Math.max(FOV, MathUtils.radToDeg(2 * Math.atan(HALF_WIDE / aspect)));
+    return {
+      position: usual.position.clone().lerp(new Vector3(x, 1.36, z + 0.48), amount),
+      target: usual.target.clone().lerp(new Vector3(x + 0.05, 1.5, z - 9), amount),
+      fov: MathUtils.lerp(usual.fov, fov, amount),
+      fog: {
+        near: MathUtils.lerp(usual.fog.near, 9, amount), far: MathUtils.lerp(usual.fog.far, 95, amount),
+        color: usual.fog.color.clone().lerp(HAZE, amount),
+      },
+    };
+  }
+}

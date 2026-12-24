@@ -193,12 +193,12 @@ export class Broody {
     switch (beat.id) {
       case 'stare':
         // One slow blink says enough.
-        return { ...sitting, look: this.turnTo(this.seen), shut: into > 0.5 && into < 0.68 };
+        return { ...sitting, look: this.turnTo(this.seen), shut: into > 0.35 && into < 0.52 };
       case 'dark':
-        return { ...sitting, neck: -0.16, look: into < 0.12 ? 0 : -0.5, tilt: into > 0.5 ? 0.22 : 0 };
+        return { ...sitting, neck: -0.16, look: into < 0.12 ? 0 : -0.5, tilt: into > 0.35 ? 0.22 : 0 };
       case 'potato':
         // It is right under her, so she looks past her own chest.
-        return { ...sitting, neck: 0.5, head: 0.75, look: 0.5, tilt: into > 0.45 ? -0.3 : 0.1, shut: into > 0.7 && into < 0.8 };
+        return { ...sitting, neck: 0.5, head: 0.75, look: 0.5, tilt: into > 0.3 ? -0.3 : 0.1, shut: into > 0.45 && into < 0.55 };
       case 'gather':
         return { ...between(sitting, crouched, into / 0.2), roll: into > 0.15 ? flip * 0.1 : 0 };
       case 'stand':

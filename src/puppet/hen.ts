@@ -7,7 +7,7 @@ import { Broody, type Attraction, type Seat } from './broody';
 import { seeded, shiftGrain } from './craft';
 import { CHOSEN, designs } from './designs';
 import { buildMaudeForRoom, type Puppet } from './maude';
-import { effortAt, maudePose, PECK_LANDS, PECK_POSES, Poser, type PeckAim } from './poses';
+import { BALK_POSES, effortAt, maudePose, PECK_LANDS, PECK_POSES, Poser, type PeckAim } from './poses';
 import type { Prop } from './prop';
 import { Stepper } from './stepper';
 import { turnBetween, Walker } from './walk';
@@ -22,6 +22,11 @@ const BOUNCE = { color: 0xffb794, strength: 2, reach: 3, out: 1.25, height: 0.5 
 const NOTICES = 2.1;
 const NECK_TURN = 1.1;
 
+/** What she carries meets a closed door before her beak does, so she stops this much further back. */
+const CLONK = { back: 0.16, strength: 4.2 };
+/** Then she turns to the player, a little to one side so the lantern shows, after this many poses. */
+const APPEAL = { after: 4, aside: 0.45 };
+
 /** Maude in the game: her body changes pose 12 times a second, her position glides. */
 export class Hen {
   readonly puppet: Puppet;
@@ -35,6 +40,8 @@ export class Hen {
   private readonly grain = seeded(97);
   private readonly beak: Beak;
   private pecking: { peck: Peck; aim: PeckAim; startedAt: number; landed: boolean } | null = null;
+  /** The pose in which something refused her, while she is still working out why. */
+  private balkedAt: number | null = null;
   /** What she has put down is in her way, until she picks it up again. */
   private readonly standing = new Map<Prop, Solid>();
   private readonly grip = new THREE.Vector3();
@@ -106,11 +113,17 @@ export class Hen {
 
     // Once her beak has landed she is free to peck again.
     if (wantsPeck && (!this.pecking || this.pecking.landed)) this.startPeck();
+    // Walking off is an answer too.
+    if (Math.hypot(push.x, push.y) > 0.01) this.balkedAt = null;
 
     const target = this.pecking && !this.pecking.landed ? whereTo(this.pecking.peck) : null;
-    if (target) this.walker.lunge(target.spot, AHEAD, seconds);
+    if (target) this.walker.lunge(target.spot, AHEAD + (this.refused(this.pecking!.peck) ? CLONK.back : 0), seconds);
     // She plants her feet for a peck.
     else if (this.free) this.walker.move(this.pecking && !this.pecking.landed ? { x: 0, y: 0 } : push, seconds);
+
+    if (this.balkedAt !== null && this.stepper.pose - this.balkedAt >= APPEAL.after) {
+      this.walker.turnTo(Math.atan2(-this.up.x, -this.up.z) - APPEAL.aside, seconds);
+    }
 
     const newPose = this.stepper.tick(seconds);
     if (newPose) {
@@ -125,9 +138,14 @@ export class Hen {
     for (const prop of this.props) prop.update(seconds, newPose, { grip: this.grip, spot: this.walker.spot, heading: this.walker.heading });
   }
 
-  /** What she could pick up from here, if her beak is empty. */
+  /** What a peck from here would pick up. What is hinted at is always what happens. */
   get inReach(): string | null {
-    return this.pecking || !this.free ? null : (this.beak.inReach(this.walker.spot)?.name ?? null);
+    return this.pecking || !this.free ? null : (this.beak.wouldTake(this.walker.spot)?.name ?? null);
+  }
+
+  /** True when a peck here would work something, such as the latch. */
+  get atFixture(): boolean {
+    return !this.pecking && this.free && this.beak.fixtureInReach(this.walker.spot) !== null;
   }
 
   get holding(): string | null {
@@ -145,7 +163,7 @@ export class Hen {
     const { x, z } = this.puppet.root.position;
     return {
       x: spot.x, z: spot.z, heading, speed, pose: this.stepper.pose, drawn: { x, z },
-      holding: this.holding, inReach: this.inReach, pecking: this.pecking !== null,
+      holding: this.holding, inReach: this.inReach, pecking: this.pecking !== null, balking: this.balkedAt !== null,
       rising: this.broody?.beat ?? null,
     };
   }
@@ -166,11 +184,17 @@ export class Hen {
     const peck = this.beak.choose(spot, heading, this.ground);
     const height = whereTo(peck)?.height ?? 0;
     const aim = height > 0.95 ? 'high' : height > 0.25 || peck.kind === 'putDown' ? 'low' : 'floor';
+    this.balkedAt = null;
     this.stepper.hurry();
     this.pecking = { peck, aim, startedAt: this.stepper.pose + 1, landed: false };
   }
 
+  private refused(peck: Peck): boolean {
+    return peck.kind === 'use' && (peck.fixture.refuses?.(this.beak.holding) ?? false);
+  }
+
   private movePeckOn(): void {
+    if (this.balkedAt !== null && this.stepper.pose - this.balkedAt >= BALK_POSES) this.balkedAt = null;
     if (!this.pecking) return;
     const step = this.stepper.pose - this.pecking.startedAt;
     if (step >= PECK_LANDS && !this.pecking.landed) {
@@ -182,6 +206,11 @@ export class Hen {
 
   private land(peck: Peck): void {
     const before = this.beak.holding;
+    if (this.refused(peck)) {
+      this.props.find((prop) => prop === before)?.knock(this.walker.heading, CLONK.strength);
+      this.balkedAt = this.stepper.pose;
+      this.pecking = null;
+    }
     this.beak.finish(peck);
     const after = this.beak.holding;
     const taken = this.props.find((prop) => prop === after && after !== before);
@@ -206,6 +235,7 @@ export class Hen {
     const pose = this.broody?.pose(this.stepper.pose) ?? maudePose(this.stepper.pose, travelled, effortAt(speed), {
       carrying: this.beak.holding !== null,
       noticing: this.noticing(),
+      balk: this.balkedAt === null ? null : this.stepper.pose - this.balkedAt,
       peck: this.pecking && { aim: this.pecking.aim, step: this.stepper.pose - this.pecking.startedAt },
     });
     this.poser.show(pose);

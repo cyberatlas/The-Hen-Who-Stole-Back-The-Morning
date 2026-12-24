@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { Attention } from './core/attention';
 import { framingDistance } from './core/camera';
 import { Follow } from './core/follow';
+import { Outlook } from './core/outlook';
 import { ControlsTag } from './core/controlsTag';
 import { Input } from './core/input';
 import { frameSeconds } from './core/loop';
@@ -17,9 +18,11 @@ import { Sound } from './core/sound';
 import { addSoundTag } from './core/soundTag';
 import { WalkHint } from './core/walkHint';
 import { exposeGame, type GameState } from './core/testMode';
+import { NoiseCard } from './story/noiseCard';
 import { flicker } from './light/flicker';
 import { Hen } from './puppet/hen';
 import { coopGround } from './rooms/coop/ground';
+import { Latch } from './rooms/coop/latch';
 import { layout } from './rooms/coop/layout';
 import { buildRoom } from './rooms/coop/room';
 import { PaperCard } from './story/card';
@@ -58,10 +61,16 @@ async function start(): Promise<void> {
   new ControlsTag(document.body);
   // Up the screen is away from the camera.
   const away = new THREE.Vector2(-VIEW.x, -VIEW.z).normalize();
-  const maude = new Hen(layout.maude, coopGround(), { x: away.x, z: away.y }, [room.lantern.prop]);
+  const up = { x: away.x, z: away.y };
+  const ground = coopGround();
+  const latch = new Latch(room.door, layout.door, ground);
+  const outlook = new Outlook({ x: layout.door.position[0], z: layout.door.position[2] });
+  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop], [latch]);
   room.scene.add(maude.puppet.root, maude.bounce);
   const peckButton = new PeckButton(document.body, () => input.peck());
   const beckon = new Beckon(document.body, room.lantern);
+  const clonk = new NoiseCard(document.body, 'clonk');
+  const latchAt = new THREE.Vector3(latch.spot.x, layout.door.latchHeight + 0.35, latch.spot.z);
   const corner = document.createElement('div');
   corner.className = 'corner';
   document.body.append(corner);
@@ -80,6 +89,7 @@ async function start(): Promise<void> {
   const stage = { x: layout.reginald.position[0], z: layout.reginald.position[2] };
   const follow = new Follow(attention.between(maude.motion.spot, stage), 0.55, layout.view);
   let distance = 1;
+  const fogAt = { near: 1, far: 2, color: (room.scene.fog as THREE.Fog).color.clone() };
 
   function resize(): void {
     const width = canvas.clientWidth;
@@ -87,12 +97,26 @@ async function start(): Promise<void> {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    camera.updateProjectionMatrix();
     distance = framingDistance({ ...CLOSE, fov: FOV, aspect: camera.aspect });
     // Fog starts past Maude, so the far walls soften and the night behind them goes blue.
-    const fog = room.scene.fog as THREE.Fog;
-    fog.near = distance + 1.5;
-    fog.far = distance + 16;
+    fogAt.near = distance + 1.5;
+    fogAt.far = distance + 16;
+  }
+
+  /** The usual view from above, or the one out of the door, or somewhere between. */
+  function placeCamera(): void {
+    const above = VIEW.clone().multiplyScalar(distance).add(follow.target);
+    const shot = outlook.blend({ position: above, target: follow.target, fov: FOV, fog: fogAt }, camera.aspect);
+    camera.position.copy(shot.position);
+    camera.fov = shot.fov;
+    camera.updateProjectionMatrix();
+    camera.lookAt(shot.target);
+    Object.assign(room.scene.fog as THREE.Fog, shot.fog);
+    // Up the screen stays up the screen, wherever the camera has turned to.
+    const [dx, dz] = [shot.target.x - shot.position.x, shot.target.z - shot.position.z];
+    const length = Math.hypot(dx, dz);
+    up.x = dx / length;
+    up.z = dz / length;
   }
   resize();
   new ResizeObserver(resize).observe(canvas);
@@ -109,13 +133,28 @@ async function start(): Promise<void> {
 
   const speech = new THREE.Vector3();
   function placeCard(): void {
-    card.show(reginald.words);
     speech.copy(reginald.speech).project(camera);
+    // Looking out of the door, he is behind the camera.
+    const behind = speech.z > 1;
+    card.show(behind ? null : reginald.words);
+    if (behind) return;
     // Shouting makes the card shake, in steps like everything else he does.
     const shake = reginald.words?.loud ? (reginald.pose % 2 ? 0.012 : -0.012) : 0;
     card.place(((speech.x + 1) / 2) * canvas.clientWidth, ((1 - speech.y) / 2) * canvas.clientHeight, shake - 0.012);
   }
 
+  // Draw everything once, seen or not. Otherwise the farm's first picture is made
+  // while the door swings, and the game stops to wait for it.
+  placeCamera();
+  const unseen: THREE.Object3D[] = [];
+  room.scene.traverse((object) => {
+    if (object.frustumCulled) unseen.push(object);
+    object.frustumCulled = false;
+  });
+  renderer.render(room.scene, camera);
+  for (const object of unseen) object.frustumCulled = true;
+
+  let doorShut = true;
   let tick = 0;
   let frame = 0;
   let seconds = 0;
@@ -129,8 +168,11 @@ async function start(): Promise<void> {
     cue.update(step);
     attention.turn(reginald.performing || cue.waiting || (invitation?.waiting ?? false), step);
     follow.update(attention.between(maude.motion.spot, stage), maude.motion.velocity, step);
-    camera.position.copy(VIEW).multiplyScalar(distance).add(follow.target);
-    camera.lookAt(follow.target);
+    latch.update(step, maude.motion.spot);
+    if (doorShut && latch.opened) outlook.reveal();
+    doorShut = !latch.opened;
+    outlook.update(maude.motion.spot, step);
+    placeCamera();
     // Test mode holds the flame still, so screenshots can be compared.
     room.lamp.setLevel(params.test ? 1 : flicker(seconds));
     // The lantern has its own flame, so it never flickers in step with the lamp.
@@ -139,8 +181,9 @@ async function start(): Promise<void> {
     room.potato.update(step);
     walkHint?.update(maude.free, maude.travelled, step);
     placeCard();
-    peckButton.invite(maude.inReach !== null);
+    peckButton.invite(maude.inReach !== null || maude.atFixture);
     beckon.update(maude, camera, step);
+    clonk.update(latch.clonking, latchAt, camera);
   }
   renderer.setAnimationLoop((now: number) => {
     play(frameSeconds(now, previous));
@@ -176,6 +219,7 @@ async function start(): Promise<void> {
         lamp: { x: light.position.x, y: light.position.y, z: light.position.z, intensity: light.intensity },
         lantern: { x: lantern.x, y: lantern.y, z: lantern.z, intensity: room.lantern.flame.light.intensity },
         maude: maude.state(),
+        door: { open: latch.clear, angle: latch.angle, outlook: outlook.amount },
         fog: { near: fog.near, far: fog.far },
         reginald: { beat: reginald.beat, pose: reginald.pose, words: reginald.words?.lines.slice() ?? [], heard: reginald.heard },
       };

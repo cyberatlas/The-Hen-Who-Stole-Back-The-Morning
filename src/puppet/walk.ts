@@ -74,6 +74,12 @@ export class Walker {
     this.cover(before, seconds);
   }
 
+  /** Turns on the spot. */
+  turnTo(heading: number, seconds: number): void {
+    this.heading += turnBetween(this.heading, heading) * (1 - Math.exp(-TURN * seconds));
+    this.keepFrontClear(seconds);
+  }
+
   private cover(before: Spot, seconds: number): void {
     const covered = Math.hypot(this.spot.x - before.x, this.spot.z - before.z);
     this.travelled += covered;

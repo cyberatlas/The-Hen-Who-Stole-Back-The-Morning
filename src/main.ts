@@ -17,6 +17,7 @@ import { PeckButton } from './core/peckButton';
 import { Beckon } from './core/beckon';
 import { Sound } from './core/sound';
 import { addSoundTag } from './core/soundTag';
+import { WalkHint } from './core/walkHint';
 import { exposeGame, type GameState } from './core/testMode';
 import { NoiseCard } from './story/noiseCard';
 import { barnGroove } from './music/tunes';
@@ -81,8 +82,14 @@ async function start(): Promise<void> {
   if (params.compare) addCompareButton(corner, maude);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
 
+  if (params.opening) {
+    const [x, , z] = layout.nest.position;
+    maude.sitOn({ ...layout.seat, spot: { x, z } }, () => room.potato.rock());
+  }
+  const walkHint = params.opening ? new WalkHint(document.body) : null;
+
   // The game opens on both of them, because he is about to crow. Tests start on Maude.
-  const attention = new Attention(params.test ? 0 : 1);
+  const attention = new Attention(params.opening ? 1 : 0);
   const stage = { x: layout.reginald.position[0], z: layout.reginald.position[2] };
   const follow = new Follow(attention.between(maude.motion.spot, stage), 0.55, layout.view);
   let distance = 1;
@@ -118,9 +125,9 @@ async function start(): Promise<void> {
   resize();
   new ResizeObserver(resize).observe(canvas);
 
-  const cue = new Cue(sound, () => reginald.crow());
-  // Tests start him themselves.
-  const invitation = params.test ? null : new Invitation(sound, () => cue.ask());
+  const cue = new Cue(sound, () => reginald.crow(() => maude.getUp()));
+  // Tests start him themselves, unless they ask for the opening.
+  const invitation = !params.opening ? null : new Invitation(sound, () => cue.ask());
   // Tap him to see it again. Talking to him with a peck will replace this.
   onTap(canvas, ({ x, y }) => {
     const ray = new THREE.Raycaster();
@@ -156,10 +163,10 @@ async function start(): Promise<void> {
   let frame = 0;
   let seconds = 0;
   let previous = performance.now();
-  renderer.setAnimationLoop((now: number) => {
-    const step = frameSeconds(now, previous);
+  /** Moves everything on by a moment, without drawing it. */
+  function play(step: number): void {
     seconds += step;
-    previous = now;
+    maude.watch(reginald.performing ? { spot: stage, loud: reginald.words?.loud ?? false } : null);
     maude.update(input.push(), step, input.takePeck());
     invitation?.update();
     cue.update(step);
@@ -178,10 +185,16 @@ async function start(): Promise<void> {
     // The lantern has its own flame, so it never flickers in step with the lamp.
     room.lantern.flame.setLevel(params.test ? 1 : flicker(seconds * 1.3 + 40));
     reginald.update(step);
+    room.potato.update(step);
+    walkHint?.update(maude.free, maude.travelled, step);
     placeCard();
     peckButton.invite(maude.inReach !== null || maude.atFixture);
     beckon.update(maude, camera, step);
     clonk.update(latch.clonking, latchAt, camera);
+  }
+  renderer.setAnimationLoop((now: number) => {
+    play(frameSeconds(now, previous));
+    previous = now;
     tick += 1;
     if (params.test && frame > 6 && tick % TEST_DRAW_EVERY !== 0) return;
     renderer.render(room.scene, camera);
@@ -225,7 +238,15 @@ async function start(): Promise<void> {
       attention.turn(true, 60);
       follow.update(attention.between(maude.motion.spot, stage), maude.motion.velocity, 60);
     };
-    exposeGame({ state, crow: () => reginald.crow(), holdCrow });
+    const skip = (time: number): void => {
+      for (let left = time; left > 0; left -= 1 / 60) play(1 / 60);
+    };
+    const holdRise = (at: number): void => {
+      maude.holdRise(at);
+      attention.turn(false, 60);
+      follow.update(maude.motion.spot, maude.motion.velocity, 60);
+    };
+    exposeGame({ state, crow: () => reginald.crow(() => maude.getUp()), holdCrow, holdRise, skip });
   }
 }
 

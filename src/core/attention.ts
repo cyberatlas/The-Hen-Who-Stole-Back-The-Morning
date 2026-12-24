@@ -7,8 +7,8 @@ interface Spot {
 
 /** Seconds to turn from Maude to someone else, or back. Slow, like a hand on a tripod. */
 const TURN = 1.4;
-/** How far towards the other one the camera looks. Past half, because they stand further away. */
-const SHARE = 0.6;
+/** How far towards the other one the camera looks. Half, so that neither is cut off on an upright screen. */
+const SHARE = 0.5;
 /** Closer than `near` they both fit on screen. Beyond `far` the camera stays with Maude. */
 const REACH = { near: 4.4, far: 6 };
 

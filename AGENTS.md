@@ -20,6 +20,7 @@ The browser test needs `CHROME_PATH` to point at an installed Chrome. Do not run
 `playwright install`. Screenshots are written to `screenshots/`.
 
 Address options: `?test=1` exposes `window.__game` and holds the flame still,
+`?test=1&opening=1` plays the opening too,
 `?debug=1` shows the graphics path and the sound's state, `?webgl=1` forces WebGL 2,
 `?compare=1` adds a button for smooth or stepped movement (always on in previews).
 

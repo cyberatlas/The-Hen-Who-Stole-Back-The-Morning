@@ -6,7 +6,7 @@ import { palette } from '../../light/palette';
 import { box, card, random, rod, uneven } from '../craft';
 import { buildFarmView } from '../yard/farmView';
 import { buildDoor, type Door } from './door';
-import { buildNest, buildNestBoxes, buildRoosts } from './furniture';
+import { buildNest, buildNestBoxes, buildRoosts, type Potato } from './furniture';
 import { layout } from './layout';
 import { Reginald } from './reginald';
 
@@ -18,6 +18,7 @@ export interface Room {
   lantern: Lantern;
   door: Door;
   reginald: Reginald;
+  potato: Potato;
   /** Corners of everything that must stay on screen. */
   corners: THREE.Vector3[];
 }
@@ -132,7 +133,9 @@ export function buildRoom(sound: Sound): Room {
     scene.add(corner);
   }
 
-  scene.add(buildRoosts(layout.roosts), buildNestBoxes(layout.nestBoxes), buildNest(layout.nest));
+  scene.add(buildRoosts(layout.roosts), buildNestBoxes(layout.nestBoxes));
+  const nest = buildNest(layout.nest);
+  scene.add(nest.group);
 
   const shade = hangingLamp();
   shade.position.set(...layout.lamp);
@@ -173,5 +176,5 @@ export function buildRoom(sound: Sound): Room {
     new THREE.Vector3(-edge, 2.5, edge),
     new THREE.Vector3(-edge, -0.1, edge),
   ];
-  return { scene, lamp, lantern, door, reginald, corners };
+  return { scene, lamp, lantern, door, reginald, potato: nest.potato, corners };
 }

@@ -9,6 +9,8 @@ export interface Pose {
   turns: Turns;
   /** How far both legs lean away from upright. She sinks as they spread, so her feet stay down. */
   spread: number;
+  /** How far both legs are folded away under her: 0 standing, 1 sitting. */
+  fold?: number;
   /** How far the body is lifted off the legs. */
   lift: number;
   /** How far all of her is off the floor. */
@@ -185,26 +187,40 @@ export function effortAt(speed: number): number {
   return speed <= 0 ? 0 : Math.min(1, 0.45 + 0.55 * (speed / WALK_SPEED));
 }
 
+/** How far each part of a leg leans when she sits, in radians from upright. */
+const FOLDED = { thigh: 1.2, shank: 1.3 };
+
 /** Puts poses on a puppet, always starting from how she was built. */
 export class Poser {
   private readonly hipHeight: number;
+  private readonly thigh: number;
+  private readonly shank: number;
   private readonly rest: { name: JointName; x: number; y: number; z: number }[];
 
   constructor(private readonly puppet: Puppet) {
     this.hipHeight = puppet.joints.hipRight.position.y;
+    this.thigh = -puppet.joints.ankleRight.position.y;
+    this.shank = -puppet.joints.footRight.position.y;
     this.rest = (Object.keys(puppet.joints) as JointName[]).map((name) => {
       const { x, y, z } = puppet.joints[name].rotation;
       return { name, x, y, z };
     });
   }
 
-  show({ turns, spread, lift, eyesShut }: Omit<Pose, 'hop'>): void {
+  show({ turns, spread, fold = 0, lift, eyesShut }: Omit<Pose, 'hop'>): void {
     for (const { name, x, y, z } of this.rest) {
       const [pitch, yaw, roll] = turns[name] ?? [0, 0, 0];
       this.puppet.joints[name].rotation.set(x + pitch, y + yaw, z + roll);
     }
-    const sink = this.hipHeight * (1 - Math.cos(spread));
-    const { body, hipRight, hipLeft } = this.puppet.joints;
+    const { body, hipRight, hipLeft, ankleRight, ankleLeft, footRight, footLeft } = this.puppet.joints;
+    // The thigh swings forward, the shank back under it, and the foot stays flat.
+    const thighTurn = -FOLDED.thigh * fold;
+    const shankTurn = FOLDED.shank * fold;
+    for (const hip of [hipRight, hipLeft]) hip.rotation.x += thighTurn;
+    for (const ankle of [ankleRight, ankleLeft]) ankle.rotation.x += shankTurn - thighTurn;
+    for (const foot of [footRight, footLeft]) foot.rotation.x -= shankTurn;
+    const sink = this.hipHeight * (1 - Math.cos(spread))
+      + this.thigh * (1 - Math.cos(thighTurn)) + this.shank * (1 - Math.cos(shankTurn));
     body.position.y = lift - sink;
     hipRight.position.y = hipLeft.position.y = this.hipHeight - sink;
     for (const card of this.puppet.shutEyes) card.visible = eyesShut;

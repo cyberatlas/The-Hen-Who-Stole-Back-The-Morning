@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { Spot } from './core/collide';
 import { Attention } from './core/attention';
+import { Band } from './core/band';
 import { framingDistance } from './core/camera';
 import { Follow } from './core/follow';
 import { Outlook } from './core/outlook';
@@ -21,6 +22,7 @@ import { Trail } from './core/trail';
 import { WalkHint } from './core/walkHint';
 import { exposeGame, type GameState } from './core/testMode';
 import { NoiseCard } from './story/noiseCard';
+import { barnGroove } from './music/tunes';
 import { flicker } from './light/flicker';
 import { FLOOR_HEIGHT, Hen } from './puppet/hen';
 import { coopGround } from './rooms/coop/ground';
@@ -89,6 +91,8 @@ async function start(): Promise<void> {
   corner.className = 'corner';
   document.body.append(corner);
   addSoundTag(corner, sound, () => reginald.answer('cluck'));
+  const band = new Band(sound);
+  band.choose(barnGroove);
   if (params.compare) addCompareButton(corner, maude);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
 
@@ -180,7 +184,10 @@ async function start(): Promise<void> {
     maude.update(input.push(), step, input.takePeck());
     invitation?.update();
     cue.update(step);
-    attention.turn(reginald.performing || cue.waiting || (invitation?.waiting ?? false), step);
+    const showing = reginald.performing || cue.waiting || (invitation?.waiting ?? false);
+    attention.turn(showing, step);
+    // The silence after his crow is the joke, so the music waits for him to finish.
+    band.update(showing);
     follow.update(attention.between(maude.motion.spot, stage), maude.motion.velocity, step);
     latch.update(step, maude.motion.spot);
     if (doorShut && latch.opened) outlook.reveal();
@@ -240,6 +247,7 @@ async function start(): Promise<void> {
         door: { open: latch.clear, angle: latch.angle, outlook: outlook.amount },
         fog: { near: fog.near, far: fog.far },
         reginald: { beat: reginald.beat, pose: reginald.pose, words: reginald.words?.lines.slice() ?? [], heard: reginald.heard },
+        music: { tune: band.ready, playing: band.playing },
       };
     };
     const holdCrow = (at: number): void => {

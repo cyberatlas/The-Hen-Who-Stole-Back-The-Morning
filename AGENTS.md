@@ -28,7 +28,7 @@ Address options: `?test=1` exposes `window.__game` and holds the flame still,
 
 `src/core/` loop, input, saving · `src/puppet/` joints, poses, stepped animation ·
 `src/light/` lantern, warmth, fog · `src/rooms/<place>/` one folder per place ·
-`src/story/` dialogue and events · `public/` sounds and textures · `tests/`
+`src/story/` dialogue and events · `src/music/` tunes and instruments · `public/` sounds and textures · `tests/`
 
 Levels and dialogue are data, separate from code. Keep dependencies few and
 pinned, and commit the lockfile. No secrets in the repository.

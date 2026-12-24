@@ -64,6 +64,11 @@ What worked, what didn't, and prompts worth reusing.
 - A camera that has to see over something should swing up on an arc. Lifting it straight up made Maude tiny.
 - The card that brightens Maude indoors made a pink puddle on snow. Out of doors it hangs higher and dimmer.
 - Check a new place by flooding it: a test walks everywhere she can reach and proves there is a way to each thing and no way out.
+- Give music its own way out to the speaker, and let it hush while someone performs. The silence after Reginald's crow is the joke.
+- Making a tune in code takes about a second. Do it in a worker, or the game stops for it.
+- A plucked string made from pure noise sounds like a different instrument on every note. Start it from the shape a finger pulls, with only a little noise on top.
+- We can't hear our work here, so check what can be measured: beats per bar, pitch, loudness, and how much of each instrument lies where an iPad's small speakers can play it. Then let the person's ears choose.
+- `npx playwright test` by itself tests the last build. Run `npm run build` first, or the tests pass on old code.
 
 ## Prompts: before and after
 

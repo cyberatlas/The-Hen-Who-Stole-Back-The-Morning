@@ -48,6 +48,12 @@ export interface GameState {
     /** How many of his sounds could be heard. */
     heard: number;
   };
+  music: {
+    /** The tune in hand, or null while it is still being made. */
+    tune: string | null;
+    /** True while it can be heard. */
+    playing: boolean;
+  };
 }
 
 export interface TestTools {

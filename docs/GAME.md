@@ -242,6 +242,7 @@ Rule 3 is also practical. Paper joints avoid the bending and stretching problems
 **Sound**
 
 - A small, slightly out-of-tune band: plucked strings, a music box, a bass clarinet for Mr. Tallow.
+- The farm’s tune is Barn groove: slow and funky, with the bass leading. Tiptoe and Winding down are kept in a songbook for later places.
 - Music thins out as Maude gets cold, and returns near warmth.
 - Handmade effects: paper rustles, felt taps, a cork for footsteps.
 - After the egg hatches, the first sound is ordinary birdsong.

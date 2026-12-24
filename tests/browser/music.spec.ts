@@ -50,7 +50,13 @@ test('the band waits for a tap, hushes for Reginald and leaves his crow alone', 
   // Nothing happens, and nobody plays over it.
   await page.waitForFunction(() => window.__game!.state().reginald.beat === 'listen', undefined, { timeout: 60_000 });
   await expect.poll(() => loudness(page), { timeout: 5_000 }).toBeLessThan(0.002);
-  await page.waitForFunction(() => window.__game!.state().music.playing, undefined, { timeout: 90_000 });
+  expect((await music(page)).playing).toBe(false);
+  // The rest of the scene goes by at once, or a slow test machine takes minutes over it.
+  await expect.poll(async () => {
+    await page.evaluate(() => window.__game!.skip(1));
+    return (await music(page)).playing;
+  }, { timeout: 60_000 }).toBe(true);
+  expect((await page.evaluate(() => window.__game!.state())).reginald.words).toEqual([]);
   expect(problems).toEqual([]);
 });
 

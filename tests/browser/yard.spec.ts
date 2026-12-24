@@ -11,6 +11,8 @@ const SPOTS = [
 
 for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820, 1180], ['phone', 390, 844]] as const) {
   test(`Maude walks out into the yard, ${name}`, async ({ page }) => {
+    // The longest walk of all. On a slow GitHub machine it needs over two and a half minutes.
+    test.setTimeout(300_000);
     await page.setViewportSize({ width, height });
     const problems: string[] = [];
     page.on('pageerror', (error) => problems.push(error.message));

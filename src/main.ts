@@ -15,7 +15,6 @@ import { keepPageStill } from './core/still';
 import { Cue } from './core/cue';
 import { Invitation } from './core/opening';
 import { onTap } from './core/tap';
-import { MusicTag } from './core/musicTag';
 import { paperBehind } from './core/paper';
 import { Programme } from './core/programme';
 import { RoundButton } from './core/roundButton';
@@ -138,11 +137,7 @@ async function start(): Promise<void> {
   const programme = new Programme(band);
   const steps = new Steps(sound, chosenSteps);
   const footfall = new Footfall(maude.travelled);
-  let musicTag: MusicTag | null = null;
-  if (params.compare) {
-    addCompareButton(corner, maude);
-    musicTag = new MusicTag(corner, programme);
-  }
+  if (params.compare) addCompareButton(corner, maude);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
 
   if (params.opening) {
@@ -272,7 +267,6 @@ async function start(): Promise<void> {
     latch.update(step, maude.motion.spot);
     const outside = maude.motion.spot.z < layout.door.position[2];
     programme.update(outside ? (yard.lamp.lit ? 'porch' : 'yard') : 'coop', step);
-    musicTag?.update();
     if (doorShut && latch.opened) outlook.reveal();
     doorShut = !latch.opened;
     room.farm.openDoor(latch.gap);

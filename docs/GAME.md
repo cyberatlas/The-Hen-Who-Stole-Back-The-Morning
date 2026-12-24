@@ -18,23 +18,67 @@ It is a storybook adventure that runs in a browser. You explore a farm at night,
 
 ## Story
 
-The secret at the center of the story is that morning is an egg. Each night it rests on the hill at the edge of the farm, and each dawn it hatches. Tonight someone has taken it, and it is going cold.
+The secret at the center of the story is that morning is an egg. Each night it rests on the hill at the edge of the farm, and each dawn it hatches. All autumn someone has been climbing up to shave a little off it, so the days have been getting shorter. Tonight he had the whole egg taken, and it is going cold.
 
-That makes a hen the right hero. Maude is broody: she sits on everything, including doorknobs and a potato, and has never hatched a thing. The flock teases her for it. In the end it is the only skill that matters.
+That makes a hen the right hero. Maude is broody: she sits on everything, including doorknobs and a potato, and has never hatched a thing. The flock teases her about the doorknobs and the potato, and never about the one real egg (see The threads underneath). In the end it is the only skill that matters.
 
 **The story in seven beats**
 
 1. **No sunrise.** The rooster crows and nothing happens. He crows again, louder. The flock decides to wait. Maude doesn’t.
 2. **A trail.** Small handprints in the snow lead away from the hill, with flecks of gold in them.
-3. **A colder world.** The farther she goes, the more the night has settled in. Ponds have frozen, the owl hunts without stopping, and candles have become money.
+3. **A colder world.** The farther she goes, the more the night has settled in. Ponds have frozen, the owl hunts without stopping, and candles have become money. They burn warmer than candles should.
 4. **The thief.** Pockets the raccoon admits to taking the egg. He was paid in candles and had no idea what it was. He is sorry, mostly.
-5. **The buyer.** Mr. Tallow, a mink who makes candles, keeps the egg in a glass lamp in the old grain elevator. A longer night is good for business.
+5. **The buyer.** Mr. Tallow, a mink who makes candles, keeps the egg in a glass lamp in the old grain elevator and shaves it into his wax, a sliver at a time. The candles that kept Maude warm are why the egg is going cold.
 6. **The heist.** Maude and the friends she has made steal the morning back.
-7. **The hill.** The egg is out, but it has gone cold. Nobody can fix it, light it or frighten it into hatching. Maude sits down on it, in the wind, and waits.
+7. **The hill.** The egg is out, but it has gone cold. Maude puts out her own lantern, and its fleck of gold goes home to the shell. That makes the egg a little more whole and no warmer. Nobody can fix it, light it or frighten it into hatching. She sits down on it, in the wind, and waits.
 
-**The ending.** The player’s last action is to hold still. One by one the others come up the hill and lean in, Tallow last of all. He never wanted the money. He has been cold his whole life, and the egg was the first warm thing he ever owned. Maude lifts a wing and makes room. Then the shell cracks, and the game shows full daylight for the first time.
+**The ending.** The player’s last action is to hold still. One by one the others come up the hill, put out the candle they climbed by, and lean in, so the hill grows darker as it fills. Tallow comes last of all, with the last candle. He never wanted the money. He has been cold his whole life, and the egg was the first warm thing he ever owned. Maude lifts a wing and makes room. The only light left is the egg’s own, between her feathers. Then the shell cracks, and the game shows full daylight for the first time.
 
 **What it’s about:** patience is a kind of courage, and the odd thing you are teased for may be the thing you are for.
+
+### The threads underneath
+
+Five threads run through the chapters. The player should be able to work each one out by looking. No character ever explains one.
+
+**1. The candles are the morning.** Every Tallow candle has a fleck of real gold in it, shaved from the egg.
+
+- He began in the autumn with one sliver a night. What he took never grew back, so the mornings came later and thinner. That is how his candles were all over the farm before the egg was stolen.
+- He is trying to make one candle that warms him. None does. He sells the failures, which is the whole of his business.
+- Maude’s lantern holds one of his candle stubs. It never seems to burn down. Its fleck stays hidden behind the oiled paper until Chapter 5, so the player has been carrying a piece of the morning all along.
+- The gold always leans toward the egg. A freed fleck drifts that way, and that is how Maude finds the Candleworks.
+- Candles keep warming her to the end. The player is never charged for using one: no counter and no scolding. The coop’s lamp and the porch lamp burn oil, and stoves, straw and friends are warm by themselves, so home was never part of the harm.
+
+**2. Maude’s one real egg.** She sat on it all spring, and it never hatched.
+
+- Her old nest box in the coop is empty, with a round dent in the straw. If she sits there, the music stops and the Aunties go quiet. Then one of them changes the subject, badly.
+- Nobody says what happened. The most the game ever shows is the dent, the silence and Maude not looking at it.
+- The sadness is never the joke. The joke is always the Aunties being hopeless at kindness.
+- On the hill, nobody mentions it either. An Auntie tucks a little straw from that box around the egg.
+
+**3. Tallow’s blank egg.** Every painted egg holds a morning somebody misses. His opens on bare wood, because he has never had one to miss.
+
+- It sits on his desk in the Candleworks, on the main path so that nobody can overlook it. “That one’s faulty,” he says.
+- Pockets takes it during the heist, naturally, and gives it back in the daylight.
+- It fills in at the very end with the hill, the crowd and one lifted wing. Then it lights the last dark window on the coop’s egg shelf.
+
+**4. The coop’s tall tales.** Whenever Maude comes home from a chapter, the Aunties tell her adventure back to her, wrong and much grander, as shadow puppets on the coop wall.
+
+- Reginald is the source. He wasn’t there. His part in the story grows each time.
+- Three or four cards at most, and always skippable. One small detail is right, and it is the hint for what comes next.
+- After the hill they start the tale, find nothing to add, and stop.
+
+**5. Sit on everything.** Maude can sit on anything round, and nearly every one gets its own line. It is a running joke that quietly teaches the last move of the game. Sitting never warms or hatches a thing until the hill.
+
+| Chapter | What the threads add |
+| --- | --- |
+| 1. The Yard | The potato and the empty nest box. A candle stub beside the first handprint, with the same gold in it: Pockets was paid in candles |
+| 2. The Stubble | First tall tale. A stub burning in the scarecrow’s lantern has kept one small circle of snow melted |
+| 3. The Frozen Creek | The lantern under the ice is still lit, months later. Colonel Brant objects to being sat on |
+| 4. The Old Barn | June counts how late the mornings have been getting. She has kept a list, and it goes back to autumn |
+| 5. The Night Market | A stall’s candle goes out, and its fleck hangs in the air and drifts toward the grain elevator. Maude looks into her own lantern |
+| 6. The Candleworks | Tallow shaves the egg with a very small spoon and apologizes to it. The blank egg |
+| 7. The Hill | The candles go out one by one and the gold goes home. Maude sits |
+| Morning | The blank egg fills in. The Aunties run out of story |
 
 ## Characters
 
@@ -46,16 +90,16 @@ Every friend Maude makes joins the heist, so each one needs a skill, a flaw and 
 
 | Character | Who they are | What they bring | Running joke |
 | --- | --- | --- | --- |
-| Maude | A red hen, broody and impossible to argue with | The player | Tries to sit on every round object |
+| Maude | A red hen, broody and impossible to argue with | The player | Sits on every round object |
 | Reginald | The rooster, sure that he makes the sun rise | Keeps the coop going; crows on cue in the heist | Is having a professional crisis |
 | Wick | A small moth who lives by the lantern | Hints, by drifting toward what matters | Flies into the glass mid-sentence |
-| The Aunties | Three hens on the top roost | Advice and gossip in the coop | Agree with each other about different things |
+| The Aunties | Three hens on the top roost | Advice and gossip in the coop | Agree with each other about different things, and improve every story |
 | Soot | A retired barn cat | Knows every way in and out | Insists it isn’t dinnertime until morning |
 | Colonel Brant | A goose who guards the frozen creek | Noise, and a lot of it | Asks for paperwork |
 | June | A possum with stage fright | Teaches Maude to play dead | Faints at good news too |
 | Pockets | A raccoon, and the thief | Opens locks | Returns things you didn’t know were missing |
 | The Owl | Large, quiet and very hungry | The early danger; later a lookout | Always polite about it |
-| Mr. Tallow | A mink in a coat of candle wax | Has the morning | Counts candles when he is nervous |
+| Mr. Tallow | A mink in a coat of candle wax | Has the morning, and thinks he is only borrowing it | Counts candles when he is nervous |
 
 **Writing rules**
 
@@ -73,7 +117,8 @@ The whole game grows out of one problem: Maude needs light to go anywhere, and c
 | --- | --- | --- |
 | Walk | WASD or arrow keys | Left thumb, anywhere on the left half |
 | Peck: pick up, put down, talk, use | E or Enter | Right button |
-| Hop (flutter from Chapter 3) | Space | Upper right button |
+| Hop onto low things (flutter from Chapter 3) | Space | Upper right button |
+| Sit | Hop onto something round and keep still | The same |
 | Cluck: call a friend, distract an enemy | Q | Small right button |
 
 A paper tag in the top left corner, labelled Controls, unfolds into a reminder and folds away again. It starts folded and shows only the controls that work so far, for keys or touch, whichever the player used last. Each new control adds its entry in `src/story/controls.ts`.
@@ -90,6 +135,14 @@ A paper tag in the top left corner, labelled Controls, unfolds into a reminder a
 
 **Things she can carry say so themselves.** The lantern wears a paper tag with a hen on it, stirs on its peg until she first takes it, and burns brighter when she is close enough. Maude turns her head to look at it. The Peck button stirs too; with a keyboard, a slip of paper by the lantern shows the key, only until the first time.
 
+**Peck it, hop on it, sit on it.** The world should answer whatever a curious hen tries.
+
+- **Peck.** With an empty beak, anything within reach answers: a wobble, a tap, sometimes a line. Things that matter to the story always win over things that are only funny.
+- **Hop.** From Chapter 1, Space takes her onto anything that looks as if it would hold a hen and is no higher than she is: crates, logs, buckets, the potato. She can do it with the lantern in her beak. Flutter, from Chapter 3, adds the high places: roosts, fence posts, the truck’s roof. She can go back for the ones she couldn’t reach.
+- **Sit.** On something round, she settles by herself after about a second of keeping still. Moving gets her up at once. It has no button, and it never happens just because she stopped next to something.
+- **What a hop never does** is skip a puzzle. The levels say what can be stood on, and walls, Soot’s steps and closed doors stay closed.
+- **Friends and other creatures** can’t be stood on. They each have an opinion about the attempt.
+
 **The basic puzzle.** The key is across a dark room. Take the lantern and you can’t carry the key; leave it and you can’t see. So put the lantern where its light reaches the key, walk to the edge of the glow, and come back along your own light. Later puzzles add mirrors, moving lights and creatures drawn to the lantern.
 
 **One new move per chapter**
@@ -102,7 +155,9 @@ A paper tag in the top left corner, labelled Controls, unfolds into a reminder a
 | Puff up | Look twice the size; push things | Throw a huge shadow on the wall |
 | Brood | Warm something by sitting still | Used once, at the end, when the lantern is out |
 
-**Collectibles: remembered mornings.** Painted wooden eggs are hidden in every chapter. Each one opens into a tiny paper scene of a morning somebody misses. Back at the coop, each egg lights one small window, so the hub grows brighter as you play. This also makes a natural gallery for making-of art.
+Brood is not a new button. It is the sitting she has done as a joke since Chapter 1, and the hill is the one time it works.
+
+**Collectibles: remembered mornings.** Painted wooden eggs are hidden in every chapter. Each one opens into a tiny paper scene of a morning somebody misses. Back at the coop, each egg lights one small window, so the hub grows brighter as you play. One window stays dark until the end: the one for Tallow’s blank egg, which is part of the story and can’t be missed. This also makes a natural gallery for making-of art.
 
 **Minigames.** One short, silly game per chapter, replayable from the coop: sledding on a grain scoop, hide-and-seek in the hayloft, and a cup-shuffling game against Pockets, who cheats.
 
@@ -152,7 +207,7 @@ This is the first full chapter to build, so it needs to teach everything without
 4. **The yard.** Cold for the first time. Warm spots lead across: the water heater, the porch and, once Maude has warmed it, the truck hood.
 5. **The woodpile.** The jar of oil for the porch lamp is behind it, too dark to see. This is the basic lantern puzzle.
 6. **Soot.** The cat blocks the porch steps. He wants a warm spot on the truck, but the hood is cold. Maude leaves the lantern there to warm it, and it stays warm after she takes the lantern back.
-7. **The porch lamp.** She fills it and lights it from the lantern. The yard glows, and gold-flecked handprints appear, leading out to the field.
+7. **The porch lamp.** She fills it and lights it from the lantern. The yard glows, and gold-flecked handprints appear, leading out to the field. A dropped candle stub lies beside the first one, with the same gold in it. Nobody remarks on it.
 
 ## Look and sound
 
@@ -295,4 +350,6 @@ Claude writes all the code, including Maude’s walk and the camera. The person 
 - **How spooky:** fine for a brave eight-year-old, with one or two real shivers.
 - **License:** MIT for the code, Creative Commons Attribution 4.0 for art, story and sound.
 - **Mr. Tallow** keeps his place on the hill.
+- **The story’s threads** are the candles, Maude’s one real egg, Tallow’s blank egg, the tall tales and sitting on everything.
+- **Pecking, sitting and hopping** should work on as many things as possible: low things from Chapter 1, high ones once she can flutter.
 - **Two-player lantern mode** stays parked.

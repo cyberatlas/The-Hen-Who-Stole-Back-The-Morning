@@ -83,6 +83,17 @@ export const farm = {
 
 /** What there is to do in the yard: measured from the doorway, except where it says otherwise. */
 export const errand = {
+  /**
+   * The washing line, turned to face the coop door. The rest is in its own measurements: x along
+   * the line, z towards the door. The rake stands between the sheet and whoever brings a light.
+   */
+  washing: {
+    at: [4.9, -7.8] as FarPlace, turn: -0.73, halfWidth: 1.85, line: 2.05,
+    sheet: { x: -0.35, width: 2.5, height: 1.62 },
+    /** `gone` is where the pegs hang that held the other one. */
+    sock: { x: 1.2, gone: [1.5, 1.62] },
+    rake: { x: -0.35, z: 1.1 },
+  },
   /** The oil for the porch lamp. Measured from the middle of the woodpile, in its own directions: behind its left end, so the logs never hide it from the camera when she is there. */
   jar: { behindWoodpile: { x: -1.75, z: -1.2 }, turn: 0.5 },
   /** The woodpile's own shadow, where the jar stands: its middle, and half its size. */

@@ -95,6 +95,9 @@ What worked, what didn't, and prompts worth reusing.
 - A hop on the run lands with the thumb still pushing. Give the player a third of a second on top before a push at the edge means "down", or every running hop bounces straight off.
 - When two branches meet, look for what neither could have: a hop had no sound, because the branch with hops had no footsteps and the branch with footsteps had no hops.
 - A sound that comes with every step must sit well under the music. The footsteps were halved after the first play with both together. Judge the loudness of a sound in the whole mix, not on its own page.
+- An errand without a reason reads as nothing to do. The yard had three puzzles in a row, and the person still said there wasn't much story: nobody had told them that the lamp was out, or that it mattered. Give the reason first, from somebody with a voice.
+- The monster's shadow is worked out from where the lantern really stands, and drawn from the same outlines as the rake. So every place the player tries gives the right answer, and nothing needed to be animated by hand.
+- A shadow on one sheet needs no real shadow light. A glow painted on the sheet, with the shape left out of it, costs next to nothing.
 
 ## Prompts: before and after
 

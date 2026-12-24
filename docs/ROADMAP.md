@@ -38,6 +38,7 @@ around is fun by itself.
 | 2.5 | Warm and cold: Maude puffs up, frost creeps in, a friend carries her back | 2.1 | F |
 | 2.6 | The woodpile puzzle: find the oil jar with a lantern left behind | 2.1 | F |
 | 2.7 | Wick drifts toward what matters | 2.1 | F |
+| 2.17 | The monster on the bedsheet: a shadow that grows as the lantern comes near, and is only gloves on a rake. The first puzzle in the yard. Built together with 2.7 | 2.1 | F |
 | 2.8 | The lantern warms the truck hood, and Soot moves off the steps | 2.2, 2.5 | G |
 | 2.9 | Filling and lighting the porch lamp reveals the gold handprints, and a dropped candle stub with the same gold in it | 2.6, 2.8 | H |
 | 2.10 | Music thins with the cold and returns near warmth. The band does this in `src/music/arrange.ts`, with the warmth from `src/light/warmth.ts` | 2.4a, 2.5 | G |

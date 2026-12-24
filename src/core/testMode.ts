@@ -85,6 +85,9 @@ export interface GameState {
     /** The words on his card. */
     words: string[];
   };
+  /** The shadow on the bedsheet: how many times bigger than the rake it is, or 0 without one. */
+  monster: { size: number; unmasked: boolean };
+  wick: { state: string; words: string[]; x: number; z: number };
 }
 
 export interface TestTools {

@@ -35,13 +35,14 @@ import { Warmth } from './light/warmth';
 import { FLOOR_HEIGHT, Hen } from './puppet/hen';
 import { Puff } from './puppet/puff';
 import { sootMumble } from './puppet/sootVoice';
+import { wickMumble } from './puppet/wickVoice';
 import { coopGround } from './rooms/coop/ground';
 import { Latch } from './rooms/coop/latch';
 import { layout } from './rooms/coop/layout';
 import { buildRoom } from './rooms/coop/room';
 import { CoopOutside } from './rooms/yard/coopOutside';
 import { surfaceAt } from './rooms/surface';
-import { farm } from './rooms/yard/layout';
+import { errand, farm } from './rooms/yard/layout';
 import { Tracks } from './rooms/yard/tracks';
 import { YardStory } from './rooms/yard/yardStory';
 import { PaperCard } from './story/card';
@@ -80,6 +81,7 @@ async function start(): Promise<void> {
   const frost = new Frost(document.body);
   const card = new PaperCard(document.body);
   const sootCard = new PaperCard(document.body);
+  const wickCard = new PaperCard(document.body);
   keepPageStill(window, canvas);
   const input = new Input(canvas);
   new ControlsTag(document.body);
@@ -91,12 +93,14 @@ async function start(): Promise<void> {
   const doorway = { x: layout.door.position[0], z: layout.door.position[2] };
   const outlook = new Outlook(doorway);
   const { woodpile, truck } = farm;
+  const { washing } = errand;
   const inTheYard = ({ at, turn, halfWidth, halfDepth }: Omit<typeof woodpile, 'height'>) => (
     { kind: 'turned' as const, x: doorway.x + at[0], z: doorway.z + at[1], turn, halfWidth, halfDepth }
   );
   const trail = new Trail(
     doorway,
-    [{ solid: inTheYard(woodpile), height: woodpile.height }, { solid: inTheYard(truck), height: truck.height }],
+    [{ solid: inTheYard(woodpile), height: woodpile.height }, { solid: inTheYard(truck), height: truck.height },
+      { solid: inTheYard({ ...washing, halfDepth: 0.1 }), height: washing.line }],
     farm.tooTall.map(inTheYard),
   );
   const steer = new Steer();
@@ -107,8 +111,9 @@ async function start(): Promise<void> {
   const floorAt = (spot: Spot) => ground.height?.(spot) ?? FLOOR_HEIGHT;
   const tracks = new Tracks(floorAt, (spot) => surfaceAt(spot) === 'snow');
   room.scene.add(tracks.group);
-  const yard = new YardStory(doorway, ground, () => sound.play('sootMumble', sootMumble));
+  const yard = new YardStory(doorway, ground, () => sound.play('sootMumble', sootMumble), () => sound.play('wickMumble', wickMumble));
   sound.prepare('sootMumble', sootMumble);
+  sound.prepare('wickMumble', wickMumble);
   room.scene.add(yard.group);
   const maude = new Hen(layout.maude, ground, up, [room.lantern.prop, ...yard.props], [latch, ...yard.fixtures], ({ name }) => room.wobbles[name]?.rock());
   room.scene.add(maude.puppet.root, maude.bounce);
@@ -126,6 +131,7 @@ async function start(): Promise<void> {
   const beckon = new Beckon(document.body, room.lantern);
   const clonk = new NoiseCard(document.body, 'clonk');
   const creak = new NoiseCard(document.body, 'creak');
+  const tink = new NoiseCard(document.body, 'tink');
   const chapterEnd = new ChapterEnd(document.body);
   // From over the yard, with the lamp at the left and the gate at the right.
   const glance = new Glance(new THREE.Vector3(doorway.x - 2.3, 4.1, doorway.z - 8.4), new THREE.Vector3(doorway.x - 2.6, 0.55, doorway.z - 16.6));
@@ -301,11 +307,13 @@ async function start(): Promise<void> {
     walkHint?.update(maude.free, maude.travelled, step);
     placeCard(card, reginald);
     placeCard(sootCard, yard.soot);
+    placeCard(wickCard, yard.wick);
     peckButton.invite(maude.inReach !== null || maude.atFixture);
     hopButton.invite(maude.hopInReach(push) !== null);
     beckon.update(maude, camera, step);
     clonk.update(latch.clonking, latchAt, camera);
     creak.update(yard.lamp.creaking, yard.lamp.above, camera);
+    tink.update(yard.wick.tinking, yard.wick.speech, camera);
   }
   renderer.setAnimationLoop((now: number) => {
     play(frameSeconds(now, previous));
@@ -351,6 +359,8 @@ async function start(): Promise<void> {
         warmth: warmth.value,
         rescues: rescue.times,
         yard: { oilSeen: yard.jar.seen, hood: yard.hood.warmth, soot: yard.soot.state, lamp: yard.lamp.lit ? 'lit' : yard.lamp.filled ? 'filled' : 'empty', prints: yard.prints.count, ended: chapterEnd.showing, words: yard.soot.words?.lines.slice() ?? [] },
+        monster: { size: yard.washing.thrown.size, unmasked: yard.washing.unmasked },
+        wick: { state: yard.wick.state, words: yard.wick.words?.lines.slice() ?? [], x: yard.wick.group.position.x, z: yard.wick.group.position.z },
       };
     };
     const holdCrow = (at: number): void => {

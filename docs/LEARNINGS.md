@@ -76,6 +76,13 @@ What worked, what didn't, and prompts worth reusing.
 - Something that should be made of the ground must be the ground. Drifts laid on top looked like stones, even in the right colour. Pushing up the sheet of snow itself leaves no seam.
 - A rounded lip that hangs unevenly over the edge does more for snow on a roof than the lumps on top. Keep the board underneath a little smaller, or it cuts through.
 - Compare from fixed spots with the same test tools each time: `window.__game.stand` puts Maude and the camera back exactly.
+- A thing that is "too dark to see" must really be gone until it is lit, and the peck must not find it either. A darker patch on the snow is enough of a hint that there is something to look for.
+- When she puts something down to free her beak, give the next peck a longer reach for what she freed it for. Otherwise she takes the lantern straight back.
+- Someone who answers every peck stops her from ever putting the lantern down beside them. Soot answers each thing once, until she has gone away and come back.
+- The prize of a puzzle can appear behind the player. When the porch lamp lights, the camera turns to the handprints for a moment, and lets go as soon as she walks.
+- A thing lit from behind looks grey, however pale it is. The candle stub needed a little glow of its own.
+- Show the cold only once it is a danger. With her lantern Maude is a little chilly all the time, and frost that never leaves says nothing.
+- `tests/browser/errand.spec.ts` plays the chapter from the lantern to the gate. It jumps from place to place, so it proves that every step works, not that a player will find it.
 
 ## Prompts: before and after
 

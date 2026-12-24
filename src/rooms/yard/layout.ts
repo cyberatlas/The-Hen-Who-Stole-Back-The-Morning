@@ -95,7 +95,7 @@ export const errand = {
     apart: 0.4,
   },
   /** Beside the first one. */
-  stub: [-3.95, -14.38] as FarPlace,
+  stub: [-3.9, -14.2] as FarPlace,
   /** The hens' water, on its heater: the first warm spot on the way across. */
   waterer: { at: [-0.7, -10.4] as FarPlace, radius: 0.34 },
   /** How close she has to be to feel each warm thing. The hood's is measured from its middle, with the truck in between. */

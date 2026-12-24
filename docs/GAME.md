@@ -127,7 +127,8 @@ A paper tag in the top left corner, labelled Controls, unfolds into a reminder a
 
 - Lamps, stoves and windows are warm. Snow and wind are cold.
 - Away from warmth, Maude slowly puffs up and frost creeps in at the edges of the screen. This replaces a health bar.
-- If she gets too cold or is caught, a friend carries her back to the last lamp. She loses a few steps and nothing else.
+- If she gets too cold or is caught, a friend carries her back to the last warm place. She loses a few steps and nothing else: the lantern comes back with her. In Chapter 1 the friend is Reginald, who would never admit he went looking.
+- Beside her lantern, held or standing, she never freezes. Out in the open it takes most of a minute. A dark porch is shelter: she gets no colder there, and no warmer.
 - A lantern on the ground keeps shining. Most puzzles are about where to leave it.
 - When a friend carries Maude back, the lantern comes back too, so nobody gets stuck.
 
@@ -209,7 +210,7 @@ This is the first full chapter to build, so it needs to teach everything without
 4. **The yard.** The camera follows Maude at hen height, always looking towards the farm, and rises to see over things she goes behind. Her footprints and the light from the open door show the way home. The gate to the field is shut and snowed in. Cold for the first time. Warm spots lead across: the water heater, the porch and, once Maude has warmed it, the truck hood.
 5. **The woodpile.** The jar of oil for the porch lamp is behind it, too dark to see. This is the basic lantern puzzle.
 6. **Soot.** The cat blocks the porch steps. He wants a warm spot on the truck, but the hood is cold. Maude leaves the lantern there to warm it, and it stays warm after she takes the lantern back.
-7. **The porch lamp.** She fills it and lights it from the lantern. The yard glows, and gold-flecked handprints appear, leading out to the field. A dropped candle stub lies beside the first one, with the same gold in it. Nobody remarks on it.
+7. **The porch lamp.** She fills it and lights it from the lantern. The yard glows, and gold-flecked handprints appear, leading out to the field. A dropped candle stub lies beside the first one, with the same gold in it. Nobody remarks on it. For a moment the camera looks down on the prints, then gives the view back. When Maude has followed them to the shut gate, a paper slip says the chapter is over; she can go on walking about.
 
 ## Look and sound
 

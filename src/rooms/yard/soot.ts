@@ -10,6 +10,7 @@ import { sootLines, type SootTopic } from '../../story/sootLines';
 import { Talk } from '../../story/talk';
 import { footing } from './ground';
 import { errand, farm } from './layout';
+import { softShadow } from './tracks';
 
 /** Units a second. He is retired, but the hood is warm. */
 const TROT = 1.9;
@@ -35,6 +36,7 @@ export class Soot implements Fixture {
   state: 'steps' | 'thinking' | 'trotting' | 'leaping' | 'hood' = 'steps';
   readonly spot: Spot;
   private readonly cat: Cat = buildSoot();
+  private readonly shadow = softShadow();
   private readonly stepper = new Stepper();
   private readonly talk: Talk;
   private readonly body: Solid;
@@ -65,8 +67,10 @@ export class Soot implements Fixture {
     this.heading = house.turn;
     this.height = footing(seat) + 0.02;
     this.path = path.map(([x, z]) => this.toWorld({ x, z }));
-    this.group = this.cat.root;
-    this.group.scale.setScalar(height);
+    this.group = new THREE.Group();
+    this.cat.root.scale.setScalar(height);
+    this.shadow.scale.set(0.3, 1, 0.46);
+    this.group.add(this.cat.root, this.shadow);
     this.body = { kind: 'circle', ...this.spot, radius: steps.radius };
     ground.solids.push(this.body);
     this.talk = new Talk(mumble);
@@ -243,6 +247,10 @@ export class Soot implements Fixture {
   private place(): void {
     this.group.position.set(this.spot.x, this.height, this.spot.z);
     this.group.rotation.y = this.heading;
+    // It stays down on the ground while he jumps. The truck's hood is too steep for it.
+    const ground = this.state === 'leaping' ? footing({ x: this.spot.x - this.doorway.x, z: this.spot.z - this.doorway.z }) : this.height;
+    this.shadow.position.y = ground - this.height + 0.04;
+    this.shadow.visible = this.state !== 'hood';
   }
 
   private toWorld({ x, z }: Spot): Spot {

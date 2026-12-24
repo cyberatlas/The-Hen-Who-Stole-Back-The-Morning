@@ -25,7 +25,7 @@ function print(): THREE.BufferGeometry {
 }
 
 /** A round soft shadow, darkest in the middle. */
-function softShadow(): THREE.Mesh {
+export function softShadow(): THREE.Mesh {
   const shape = new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2);
   const points = shape.getAttribute('position');
   const color = new THREE.Color(palette.inkBlue);

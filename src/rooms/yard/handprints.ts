@@ -144,13 +144,13 @@ function candleStub(): THREE.Group {
   wax.roughness = 0.55;
   // Light goes a little way into wax.
   wax.emissive.set(palette.candleWax);
-  wax.emissiveIntensity = 0.16;
+  wax.emissiveIntensity = 0.5;
   const body = rod(0.2, 0.062, wax);
   const drip = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), wax);
   drip.scale.set(0.8, 2, 0.8);
   drip.position.set(0.05, 0.05, 0.03);
-  const wick = rod(0.055, 0.007, card(palette.shade));
-  wick.position.y = 0.12;
+  const wick = rod(0.08, 0.011, card(palette.shade));
+  wick.position.y = 0.13;
   wick.rotation.z = 0.35;
   stub.add(body, drip, wick);
   const gold = new THREE.MeshBasicMaterial({ color: MORNING_GOLD, fog: false });

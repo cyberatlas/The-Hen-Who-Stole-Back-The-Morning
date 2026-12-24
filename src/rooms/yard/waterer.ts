@@ -66,9 +66,10 @@ function warmPool([x, z]: [number, number], radius: number): THREE.Mesh<THREE.Bu
   const warm = new THREE.Color(palette.lampFar);
   for (let i = 0; i < points.count; i++) {
     const [px, pz] = [x + points.getX(i), z - points.getY(i)];
+    // The rim can come out a hair beyond the radius. Without the floor below, that is no number at all, and an iPad paints it black.
     const away = Math.hypot(points.getX(i), points.getY(i)) / radius;
     points.setXYZ(i, px, snowTop(px, pz) + 0.022, pz);
-    colors.set([warm.r, warm.g, warm.b, (1 - away) ** 1.7], i * 4);
+    colors.set([warm.r, warm.g, warm.b, Math.max(0, 1 - away) ** 1.7], i * 4);
   }
   shape.setAttribute('color', new THREE.BufferAttribute(colors, 4));
   shape.computeBoundingSphere();

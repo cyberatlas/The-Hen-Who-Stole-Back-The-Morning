@@ -149,3 +149,9 @@ export function layCotton(shape: THREE.BufferGeometry): void {
   const uv = shape.getAttribute('uv');
   for (let i = 0; i < points.count; i++) uv.setXY(i, points.getX(i) / PATCH, -points.getZ(i) / PATCH);
 }
+
+/** Lays cotton along a bent shape: `spots` says how far along and across each point is. */
+export function layCottonAlong(shape: THREE.BufferGeometry, spots: Float32Array, start: number): void {
+  const uv = shape.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, spots[i * 2] / PATCH + start * 0.37, -spots[i * 2 + 1] / PATCH + start * 0.61);
+}

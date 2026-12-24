@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { halo } from '../../light/glow';
 import { palette } from '../../light/palette';
 import { box, card, random, uneven } from '../craft';
+import { blanket, type Blanket, type Line } from './blanket';
 import { contactShadows } from './contact';
 import { cottonSnow, layCotton } from './cotton';
 import { snowHeight } from './ground';
@@ -13,6 +14,7 @@ const ELEVATOR_WINDOW = 7.95;
 /** Collects pieces of card by colour and glues each colour into one mesh, to spare the iPad. */
 class Pile {
   private readonly parts = new Map<number, THREE.BufferGeometry[]>();
+  private readonly snow: THREE.BufferGeometry[] = [];
 
   add(color: number, shape: THREE.BufferGeometry, place: THREE.Matrix4): void {
     const flat = shape.index ? shape.toNonIndexed() : shape;
@@ -28,6 +30,11 @@ class Pile {
       this.add(color, shape, piece.premultiply(foot));
     };
     return {
+      /** Snow lying along a line seen from the side, and centred on z. Turned a quarter, the line runs towards the viewer. */
+      snow: (line: Line, blanketed: Blanket, z = 0, quarter = false) => {
+        const piece = quarter ? new THREE.Matrix4().makeRotationY(-Math.PI / 2) : new THREE.Matrix4().setPosition(0, 0, z);
+        this.snow.push(blanket(line, blanketed).applyMatrix4(piece.premultiply(foot)));
+      },
       box: (color: number, [w, h, d]: number[], at: number[], turned?: number[]) => glue(color, cardBox(w, h, d), at, turned),
       rod: (color: number, length: number, radius: number, at: number[], turned?: number[], sides = 7) =>
         glue(color, new THREE.CylinderGeometry(radius * (sides > 7 ? 0.96 : 0.8), radius, length, sides), at, turned),
@@ -42,6 +49,10 @@ class Pile {
   build(): THREE.Group {
     const group = new THREE.Group();
     for (const [color, shapes] of this.parts) group.add(new THREE.Mesh(mergeGeometries(shapes), card(color)));
+    const lying = mergeGeometries(this.snow);
+    // As pale as the snow on the ground.
+    lying.setAttribute('color', new THREE.BufferAttribute(new Float32Array(lying.getAttribute('position').count * 3).fill(1.4), 3));
+    group.add(new THREE.Mesh(lying, cottonSnow()));
     return group;
   }
 }
@@ -65,8 +76,10 @@ function fence(pile: Pile, rand: () => number): void {
   const { runs, gate, height } = farm.fence;
   const post = (at: FarPlace, turn: number) => {
     const foot = pile.at(at, turn + (rand() - 0.5) * 0.3);
-    foot.box(palette.farWood, [0.13, height + rand() * 0.15, 0.13], [0, height / 2, 0], [0, 0, (rand() - 0.5) * 0.1]);
-    foot.box(palette.farSnow, [0.17, 0.05, 0.17], [0, height + 0.08, 0]);
+    const tall = height + rand() * 0.15;
+    foot.box(palette.farWood, [0.13, tall, 0.13], [0, height / 2, 0], [0, 0, (rand() - 0.5) * 0.1]);
+    const top = (height + tall) / 2;
+    foot.snow([[-0.08, top], [0.08, top]], { depth: 0.16, thick: 0.085, round: 0.08, seed: at[0] + at[1] });
   };
   for (const [from, to] of runs) {
     const [dx, dz] = [to[0] - from[0], to[1] - from[1]];
@@ -86,18 +99,34 @@ function fence(pile: Pile, rand: () => number): void {
   leaf.box(palette.farWood, [wide - 0.1, 0.08, 0.04], [0, 0.6, 0.05], [0, 0, 0.29]);
 }
 
-function woodpile({ rod, box: piece }: Glue, rand: () => number): void {
-  for (let row = 0; row < 4; row++) {
+function woodpile({ rod, snow }: Glue, rand: () => number): void {
+  const [radius, rows] = [0.17, 4];
+  const logs: { x: number; y: number }[] = [];
+  for (let row = 0; row < rows; row++) {
     for (let i = 0; i < 7 - row; i++) {
       const color = rand() < 0.5 ? palette.farBark : palette.farWood;
-      rod(color, 1.0 + rand() * 0.15, 0.17, [(i - (6 - row) / 2) * 0.33, 0.16 + row * 0.28, (rand() - 0.5) * 0.12], [Math.PI / 2, 0, 0], 12);
+      const [x, y] = [(i - (6 - row) / 2) * 0.33, 0.16 + row * 0.28];
+      logs.push({ x, y });
+      rod(color, 1.0 + rand() * 0.15, radius, [x, y, (rand() - 0.5) * 0.12], [Math.PI / 2, 0, 0], 12);
     }
   }
-  piece(palette.farSnow, [1.5, 0.1, 0.95], [0, 1.24, 0], [0, 0, 0.03]);
+  /** The top of the pile at x, log by log. */
+  const top = (x: number) => Math.max(...logs.map((log) => (Math.abs(x - log.x) < radius ? log.y + Math.sqrt(radius ** 2 - (x - log.x) ** 2) : 0)));
+  // It lies over the top logs and sags onto the shoulders of the next ones.
+  const over = Array.from({ length: 27 }, (_, i): [number, number] => [-0.78 + i * 0.06, top(-0.78 + i * 0.06)]);
+  snow(over, { depth: 1.3, thick: 0.18, round: 0.17, fine: 0.06, seed: 4 });
+  // And what is left on the ends of the lower rows.
+  for (const side of [-1, 1]) {
+    for (const [row, seed] of [[1, 11], [0, 17]]) {
+      const log = { x: side * ((6 - row) / 2) * 0.33, y: 0.16 + row * 0.28 };
+      const lying = [0, 0.3, 0.6, 0.9].map((lean): [number, number] => [log.x + side * Math.sin(lean) * radius, log.y + Math.cos(lean) * radius]);
+      snow(side > 0 ? lying : lying.reverse(), { depth: 0.94, thick: 0.07, round: 0.08, fine: 0.05, seed: seed + side });
+    }
+  }
 }
 
 /** A round-shouldered old pickup, side on, nose to the left. Card bent over ribs, so no edge is quite sharp. */
-function truck({ box: piece, rod, cut, bend }: Glue): void {
+function truck({ box: piece, rod, cut, bend, snow }: Glue): void {
   const paint = palette.truckTeal;
   const nose = new THREE.Shape().moveTo(-2.05, 0.5).lineTo(-2.12, 0.92).quadraticCurveTo(-2.12, 1.24, -1.72, 1.29).quadraticCurveTo(-1.1, 1.36, -0.6, 1.36).lineTo(-0.6, 0.5);
   bend(paint, nose, 0.86, 0.11);
@@ -137,29 +166,25 @@ function truck({ box: piece, rod, cut, bend }: Glue): void {
   for (let i = 0; i < 6; i++) piece(palette.pin, [0.05, 0.5, 0.035], [-2.25, 0.88, (i - 2.5) * 0.11]);
   rod(palette.pin, 1.65, 0.075, [-2.32, 0.5, 0], [Math.PI / 2, 0, 0], 12);
 
-  // Snow has settled in soft heaps.
-  const heap = (from: number, to: number, y: number, high: number, depth: number, lean = 0) => {
-    const middle = (from + to) / 2;
-    const top = new THREE.Shape().moveTo(from, y).quadraticCurveTo(from, y + high, middle, y + high).quadraticCurveTo(to, y + high + lean, to, y + lean);
-    bend(palette.farSnow, top, depth, 0.05);
-  };
-  heap(-0.42, 0.55, 2.13, 0.09, 1.1);
-  heap(-1.95, -0.85, 1.38, 0.09, 0.7, 0.06);
-  heap(0.88, 2.2, 1.0, 0.42, 1.2);
+  // Snow has settled in soft heaps: on the roof, the hood and what is left in the bed.
+  snow([[-0.44, 2.05], [-0.16, 2.14], [0.3, 2.14], [0.6, 2.03]], { depth: 1.25, thick: 0.15, round: 0.2, seed: 21 });
+  snow([[-1.95, 1.31], [-1.7, 1.38], [-1.1, 1.45], [-0.8, 1.46]], { depth: 0.86, thick: 0.13, round: 0.18, seed: 22 });
+  snow([[0.86, 0.86], [1.15, 1.08], [1.6, 1.2], [2, 1.12], [2.24, 0.9]], { depth: 1.34, thick: 0.18, round: 0.24, seed: 23 });
   cut(palette.farWood, [[1.2, 1.2], [1.28, 1.18], [1.7, 1.85], [1.62, 1.9]], 0.06, [0, 0, 0.2]);
 }
 
-function house({ box: piece, cut, rod }: Glue): void {
+function house({ box: piece, cut, rod, snow }: Glue): void {
   const { wide, deep, porch } = farm.house;
   const tall = 2.9;
   cut(palette.farWall, [[-wide / 2, 0], [wide / 2, 0], [wide / 2, tall], [0, tall + 2.2], [-wide / 2, tall]], deep, [0, 0, -deep]);
   for (const side of [-1, 1]) {
     const slope = Math.atan2(2.2, wide / 2);
-    const long = Math.hypot(2.2, wide / 2) + 0.45;
-    piece(palette.farSnow, [long, 0.2, deep + 0.6], [side * (wide / 4 + 0.13), tall + 1.02, -deep / 2], [0, 0, -side * slope]);
+    const long = Math.hypot(2.2, wide / 2) + 0.3;
+    piece(palette.farRoof, [long, 0.1, deep + 0.4], [side * (wide / 4 + 0.07), tall + 1.07, -deep / 2], [0, 0, -side * slope]);
   }
+  snow([[-3.06, tall - 0.16], [0, tall + 2.28], [3.06, tall - 0.16]], { depth: deep + 0.55, thick: 0.24, round: 0.3, fine: 0.13, seed: 31 }, -deep / 2);
   piece(palette.farWood, [0.6, 1.7, 0.6], [1.5, tall + 1.9, -deep * 0.6]);
-  piece(palette.farSnow, [0.7, 0.1, 0.7], [1.5, tall + 2.8, -deep * 0.6]);
+  snow([[1.18, tall + 2.74], [1.82, tall + 2.74]], { depth: 0.64, thick: 0.2, seed: 32 }, -deep * 0.6);
   const window = (x: number, y: number) => {
     piece(palette.farRoof, [0.9, 1.05, 0.06], [x, y, 0.02]);
     piece(palette.darkWindow, [0.72, 0.87, 0.06], [x, y, 0.05]);
@@ -174,7 +199,8 @@ function house({ box: piece, cut, rod }: Glue): void {
   piece(palette.farWood, [wide, porch.floor, porch.deep], [0, porch.floor / 2, porch.deep / 2]);
   const { step, postsOut } = porch;
   piece(palette.farWood, [step.width, step.height, step.out - porch.deep], [0, step.height / 2, (step.out + porch.deep) / 2]);
-  piece(palette.farSnow, [wide + 0.4, 0.16, 1.8], [0, 2.42, 0.8], [0.14, 0, 0]);
+  piece(palette.farRoof, [wide + 0.12, 0.1, 1.68], [0, 2.4, 0.78], [0.14, 0, 0]);
+  snow([[-0.05, 2.57], [1.67, 2.33]], { depth: wide + 0.36, thick: 0.19, round: 0.26, fine: 0.11, seed: 33 }, 0, true);
   for (const x of porch.posts) piece(palette.farRoof, [0.13, 2.1, 0.13], [x, 1.3, postsOut]);
   // Rails, everywhere but above the steps.
   const [left, , , right] = porch.posts;
@@ -187,18 +213,19 @@ function house({ box: piece, cut, rod }: Glue): void {
   rod(palette.tin, 0.3, 0.13, [0.55, 1.95, 1.4]);
 }
 
-function barn({ box: piece, cut }: Glue): void {
+function barn({ box: piece, cut, snow }: Glue): void {
   const deep = 7;
   const wall: [number, number][] = [[-3.2, 0], [3.2, 0], [3.2, 3.2], [2.1, 5.1], [0, 6.2], [-2.1, 5.1], [-3.2, 3.2]];
   cut(palette.farRed, wall, deep, [0, 0, -deep]);
   const roof = (from: [number, number], to: [number, number], over: number) => {
     const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
-    piece(palette.farSnow, [Math.hypot(dx, dy) + over, 0.22, deep + 0.7], [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + 0.08, -deep / 2], [0, 0, Math.atan2(dy, dx)]);
+    piece(palette.farRoof, [Math.hypot(dx, dy) + over * 0.5, 0.12, deep + 0.4], [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + 0.08, -deep / 2], [0, 0, Math.atan2(dy, dx)]);
   };
   roof([-3.3, 3.1], [-2.1, 5.1], 0.2);
   roof([-2.1, 5.1], [0, 6.25], 0.1);
   roof([0, 6.25], [2.1, 5.1], 0.1);
   roof([2.1, 5.1], [3.3, 3.1], 0.2);
+  snow([[-3.32, 3.16], [-2.13, 5.2], [0, 6.38], [2.13, 5.2], [3.32, 3.16]], { depth: deep + 0.65, thick: 0.3, round: 0.36, fine: 0.24, seed: 41 }, -deep / 2);
   // Big doors with crossed boards, and the loft.
   piece(palette.farRoof, [2.9, 2.7, 0.06], [0, 1.35, 0.03]);
   for (const x of [-0.72, 0.72]) {
@@ -208,15 +235,18 @@ function barn({ box: piece, cut }: Glue): void {
   piece(palette.farWood, [0.2, 0.2, 1.1], [0, 5.6, 0.4]);
 }
 
-function elevator({ box: piece, cut }: Glue): void {
+function elevator({ box: piece, cut, snow }: Glue): void {
   piece(palette.farRoof, [3.4, 6.6, 3], [0, 3.3, 0]);
   cut(palette.farRoof, [[-1.7, 6.6], [1.7, 6.6], [0.85, 7.6], [-0.85, 7.6]], 3, [0, 0, -1.5]);
   piece(palette.farRoof, [1.7, 2, 1.8], [0, 8.5, 0]);
-  cut(palette.farSnow, [[-1.05, 9.5], [1.05, 9.5], [0, 10.3]], 2, [0, 0, -1]);
-  for (const side of [-1, 1]) piece(palette.farSnow, [1.35, 0.14, 3.1], [side * 1.3, 7.2, 0], [0, 0, -side * 0.87]);
+  cut(palette.farRoof, [[-1.05, 9.5], [1.05, 9.5], [0, 10.3]], 2, [0, 0, -1]);
+  snow([[-1.05, 9.52], [0, 10.32], [1.05, 9.52]], { depth: 2, thick: 0.24, fine: 0.2, seed: 51 });
+  snow([[-1.72, 6.66], [-0.9, 7.6]], { depth: 3.05, thick: 0.2, fine: 0.2, seed: 52 });
+  snow([[0.9, 7.6], [1.72, 6.66]], { depth: 3.05, thick: 0.2, fine: 0.2, seed: 53 });
   // The drive shed at its foot, and the long chute.
   piece(palette.farWood, [2.6, 3.8, 2.4], [2.9, 0.5, 0.3]);
-  piece(palette.farSnow, [2.9, 0.16, 2.7], [2.9, 2.5, 0.3], [0, 0, -0.12]);
+  piece(palette.farRoof, [2.7, 0.1, 2.5], [2.9, 2.5, 0.3], [0, 0, -0.12]);
+  snow([[1.48, 2.73], [4.32, 2.39]], { depth: 2.66, thick: 0.24, fine: 0.2, seed: 54 }, 0.3);
   piece(palette.farWood, [0.28, 6.4, 0.28], [-2.5, 4.7, 0.4], [0, 0, -0.38]);
 }
 

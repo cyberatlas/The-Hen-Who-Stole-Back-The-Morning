@@ -30,7 +30,7 @@ export const farm = {
     gate: { from: [-1, -17.1] as FarPlace, to: [1.1, -17.1] as FarPlace },
   },
   /** Room behind it for a hen, and for the jar of oil. */
-  woodpile: { at: [-3.5, -9.4] as FarPlace, turn: 0.35, halfWidth: 1.25, halfDepth: 0.6, height: 1.3 },
+  woodpile: { at: [-3.5, -9.4] as FarPlace, turn: 0.35, halfWidth: 1.25, halfDepth: 0.6, height: 1.4 },
   truck: { at: [4.6, -12.6] as FarPlace, turn: 0.4, halfWidth: 2.4, halfDepth: 0.88 },
   /** Snow blown in behind the truck, so there is no way round the back of it. */
   truckDrift: { x: [2.6, 9.2] as [number, number], z: [-17.2, -13.6] as [number, number] },

@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { Spot } from './core/collide';
 import { Attention } from './core/attention';
+import { Band } from './core/band';
 import { framingDistance } from './core/camera';
 import { Follow } from './core/follow';
 import { Outlook } from './core/outlook';
@@ -12,7 +13,9 @@ import { keepPageStill } from './core/still';
 import { Cue } from './core/cue';
 import { Invitation } from './core/opening';
 import { onTap } from './core/tap';
+import { MusicTag } from './core/musicTag';
 import { paperBehind } from './core/paper';
+import { Programme } from './core/programme';
 import { PeckButton } from './core/peckButton';
 import { Beckon } from './core/beckon';
 import { Sound } from './core/sound';
@@ -44,6 +47,10 @@ const CLOSE = { halfWidth: 2.7, halfHeight: 2.3 };
  * one, clicks would queue behind the drawing until the test ran out of time.
  */
 const TEST_DRAW_EVERY = 5;
+
+/** For the music, until Maude can get cold and the porch lamp can be lit. */
+const WARMTH = 1;
+const PORCH_LAMP_LIT: boolean = false;
 
 async function start(): Promise<void> {
   const params = readParams(location.search, location.pathname);
@@ -89,7 +96,13 @@ async function start(): Promise<void> {
   corner.className = 'corner';
   document.body.append(corner);
   addSoundTag(corner, sound, () => reginald.answer('cluck'));
-  if (params.compare) addCompareButton(corner, maude);
+  const band = new Band(sound);
+  const programme = new Programme(band);
+  let musicTag: MusicTag | null = null;
+  if (params.compare) {
+    addCompareButton(corner, maude);
+    musicTag = new MusicTag(corner, programme);
+  }
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
 
   if (params.opening) {
@@ -180,9 +193,15 @@ async function start(): Promise<void> {
     maude.update(input.push(), step, input.takePeck());
     invitation?.update();
     cue.update(step);
-    attention.turn(reginald.performing || cue.waiting || (invitation?.waiting ?? false), step);
+    const showing = reginald.performing || cue.waiting || (invitation?.waiting ?? false);
+    attention.turn(showing, step);
+    // The silence after his crow is the joke, so the music waits for him to finish.
+    band.update(showing, WARMTH);
     follow.update(attention.between(maude.motion.spot, stage), maude.motion.velocity, step);
     latch.update(step, maude.motion.spot);
+    const outside = maude.motion.spot.z < layout.door.position[2];
+    programme.update(outside ? (PORCH_LAMP_LIT ? 'porch' : 'yard') : 'coop', step);
+    musicTag?.update();
     if (doorShut && latch.opened) outlook.reveal();
     doorShut = !latch.opened;
     room.farm.openDoor(latch.gap);
@@ -240,6 +259,7 @@ async function start(): Promise<void> {
         door: { open: latch.clear, angle: latch.angle, outlook: outlook.amount },
         fog: { near: fog.near, far: fog.far },
         reginald: { beat: reginald.beat, pose: reginald.pose, words: reginald.words?.lines.slice() ?? [], heard: reginald.heard },
+        music: { place: programme.place, tune: band.ready, playing: band.playing },
       };
     };
     const holdCrow = (at: number): void => {

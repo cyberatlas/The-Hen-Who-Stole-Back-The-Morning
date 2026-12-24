@@ -22,7 +22,7 @@ The browser test needs `CHROME_PATH` to point at an installed Chrome. Do not run
 Address options: `?test=1` exposes `window.__game` and holds the flame still,
 `?test=1&opening=1` plays the opening too,
 `?debug=1` shows the graphics path and the sound's state, `?webgl=1` forces WebGL 2,
-`?compare=1` adds a button for smooth or stepped movement (always on in previews).
+`?compare=1` adds buttons for movement and for the music of each place (always on in previews).
 
 Two pages beside the game are for choosing: `maude.html` (her look) and `steps.html` (her footsteps).
 
@@ -30,7 +30,7 @@ Two pages beside the game are for choosing: `maude.html` (her look) and `steps.h
 
 `src/core/` loop, input, saving · `src/puppet/` joints, poses, stepped animation ·
 `src/light/` lantern, warmth, fog · `src/rooms/<place>/` one folder per place ·
-`src/story/` dialogue and events · `public/` sounds and textures · `tests/`
+`src/story/` dialogue and events · `src/music/` tunes and instruments · `public/` sounds and textures · `tests/`
 
 Levels and dialogue are data, separate from code. Keep dependencies few and
 pinned, and commit the lockfile. No secrets in the repository.

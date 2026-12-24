@@ -71,6 +71,13 @@ What worked, what didn't, and prompts worth reusing.
 - Something that should be made of the ground must be the ground. Drifts laid on top looked like stones, even in the right colour. Pushing up the sheet of snow itself leaves no seam.
 - A rounded lip that hangs unevenly over the edge does more for snow on a roof than the lumps on top. Keep the board underneath a little smaller, or it cuts through.
 - Compare from fixed spots with the same test tools each time: `window.__game.stand` puts Maude and the camera back exactly.
+- Give music its own way out to the speaker, and let it hush while someone performs. The silence after Reginald's crow is the joke.
+- Making a tune in code takes about a second. Do it in a worker, or the game stops for it.
+- A plucked string made from pure noise sounds like a different instrument on every note. Start it from the shape a finger pulls, with only a little noise on top.
+- We can't hear our work here, so check what can be measured: beats per bar, pitch, loudness, and how much of each instrument lies where an iPad's small speakers can play it. Then let the person's ears choose.
+- A loop of 44 seconds sounds samey soon. Letting players join and drop out by section makes it over two minutes long without writing a new note.
+- Change the tune a moment after Maude has changed place, not at the threshold, or it flips back and forth while she stands in the doorway.
+- `npx playwright test` by itself tests the last build. Run `npm run build` first, or the tests pass on old code.
 
 ## Prompts: before and after
 

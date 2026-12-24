@@ -21,7 +21,7 @@ The browser test needs `CHROME_PATH` to point at an installed Chrome. Do not run
 
 Address options: `?test=1` exposes `window.__game` and holds the flame still,
 `?debug=1` shows the graphics path and the sound's state, `?webgl=1` forces WebGL 2,
-`?compare=1` adds buttons for movement and music (always on in previews).
+`?compare=1` adds a button for smooth or stepped movement (always on in previews).
 
 ## Layout
 

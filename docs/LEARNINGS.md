@@ -62,6 +62,7 @@ What worked, what didn't, and prompts worth reusing.
 - Making a tune in code takes about a second. Do it in a worker, or the game stops for it.
 - A plucked string made from pure noise sounds like a different instrument on every note. Start it from the shape a finger pulls, with only a little noise on top.
 - We can't hear our work here, so check what can be measured: beats per bar, pitch, loudness, and how much of each instrument lies where an iPad's small speakers can play it. Then let the person's ears choose.
+- `npx playwright test` by itself tests the last build. Run `npm run build` first, or the tests pass on old code.
 
 ## Prompts: before and after
 

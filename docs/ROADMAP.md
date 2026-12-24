@@ -33,7 +33,7 @@ around is fun by itself.
 | 2.1 | The yard at night: fence, woodpile, old truck, porch, snow. The view from the coop door (`src/rooms/yard/`) is a stage set: reuse its pieces, and take away the step's end | Stage 1 | E |
 | 2.2 | Soot, standing and talking on a paper card | Stage 1 | E |
 | 2.3 | A title screen | Stage 1 | E |
-| 2.4a | First music, generated in code: three tunes to choose from. **You choose one.** | Stage 1 | E |
+| 2.4a | First music, generated in code: Barn groove, chosen from three. The other two wait in `src/music/songbook.ts` for later chapters | Stage 1 | E |
 | 2.4b | Handmade sound effects, generated in code: paper rustles, felt taps, a cork for footsteps | Stage 1 | E |
 | 2.5 | Warm and cold: Maude puffs up, frost creeps in, a friend carries her back | 2.1 | F |
 | 2.6 | The woodpile puzzle: find the oil jar with a lantern left behind | 2.1 | F |

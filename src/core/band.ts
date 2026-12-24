@@ -19,8 +19,6 @@ export class Band {
   private recording: Recording | null = null;
   private stage: { context: AudioContext; volume: GainNode; sources: AudioBufferSourceNode[] } | null = null;
   private open = false;
-  /** True after a tune is picked by hand, which should be heard at once. */
-  private audition = false;
 
   constructor(private readonly sound: Pick<Sound, 'live'>) {
     this.maker.addEventListener('message', ({ data }: MessageEvent<Recording>) => {
@@ -30,10 +28,9 @@ export class Band {
 
   /**
    * Changes the tune, or stops with null. A new one starts from the top as soon as
-   * it is made, or, if someone is performing, when they are done. `atOnce` won't wait.
+   * it is made or, if someone is performing, when they are done.
    */
-  choose(tune: Tune | null, atOnce = false): void {
-    this.audition = atOnce;
+  choose(tune: Tune | null): void {
     this.leave();
     this.recording = null;
     this.wanted = tune;
@@ -51,12 +48,11 @@ export class Band {
 
   /** `hush` while someone performs. */
   update(hush: boolean): void {
-    if (!hush) this.audition = false;
     const { live } = this.sound;
     if (!live || !this.recording) return;
     // A new way out: the old one took everything on it along.
     if (this.stage && this.stage.context !== live) this.stage = null;
-    const open = !hush || this.audition;
+    const open = !hush;
     if (!this.stage) {
       if (!open) return;
       this.stage = this.sitDown(live, this.recording);

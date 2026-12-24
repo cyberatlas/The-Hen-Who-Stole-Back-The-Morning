@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { pluck, tine } from '../../src/music/instruments';
 import { render } from '../../src/music/render';
 import { hertz, readScore, tuneSeconds } from '../../src/music/score';
-import { tunes, type Tune } from '../../src/music/tunes';
+import { songbook } from '../../src/music/songbook';
+import type { Tune } from '../../src/music/tunes';
 import { seeded } from '../../src/core/random';
 
 const rate = 22050;
@@ -39,15 +40,15 @@ describe('the score', () => {
   });
 
   it('refuses a bar that does not add up', () => {
-    expect(() => readScore('A4:1 B4:2 |', tunes[0])).toThrow(/bar 1 has 3 beats/);
+    expect(() => readScore('A4:1 B4:2 |', songbook[0])).toThrow(/bar 1 has 3 beats/);
   });
 
   it('swings the second of each pair, and never the beat', () => {
-    const tune: Tune = { ...tunes[0], beatsPerMinute: 60, swing: { beats: 0.5, lean: 0.6 } };
+    const tune: Tune = { ...songbook[0], beatsPerMinute: 60, swing: { beats: 0.5, lean: 0.6 } };
     expect(readScore('A4:.5 A4:.5 A4:1 .:2 |', tune).map(({ at }) => Number(at.toFixed(3)))).toEqual([0, 0.6, 1]);
   });
 
-  it.each(tunes)('$name: all its parts are equally long', (tune) => {
+  it.each(songbook)('$name: all its parts are equally long', (tune) => {
     const bars = tune.parts.map(({ score }) => {
       readScore(score, tune);
       return score.split('|').filter((bar) => bar.trim()).length;
@@ -71,7 +72,7 @@ describe('the instruments', () => {
   });
 });
 
-describe.each(tunes)('$name', (tune) => {
+describe.each(songbook)('$name', (tune) => {
   const lines = render(tune, rate);
   const mix = lines[0].samples.map((_, i) => lines.reduce((sum, { samples }) => sum + samples[i], 0));
 

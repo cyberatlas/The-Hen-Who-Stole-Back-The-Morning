@@ -31,13 +31,14 @@ async function open(page: Page, width: number, height: number): Promise<string[]
     };
   });
   await page.setViewportSize({ width, height });
-  await page.goto('/?test=1&compare=1');
+  await page.goto('/?test=1');
   await page.waitForFunction(() => window.__game?.state().music.tune, undefined, { timeout: 60_000 });
   return problems;
 }
 
 test('the band waits for a tap, hushes for Reginald and leaves his crow alone', async ({ page }) => {
   const problems = await open(page, 360, 300);
+  expect((await music(page)).tune).toBe('Barn groove');
   expect((await music(page)).playing).toBe(false);
   await page.mouse.click(20, 280);
   await expect.poll(async () => (await music(page)).playing, { timeout: 20_000 }).toBe(true);
@@ -52,20 +53,3 @@ test('the band waits for a tap, hushes for Reginald and leaves his crow alone', 
   await page.waitForFunction(() => window.__game!.state().music.playing, undefined, { timeout: 90_000 });
   expect(problems).toEqual([]);
 });
-
-for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820, 1180], ['phone', 390, 844], ['phone-sideways', 844, 390]] as const) {
-  test(`a paper tag goes through the tunes, ${name}`, async ({ page }) => {
-    const problems = await open(page, width, height);
-    const tag = page.getByRole('button', { name: /^Music/ });
-    await expect(tag).toHaveText('Music 1: Barn groove');
-    await page.screenshot({ path: `screenshots/music-${name}.png` });
-    await tag.click();
-    await expect(tag).toHaveText('Music 2: Tiptoe');
-    await expect.poll(() => music(page), { timeout: 30_000 }).toEqual({ tune: 'Tiptoe', playing: true });
-    await tag.click();
-    await tag.click();
-    await expect(tag).toHaveText('Music: off');
-    expect(await music(page)).toEqual({ tune: null, playing: false });
-    expect(problems).toEqual([]);
-  });
-}

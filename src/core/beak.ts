@@ -39,6 +39,8 @@ export type Peck =
 
 /** How close a thing has to be to pick it up, from her middle. Generous, as she lunges the last bit. */
 export const REACH = 1.2;
+/** How much further she reaches for something she has freed her beak for. */
+const STRETCH = 0.45;
 /** How far in front of her middle a carried thing hangs, and where she puts it down. */
 export const AHEAD = 0.66;
 
@@ -95,7 +97,8 @@ export class Beak {
     const thing = this.inReach(from);
     if (thing === null || thing !== this.setDown) return thing;
     // She put it down to free her beak for something else here. Then she doesn't snatch it straight back up.
-    const other = nearest(from, this.near(from, REACH).filter((one) => one !== thing));
+    // What she put down stands in her way, so she may stretch a little for it.
+    const other = nearest(from, this.near(from, REACH + STRETCH).filter((one) => one !== thing));
     return other ?? (this.fixtureInReach(from) ? null : thing);
   }
 

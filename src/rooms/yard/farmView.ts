@@ -146,7 +146,7 @@ function truck({ box: piece, rod, cut, bend }: Glue): void {
   cut(palette.farWood, [[1.2, 1.2], [1.28, 1.18], [1.7, 1.85], [1.62, 1.9]], 0.06, [0, 0, 0.2]);
 }
 
-function house({ box: piece, cut, rod }: Glue): void {
+function house({ box: piece, cut }: Glue): void {
   const { wide, deep, porch } = farm.house;
   const tall = 2.9;
   cut(palette.farWall, [[-wide / 2, 0], [wide / 2, 0], [wide / 2, tall], [0, tall + 2.2], [-wide / 2, tall]], deep, [0, 0, -deep]);
@@ -167,7 +167,7 @@ function house({ box: piece, cut, rod }: Glue): void {
   window(-1.75, 1.45);
   window(1.75, 1.45);
   piece(palette.darkWindow, [0.85, 1.7, 0.06], [0, 1.15, 0.05]);
-  // The porch, and its lamp that has gone out.
+  // The porch. Its lamp is in porchLamp.ts.
   piece(palette.farWood, [wide, porch.floor, porch.deep], [0, porch.floor / 2, porch.deep / 2]);
   const { step, postsOut } = porch;
   piece(palette.farWood, [step.width, step.height, step.out - porch.deep], [0, step.height / 2, (step.out + porch.deep) / 2]);
@@ -181,7 +181,6 @@ function house({ box: piece, cut, rod }: Glue): void {
       piece(palette.farRoof, [0.05, 0.07, postsOut], [side > 0 ? right : left, y, postsOut / 2]);
     }
   }
-  rod(palette.tin, 0.3, 0.13, [0.55, 1.95, 1.4]);
 }
 
 function barn({ box: piece, cut }: Glue): void {

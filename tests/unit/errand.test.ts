@@ -163,3 +163,55 @@ describe('Soot and the truck', () => {
     }
   });
 });
+
+describe('the porch lamp', () => {
+  it('takes the jar, then the flame, and brings out the prints', () => {
+    const { yard, maude, run, peck, go } = visit();
+    go(byTheHood, 2);
+    peck();
+    run(20);
+    expect(yard.soot.state).toBe('hood');
+    peck();
+    expect(maude.holding).toBe('lantern');
+    // Dry, it doesn't take a flame: she puts the lantern down, and an empty peck only makes it creak.
+    const byTheLamp = onHouse(0.1, 1.2);
+    go(byTheLamp, 2.6);
+    peck();
+    expect(maude.holding).toBeNull();
+    expect(yard.lamp.lit).toBe(false);
+    maude.update({ x: 0, y: 0 }, FRAME, true);
+    run(0.4);
+    expect(yard.lamp.creaking).toBe(true);
+    run(1.5);
+    peck();
+    expect(maude.holding).toBe('lantern');
+
+    go(byTheJar, 1.2);
+    peck();
+    peck();
+    expect(maude.holding).toBe('oil jar');
+    go(byTheLamp, 2.6);
+    peck();
+    expect(maude.holding).toBeNull();
+    expect(yard.lamp.filled).toBe(true);
+    run(1);
+    // In its ring, below the flame, and there for good.
+    expect(yard.jar.group.position.y).toBeCloseTo(yard.lamp.gripHeight);
+    expect(yard.jar.group.position.x).toBeCloseTo(yard.lamp.spot.x);
+    expect(maude.inReach).toBeNull();
+
+    go(byTheJar, 1.2);
+    peck();
+    expect(maude.holding).toBe('lantern');
+    go(byTheLamp, 2.6);
+    expect(yard.prints.count).toBe(0);
+    peck();
+    expect(yard.lamp.lit).toBe(true);
+    expect(maude.holding).toBe('lantern');
+    run(8);
+    expect(yard.prints.count).toBeGreaterThan(25);
+    expect(yard.atTheGate).toBe(false);
+    go(out(0, -16));
+    expect(yard.atTheGate).toBe(true);
+  });
+});

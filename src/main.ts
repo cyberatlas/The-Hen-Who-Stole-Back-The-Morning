@@ -3,6 +3,7 @@ import type { Spot } from './core/collide';
 import { Attention } from './core/attention';
 import { Band } from './core/band';
 import { framingDistance } from './core/camera';
+import { Glance } from './core/glance';
 import { Follow } from './core/follow';
 import { Outlook } from './core/outlook';
 import { ControlsTag } from './core/controlsTag';
@@ -35,6 +36,7 @@ import { farm } from './rooms/yard/layout';
 import { Tracks } from './rooms/yard/tracks';
 import { YardStory } from './rooms/yard/yardStory';
 import { PaperCard } from './story/card';
+import { ChapterEnd } from './story/chapterEnd';
 import type { CardText } from './story/performance';
 
 const FOV = 30;
@@ -93,6 +95,10 @@ async function start(): Promise<void> {
   const peckButton = new PeckButton(document.body, () => input.peck());
   const beckon = new Beckon(document.body, room.lantern);
   const clonk = new NoiseCard(document.body, 'clonk');
+  const creak = new NoiseCard(document.body, 'creak');
+  const chapterEnd = new ChapterEnd(document.body);
+  // From over the yard, with the lamp at the left and the gate at the right.
+  const glance = new Glance(new THREE.Vector3(doorway.x - 2.3, 4.1, doorway.z - 8.4), new THREE.Vector3(doorway.x - 2.6, 0.55, doorway.z - 16.6));
   const latchAt = new THREE.Vector3(latch.spot.x, layout.door.latchHeight + 0.35, latch.spot.z);
   const corner = document.createElement('div');
   corner.className = 'corner';
@@ -131,7 +137,7 @@ async function start(): Promise<void> {
   /** The usual view from above, or the one out of the door, or somewhere between. */
   function placeCamera(): void {
     const above = VIEW.clone().multiplyScalar(distance).add(follow.target);
-    const shot = outlook.blend({ position: above, target: follow.target, fov: FOV, fog: fogAt }, trail, camera.aspect);
+    const shot = glance.blend(outlook.blend({ position: above, target: follow.target, fov: FOV, fog: fogAt }, trail, camera.aspect), camera.aspect);
     camera.position.copy(shot.position);
     camera.fov = shot.fov;
     camera.updateProjectionMatrix();
@@ -202,7 +208,10 @@ async function start(): Promise<void> {
     if (doorShut && latch.opened) outlook.reveal();
     doorShut = !latch.opened;
     room.farm.openDoor(latch.gap);
-    yard.update({ maude: maude.motion.spot, holding: maude.holding, lantern: room.lantern.prop }, step);
+    yard.update({ maude: maude.motion.spot, holding: maude.holding, lantern: room.lantern.prop }, step, params.test ? 1 : flicker(seconds * 1.1 + 80));
+    if (yard.lamp.lit) glance.start();
+    glance.update(step);
+    chapterEnd.update(yard.atTheGate, step);
     outlook.update(maude.motion.spot, step);
     trail.update(maude.motion.spot, maude.motion.velocity, floorAt(maude.motion.spot), step);
     tracks.update(maude.motion.spot, maude.motion.heading);
@@ -219,6 +228,7 @@ async function start(): Promise<void> {
     peckButton.invite(maude.inReach !== null || maude.atFixture);
     beckon.update(maude, camera, step);
     clonk.update(latch.clonking, latchAt, camera);
+    creak.update(yard.lamp.creaking, yard.lamp.above, camera);
   }
   renderer.setAnimationLoop((now: number) => {
     play(frameSeconds(now, previous));
@@ -259,7 +269,7 @@ async function start(): Promise<void> {
         fog: { near: fog.near, far: fog.far },
         reginald: { beat: reginald.beat, pose: reginald.pose, words: reginald.words?.lines.slice() ?? [], heard: reginald.heard },
         music: { tune: band.ready, playing: band.playing },
-        yard: { oilSeen: yard.jar.seen, hood: yard.hood.warmth, soot: yard.soot.state, words: yard.soot.words?.lines.slice() ?? [] },
+        yard: { oilSeen: yard.jar.seen, hood: yard.hood.warmth, soot: yard.soot.state, lamp: yard.lamp.lit ? 'lit' : yard.lamp.filled ? 'filled' : 'empty', prints: yard.prints.count, ended: chapterEnd.showing, words: yard.soot.words?.lines.slice() ?? [] },
       };
     };
     const holdCrow = (at: number): void => {

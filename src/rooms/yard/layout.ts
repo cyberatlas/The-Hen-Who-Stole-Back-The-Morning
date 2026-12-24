@@ -68,4 +68,14 @@ export const errand = {
   },
   /** The top of the truck's hood, in its own measurements, and how close a lantern has to be to warm it. */
   hood: { x: -1.42, y: 1.36, z: 0, warmedWithin: 1.95 },
+  /** The porch lamp, in the house's own measurements. `y` is where the oil jar hangs, a flap above her head. */
+  lamp: { x: 0.72, y: 1.42, z: 0.72, chain: 2.36 },
+  /** Small handprints, from the porch to the field. Over the gate they stop: he climbed it. */
+  prints: {
+    path: [[-4.15, -14.75], [-2.9, -15.5], [-1.2, -15.9], [-0.1, -16.5], [0.3, -18.2], [1.3, -20.4], [1.2, -24], [2.2, -28]] as FarPlace[],
+    gate: { from: -16.4, to: -17.75 },
+    apart: 0.4,
+  },
+  /** Beside the first one. */
+  stub: [-3.95, -14.38] as FarPlace,
 };

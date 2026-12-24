@@ -110,6 +110,30 @@ body {
   display: none;
 }
 
+/* The last page of a chapter. */
+.chapter-end {
+  position: fixed;
+  left: 50%;
+  top: 12%;
+  transform: translateX(-50%) rotate(-1deg);
+  padding: 20px 34px 22px;
+  color: #f7eee8;
+  font: clamp(18px, 1.9vmax, 23px) / 1.35 Georgia, serif;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgb(15 10 25 / 90%);
+  pointer-events: none;
+}
+
+.chapter-end[hidden] {
+  display: none;
+}
+
+.chapter-end strong {
+  display: block;
+  font-size: 1.45em;
+}
+
 /* On a phone held sideways, lower, so it stays off Maude. */
 @media (max-height: 500px) {
   .invitation,

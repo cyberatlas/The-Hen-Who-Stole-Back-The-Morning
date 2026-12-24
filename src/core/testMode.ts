@@ -59,6 +59,12 @@ export interface GameState {
     oilSeen: number;
     /** How warm the truck's hood is, from 0 to 1. */
     hood: number;
+    /** The porch lamp: `empty`, `filled` or `lit`. */
+    lamp: string;
+    /** How many of the gold handprints have come out. */
+    prints: number;
+    /** True while the slip at the end of the chapter shows. */
+    ended: boolean;
     /** Where Soot is: on the `steps`, on the way, or on the `hood`. */
     soot: string;
     /** The words on his card. */

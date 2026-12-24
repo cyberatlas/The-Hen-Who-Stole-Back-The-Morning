@@ -243,6 +243,7 @@ Rule 3 is also practical. Paper joints avoid the bending and stretching problems
 
 - A small, slightly out-of-tune band: plucked strings, a music box, a bass clarinet for Mr. Tallow.
 - The farm’s tune is Barn groove: slow and funky, with the bass leading. Each part of the game has a tune of its own, chosen by ear from a few.
+- A paper slip in the top right corner names the song that is playing. It starts on automatic, where each place plays its own. Each tap picks the next song, which then plays everywhere, and after the last it is automatic again.
 - Drums are things from the coop: a feed sack, a seed scoop and a broom. In Barn groove, players drop out and come back from section to section, so it takes three times through the tune to repeat.
 - Music thins out as Maude gets cold, and returns near warmth. The drums leave first, then the strings, then the bass. The music box never stops.
 - Handmade effects: paper rustles, felt taps, a cork for footsteps.

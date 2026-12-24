@@ -53,3 +53,21 @@ test('the band waits for a tap, hushes for Reginald and leaves his crow alone', 
   await page.waitForFunction(() => window.__game!.state().music.playing, undefined, { timeout: 90_000 });
   expect(problems).toEqual([]);
 });
+
+for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820, 1180], ['phone', 390, 844], ['phone-sideways', 844, 390]] as const) {
+  test(`a paper slip names the song and lets you pick another, ${name}`, async ({ page }) => {
+    const problems = await open(page, width, height);
+    const slip = page.getByRole('button', { name: /^(Auto music|Your pick):/ });
+    await expect(slip).toHaveText('Auto music: Barn groove');
+    await slip.click();
+    await slip.click();
+    await slip.click();
+    await expect(slip).toHaveText('Your pick: Tiptoe');
+    await page.screenshot({ path: `screenshots/music-${name}.png` });
+    await expect.poll(() => music(page), { timeout: 30_000 }).toEqual({ place: 'coop', tune: 'Tiptoe', playing: true });
+    for (let i = 0; i < 5; i++) await slip.click();
+    await expect(slip).toHaveText('Auto music: Barn groove');
+    await expect.poll(() => music(page), { timeout: 30_000 }).toEqual({ place: 'coop', tune: 'Barn groove', playing: true });
+    expect(problems).toEqual([]);
+  });
+}

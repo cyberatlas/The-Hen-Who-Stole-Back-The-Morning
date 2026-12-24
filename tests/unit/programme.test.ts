@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { Programme } from '../../src/core/programme';
-import { tunes } from '../../src/music/places';
+import { songs, tunes } from '../../src/music/places';
 import type { Tune } from '../../src/music/tunes';
 
 function setUp() {
@@ -30,4 +30,37 @@ it('changes the tune outside, but not for a hen who dithers on the doorstep', ()
   expect(playing()).toBe(porch.name);
   programme.update('coop', 2);
   expect(playing()).toBe(coop.name);
+});
+
+it('goes through every song and back to automatic, whatever is playing', () => {
+  for (const place of ['coop', 'yard', 'porch'] as const) {
+    const { programme } = setUp();
+    programme.update(place, 2);
+    const picked = songs.map(() => (programme.next(), programme.song));
+    expect(picked[0]).not.toBe(tunes[place]);
+    expect(new Set(picked).size).toBe(songs.length);
+    expect(programme.automatic).toBe(false);
+    programme.next();
+    expect(programme.automatic).toBe(true);
+    expect(programme.song).toBe(tunes[place]);
+  }
+});
+
+it('keeps the song the player picked wherever she goes, until it is automatic again', () => {
+  const { band, programme, playing } = setUp();
+  band.learn.mockClear();
+  // Tapping past one: the band only learns the song they stop at.
+  programme.next();
+  programme.update('coop', 0.1);
+  programme.next();
+  programme.update('coop', 0.6);
+  const own = programme.song;
+  expect(band.learn.mock.calls).toEqual([[[own, coop]]]);
+  expect(playing()).toBe(own.name);
+  programme.update('yard', 2);
+  expect(playing()).toBe(own.name);
+  while (!programme.automatic) programme.next();
+  programme.update('yard', 0.6);
+  expect(playing()).toBe(yard.name);
+  expect(band.learn).toHaveBeenLastCalledWith([yard, coop, porch]);
 });

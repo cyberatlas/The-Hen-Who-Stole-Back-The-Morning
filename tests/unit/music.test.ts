@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { pluck, tine } from '../../src/music/instruments';
 import { render } from '../../src/music/render';
 import { hertz, readScore, tuneSeconds } from '../../src/music/score';
-import { barnGroove } from '../../src/music/barnGroove';
+import { songs } from '../../src/music/places';
 import * as others from '../../src/music/songbook';
 import { isDrum, type Tune } from '../../src/music/tunes';
 import { seeded } from '../../src/core/random';
 
 const rate = 22050;
-const songbook = [barnGroove, ...Object.values(others)];
+const songbook = songs;
 const average = (samples: Float32Array) => Math.sqrt(samples.reduce((sum, s) => sum + s * s, 0) / samples.length);
 
 /** How strongly a sound contains one pitch. */
@@ -104,4 +104,9 @@ describe.each(songbook)('$name', (tune) => {
     const step = Math.abs(mix[0] - mix[mix.length - 1]);
     expect(step).toBeLessThan(0.03);
   });
+});
+
+it('lets the player pick every song there is, by a name of its own', () => {
+  for (const tune of Object.values(others)) expect(songs).toContain(tune);
+  expect(new Set(songs.map(({ name }) => name)).size).toBe(songs.length);
 });

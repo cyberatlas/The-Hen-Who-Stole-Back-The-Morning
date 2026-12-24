@@ -142,7 +142,6 @@ body {
   display: none;
 }
 
-/* A paper tag for switches that only show up while we compare things. */
 /* Tags stacked in the top right corner. */
 .corner {
   position: fixed;
@@ -155,6 +154,7 @@ body {
   pointer-events: none; /* a tap between them belongs to the game */
 }
 
+/* A paper slip: the music, and switches that only show up while we compare things. */
 .tag {
   position: relative;
   pointer-events: auto;

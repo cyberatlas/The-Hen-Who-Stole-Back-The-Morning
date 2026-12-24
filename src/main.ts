@@ -12,6 +12,7 @@ import { keepPageStill } from './core/still';
 import { Cue } from './core/cue';
 import { Invitation } from './core/opening';
 import { onTap } from './core/tap';
+import { MusicTag } from './core/musicTag';
 import { paperBehind } from './core/paper';
 import { Programme } from './core/programme';
 import { PeckButton } from './core/peckButton';
@@ -83,6 +84,7 @@ async function start(): Promise<void> {
   addSoundTag(corner, sound, () => reginald.answer('cluck'));
   const band = new Band(sound);
   const programme = new Programme(band);
+  const musicTag = new MusicTag(corner, programme);
   if (params.compare) addCompareButton(corner, maude);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
 
@@ -182,6 +184,7 @@ async function start(): Promise<void> {
     latch.update(step, maude.motion.spot);
     const outside = maude.motion.spot.z < layout.door.position[2];
     programme.update(outside ? (PORCH_LAMP_LIT ? 'porch' : 'yard') : 'coop', step);
+    musicTag.update();
     if (doorShut && latch.opened) outlook.reveal();
     doorShut = !latch.opened;
     outlook.update(maude.motion.spot, step);

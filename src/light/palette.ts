@@ -1,7 +1,6 @@
 /** The colours from GAME.md. There is no gold here: gold belongs to the morning (morning.ts). */
 export const palette = {
   inkBlue: 0x0f1630,
-  lilacSnow: 0x8c86b8,
   moonBlue: 0x6f7fc4,
   amber: 0xff9a4a,
   flame: 0xff8850,

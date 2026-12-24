@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { placedAt } from '../../core/collide';
 import { palette } from '../../light/palette';
 import { snowTop } from './ground';
-import { farm, type FarPlace } from './layout';
+import { errand, farm, type FarPlace } from './layout';
 
 /** Something standing on the snow: a rectangle, turned, and how far its shadow fades out around it. */
 interface Footing {
@@ -31,6 +31,7 @@ function footings(): Footing[] {
     // Faint under all of the truck, and dark where each wheel stands.
     { ...truck, halfWidth: truck.halfWidth - 0.05, halfDepth: truck.halfDepth - 0.1, fade: 0.8, dark: 0.85 },
     ...[-1.42, 1.5].flatMap((x) => [-0.7, 0.7].map((z) => ({ ...part(truck, x, z), halfWidth: 0.16, halfDepth: 0.1, fade: 0.42, dark: 0.9 }))),
+    { at: errand.waterer.at, halfWidth: 0.2, halfDepth: 0.2, fade: 0.4, dark: 0.85 },
     { ...part(barn, 0, -3.5), halfWidth: 3.2, halfDepth: 3.5, fade: 1, dark: 0.8 },
     ...fence.runs.flatMap(([from, to]) => {
       const gaps = Math.round(Math.hypot(to[0] - from[0], to[1] - from[1]) / fence.gap);

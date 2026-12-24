@@ -8,7 +8,7 @@ import { cottonSnow, layCotton } from '../yard/cotton';
 import { buildFarmView, type Farm } from '../yard/farmView';
 import { SNOW } from '../yard/ground';
 import { buildDoor, type Door } from './door';
-import { buildNest, buildNestBoxes, buildRoosts, type Potato } from './furniture';
+import { buildCrate, buildDoorknob, buildNest, buildNestBoxes, buildPail, buildRoosts, type Wobble } from './furniture';
 import { layout } from './layout';
 import { Reginald } from './reginald';
 
@@ -17,11 +17,16 @@ export interface Room {
   scene: THREE.Scene;
   /** The main lamp, the one light that casts shadows. */
   lamp: Flame;
+  /** What the main lamp hangs from. */
+  lampString: THREE.Object3D;
   lantern: Lantern;
   door: Door;
   farm: Farm;
+  /** The light of the night. It casts no shadows. */
+  moon: THREE.DirectionalLight;
   reginald: Reginald;
-  potato: Potato;
+  /** The round things that rock when she leaves them, by name. */
+  wobbles: Record<string, Wobble>;
   /** Corners of everything that must stay on screen. */
   corners: THREE.Vector3[];
 }
@@ -41,6 +46,27 @@ function boards(count: number, length: number, base: number, rand: () => number)
     group.add(board);
   }
   return group;
+}
+
+/** Loose straw kicked out of the nest, as far as it rustles underfoot. */
+function looseStraw(): THREE.InstancedMesh {
+  const rand = random(67);
+  const { at, radius } = layout.strewn[0];
+  const count = 130;
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.28, 0.008, 0.018), card(palette.straw), count);
+  const piece = new THREE.Object3D();
+  for (let i = 0; i < count; i++) {
+    const angle = rand() * Math.PI * 2;
+    // Thickest beside the nest.
+    const away = layout.nest.radius + (radius - layout.nest.radius) * rand() ** 1.4;
+    piece.position.set(at[0] + Math.cos(angle) * away, 0.082 + rand() * 0.02, at[1] + Math.sin(angle) * away);
+    piece.rotation.set((rand() - 0.5) * 0.15, rand() * Math.PI, (rand() - 0.5) * 0.15);
+    piece.scale.setScalar(0.5 + rand() * 0.8);
+    piece.updateMatrix();
+    mesh.setMatrixAt(i, piece.matrix);
+  }
+  mesh.receiveShadow = true;
+  return mesh;
 }
 
 function straw(rand: () => number): THREE.InstancedMesh {
@@ -83,6 +109,7 @@ function hangingLamp(): THREE.Group {
   const tin = card(palette.tin);
   const string = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 14, 6), tin);
   string.position.y = 7.35;
+  string.name = 'string';
   const cap = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.22, 8), tin);
   cap.position.y = 0.33;
   const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.07, 8), tin);
@@ -118,7 +145,7 @@ export function buildRoom(sound: Sound): Room {
   farm.group.position.set(layout.door.position[0], 0, layout.door.position[2]);
   scene.add(farm.group);
 
-  scene.add(boards(14, FLOOR, palette.balsa, rand), straw(rand));
+  scene.add(boards(14, FLOOR, palette.balsa, rand), straw(rand), looseStraw());
 
   const back = boards(11, 0.18, palette.barnRed, rand);
   const side = boards(11, 0.18, palette.barnRed, rand);
@@ -150,7 +177,8 @@ export function buildRoom(sound: Sound): Room {
 
   scene.add(buildRoosts(layout.roosts), buildNestBoxes(layout.nestBoxes));
   const nest = buildNest(layout.nest);
-  scene.add(nest.group);
+  const { group: doorknob, knob } = buildDoorknob(layout.doorknob);
+  scene.add(nest.group, doorknob, buildCrate(layout.crate), buildPail(layout.pail));
 
   const shade = hangingLamp();
   shade.position.set(...layout.lamp);
@@ -191,5 +219,5 @@ export function buildRoom(sound: Sound): Room {
     new THREE.Vector3(-edge, 2.5, edge),
     new THREE.Vector3(-edge, -0.1, edge),
   ];
-  return { scene, lamp, lantern, door, farm, reginald, potato: nest.potato, corners };
+  return { scene, lamp, lampString: shade.getObjectByName('string')!, lantern, door, farm, moon, reginald, wobbles: { potato: nest.potato, doorknob: knob }, corners };
 }

@@ -12,7 +12,7 @@ import { farm, type FarPlace } from './layout';
 /** How high up the grain elevator somebody is still awake. */
 const ELEVATOR_WINDOW = 7.95;
 /** Collects pieces of card by colour and glues each colour into one mesh, to spare the iPad. */
-class Pile {
+export class Pile {
   private readonly parts = new Map<number, THREE.BufferGeometry[]>();
   private readonly snow: THREE.BufferGeometry[] = [];
 
@@ -49,6 +49,7 @@ class Pile {
   build(): THREE.Group {
     const group = new THREE.Group();
     for (const [color, shapes] of this.parts) group.add(new THREE.Mesh(mergeGeometries(shapes), card(color)));
+    if (this.snow.length === 0) return group;
     const lying = mergeGeometries(this.snow);
     // As pale as the snow on the ground.
     lying.setAttribute('color', new THREE.BufferAttribute(new Float32Array(lying.getAttribute('position').count * 3).fill(1.4), 3));
@@ -166,14 +167,13 @@ function truck({ box: piece, rod, cut, bend, snow }: Glue): void {
   for (let i = 0; i < 6; i++) piece(palette.pin, [0.05, 0.5, 0.035], [-2.25, 0.88, (i - 2.5) * 0.11]);
   rod(palette.pin, 1.65, 0.075, [-2.32, 0.5, 0], [Math.PI / 2, 0, 0], 12);
 
-  // Snow has settled in soft heaps: on the roof, the hood and what is left in the bed.
+  // Snow has settled in soft heaps: on the roof and in what is left of the bed. The hood's can melt, so it is in hood.ts.
   snow([[-0.44, 2.05], [-0.16, 2.14], [0.3, 2.14], [0.6, 2.03]], { depth: 1.25, thick: 0.15, round: 0.2, seed: 21 });
-  snow([[-1.95, 1.31], [-1.7, 1.38], [-1.1, 1.45], [-0.8, 1.46]], { depth: 0.86, thick: 0.13, round: 0.18, seed: 22 });
   snow([[0.86, 0.86], [1.15, 1.08], [1.6, 1.2], [2, 1.12], [2.24, 0.9]], { depth: 1.34, thick: 0.18, round: 0.24, seed: 23 });
   cut(palette.farWood, [[1.2, 1.2], [1.28, 1.18], [1.7, 1.85], [1.62, 1.9]], 0.06, [0, 0, 0.2]);
 }
 
-function house({ box: piece, cut, rod, snow }: Glue): void {
+function house({ box: piece, cut, snow }: Glue): void {
   const { wide, deep, porch } = farm.house;
   const tall = 2.9;
   cut(palette.farWall, [[-wide / 2, 0], [wide / 2, 0], [wide / 2, tall], [0, tall + 2.2], [-wide / 2, tall]], deep, [0, 0, -deep]);
@@ -195,7 +195,7 @@ function house({ box: piece, cut, rod, snow }: Glue): void {
   window(-1.75, 1.45);
   window(1.75, 1.45);
   piece(palette.darkWindow, [0.85, 1.7, 0.06], [0, 1.15, 0.05]);
-  // The porch, and its lamp that has gone out.
+  // The porch. Its lamp is in porchLamp.ts.
   piece(palette.farWood, [wide, porch.floor, porch.deep], [0, porch.floor / 2, porch.deep / 2]);
   const { step, postsOut } = porch;
   piece(palette.farWood, [step.width, step.height, step.out - porch.deep], [0, step.height / 2, (step.out + porch.deep) / 2]);
@@ -210,7 +210,6 @@ function house({ box: piece, cut, rod, snow }: Glue): void {
       piece(palette.farRoof, [0.05, 0.07, postsOut], [side > 0 ? right : left, y, postsOut / 2]);
     }
   }
-  rod(palette.tin, 0.3, 0.13, [0.55, 1.95, 1.4]);
 }
 
 function barn({ box: piece, cut, snow }: Glue): void {
@@ -260,7 +259,7 @@ function scarecrow({ rod, box: piece, cut }: Glue): void {
 }
 
 /** Rolled paper: each branch splits into thinner ones. */
-function tree(pile: Pile, at: FarPlace, height: number, rand: () => number): void {
+export function tree(pile: Pile, at: FarPlace, height: number, rand: () => number): void {
   const [x, z] = at;
   const grow = (from: THREE.Vector3, way: THREE.Vector3, length: number, radius: number, splits: number) => {
     const to = from.clone().addScaledVector(way, length);
@@ -387,16 +386,21 @@ function sky(rand: () => number): THREE.Group {
     color.lerpColors(low, high, up ** 0.65).toArray(colors, i * 3);
   }
   shape.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  const backdrop = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
-  backdrop.position.set(0, height / 2 - 8, -distance);
-  group.add(backdrop);
+  // One sheet on each side of the yard, for when the camera looks home.
+  const painted = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
+  for (const [x, z, turn] of [[0, -distance, 0], [0, distance, Math.PI], [-width / 2, 0, Math.PI / 2], [width / 2, 0, -Math.PI / 2]]) {
+    const backdrop = new THREE.Mesh(shape, painted);
+    backdrop.position.set(x, height / 2 - 8, z);
+    backdrop.rotation.y = turn;
+    group.add(backdrop);
+  }
 
   const paper = new THREE.MeshBasicMaterial({ color: palette.paperMoon, fog: false });
   const outline = new THREE.Shape(Array.from({ length: 10 }, (_, i) => {
     const [angle, reach] = [(i / 10) * Math.PI * 2, i % 2 ? 0.42 : 1];
     return new THREE.Vector2(Math.sin(angle) * reach, Math.cos(angle) * reach);
   }));
-  const stars = new THREE.InstancedMesh(new THREE.ShapeGeometry(outline), paper, farm.stars);
+  const stars = new THREE.InstancedMesh(new THREE.ShapeGeometry(outline), paper, farm.stars * 2);
   const star = new THREE.Object3D();
   const [moonX, moonY] = farm.moon.at;
   for (let i = 0; i < farm.stars; i++) {
@@ -409,6 +413,12 @@ function sky(rand: () => number): THREE.Group {
     star.scale.setScalar(0.09 + rand() ** 3 * 0.3);
     star.updateMatrix();
     stars.setMatrixAt(i, star.matrix);
+    // And its twin on the sheet behind the coop.
+    star.position.z = distance - 1;
+    star.rotation.set(0, Math.PI, star.rotation.z);
+    star.updateMatrix();
+    stars.setMatrixAt(farm.stars + i, star.matrix);
+    star.rotation.y = 0;
   }
   group.add(stars);
 

@@ -5,7 +5,7 @@ export default defineConfig({
   base: './',
   build: {
     chunkSizeWarningLimit: 1500,
-    // The game, and the page for looking at Maude.
-    rolldownOptions: { input: ['index.html', 'maude.html'] },
+    // The game, the page for looking at Maude, and the page for hearing her steps.
+    rolldownOptions: { input: ['index.html', 'maude.html', 'steps.html'] },
   },
 });

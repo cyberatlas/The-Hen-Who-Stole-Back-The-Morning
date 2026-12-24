@@ -47,12 +47,17 @@ export const farm = {
   ] as Heap[],
   /** Room behind it for a hen, and for the jar of oil. */
   woodpile: { at: [-3.5, -9.4] as FarPlace, turn: 0.35, halfWidth: 1.25, halfDepth: 0.6, height: 1.4 },
-  truck: { at: [4.6, -12.6] as FarPlace, turn: 0.4, halfWidth: 2.4, halfDepth: 0.88 },
+  truck: { at: [4.6, -12.6] as FarPlace, turn: 0.4, halfWidth: 2.4, halfDepth: 0.88, height: 2.1 },
   /** Snow blown in behind the truck, so there is no way round the back of it. */
   truckDrift: { x: [2.6, 9.2] as [number, number], z: [-17.2, -13.6] as [number, number] },
   house: {
     at: [-6.1, -17.8] as FarPlace, turn: 0.22, sunk: 0.1, wide: 5.6, deep: 3.6,
     porch: { floor: 0.3, deep: 1.5, posts: [-2.6, -1, 1, 2.6], postsOut: 1.4, step: { width: 1.7, height: 0.16, out: 2 } },
+  },
+  /** The coop from outside: where its front wall stands, and heights from the snow. */
+  coop: {
+    at: [-1.818, 0] as FarPlace, wide: 8.7, deep: 8.4, eaves: 2.2, ridge: 4.7, window: 3.25,
+    trees: [{ at: [-10.5, 4] as FarPlace, height: 4.6, seed: 31 }, { at: [7.5, 8] as FarPlace, height: 5.2, seed: 37 }, { at: [-6, 17] as FarPlace, height: 5, seed: 43 }],
   },
   barn: { at: [8.2, -29] as FarPlace, turn: -0.2 },
   /** Mr. Tallow's. The only light left burning. */
@@ -64,7 +69,47 @@ export const farm = {
     { at: [-1.6, -31] as FarPlace, height: 3.4, seed: 11 },
     { at: [-12, -26] as FarPlace, height: 5, seed: 23 },
   ],
+  /** What the camera can neither stand in nor see over: the house with its porch and eaves, the coop, the tree by the truck and the scarecrow. */
+  tooTall: [
+    { at: [-6.25, -18.5] as FarPlace, turn: 0.22, halfWidth: 3.2, halfDepth: 2.7 },
+    { at: [-1.818, 4.3] as FarPlace, turn: 0, halfWidth: 4.9, halfDepth: 4.6 },
+    { at: [7.5, -15.6] as FarPlace, turn: 0, halfWidth: 0.3, halfDepth: 0.3 },
+    { at: [0.5, -21] as FarPlace, turn: 0, halfWidth: 0.7, halfDepth: 0.4 },
+  ],
   moon: { at: [-4.6, 20] as [x: number, y: number], radius: 2.1 },
   stars: 90,
   sky: { distance: 74, width: 260, height: 70 },
+};
+
+/** What there is to do in the yard: measured from the doorway, except where it says otherwise. */
+export const errand = {
+  /** The oil for the porch lamp. Measured from the middle of the woodpile, in its own directions: behind its left end, so the logs never hide it from the camera when she is there. */
+  jar: { behindWoodpile: { x: -1.75, z: -1.2 }, turn: 0.5 },
+  /** The woodpile's own shadow, where the jar stands: its middle, and half its size. */
+  gloom: { x: -0.75, z: -1.1, halfWidth: 2.5, halfDepth: 1.35 },
+  soot: {
+    height: 1.1,
+    /** On the top of the porch steps, in the house's own measurements. Nobody gets past. */
+    steps: { x: 0, z: 1.2, radius: 0.62 },
+    /** From the steps towards the truck. */
+    path: [[-4.9, -14.9], [-2.2, -13.3], [0.3, -12.2]] as FarPlace[],
+    /** Where he could jump from, in the truck's own measurements: at its nose, or beside it. */
+    takeOffs: [{ x: -3.3, z: 0.1 }, { x: -1.5, z: 1.9 }],
+  },
+  /** The top of the truck's hood, in its own measurements, and how close a lantern has to be to warm it. */
+  hood: { x: -1.42, y: 1.36, z: 0, warmedWithin: 1.95 },
+  /** The porch lamp, in the house's own measurements. `y` is where the oil jar hangs, a flap above her head. */
+  lamp: { x: 0.72, y: 1.42, z: 0.72, chain: 2.36 },
+  /** Small handprints, from the porch to the field. Over the gate they stop: he climbed it. */
+  prints: {
+    path: [[-4.15, -14.75], [-2.9, -15.5], [-1.2, -15.9], [-0.1, -16.5], [0.3, -18.2], [1.3, -20.4], [1.2, -24], [2.2, -28]] as FarPlace[],
+    gate: { from: -16.4, to: -17.75 },
+    apart: 0.4,
+  },
+  /** Beside the first one. */
+  stub: [-3.9, -14.2] as FarPlace,
+  /** The hens' water, on its heater: the first warm spot on the way across. */
+  waterer: { at: [-0.7, -10.4] as FarPlace, radius: 0.34 },
+  /** How close she has to be to feel each warm thing. The hood's is measured from its middle, with the truck in between. */
+  warmWithin: { waterer: 1.7, hood: 2.3, lamp: 3.4, lantern: 1.5 },
 };

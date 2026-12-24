@@ -29,23 +29,47 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run check
+      - run: npm test
+      # Type checks too.
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build
+          path: dist/
+
+  # Every browser test draws the whole game without a graphics card, so they are
+  # dealt out over several machines. To use more, change both numbers.
+  browser:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # One failure should not hide the others.
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:browser -- --shard=${{ matrix.part }}/8
         env:
           # The runner image ships with Chrome.
           CHROME_PATH: /usr/bin/google-chrome
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.part }}
           path: screenshots/
           if-no-files-found: ignore
-      - uses: actions/upload-artifact@v7
-        with:
-          name: build
-          path: dist/
 
   publish:
-    needs: check
+    needs: [check, browser]
     # A pull request from a fork gets no write access, so it gets no preview.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest

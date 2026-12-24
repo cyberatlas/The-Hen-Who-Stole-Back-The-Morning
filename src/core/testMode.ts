@@ -45,6 +45,8 @@ export interface TestTools {
   holdCrow(seconds: number): void;
   /** With `?opening=1`: freezes Maude at a number of seconds into getting up. Below zero she sits. */
   holdRise(seconds: number): void;
+  /** Plays this many seconds at once, without drawing them. Everything happens in its usual order. */
+  skip(seconds: number): void;
 }
 
 declare global {

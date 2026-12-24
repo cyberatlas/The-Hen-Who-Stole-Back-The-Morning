@@ -34,18 +34,33 @@ for (const [name, width, height] of [
   });
 }
 
-// Small, because it plays in real time and test machines draw slowly.
 test('the whole opening: a tap, his crows, her getting up, a hint, and she walks', async ({ page }) => {
+  // Small, because test machines draw slowly.
   const problems = await open(page, 360, 250);
   const hint = page.locator('.walk-hint');
+  const reginald = () => page.evaluate(() => window.__game!.state().reginald.beat);
+  // Played out in real time this takes GitHub's machines over two minutes.
+  const skip = (seconds: number) => page.evaluate((time) => window.__game!.skip(time), seconds);
   await expect(page.locator('.invitation')).toBeVisible();
   await expect(hint).toBeHidden();
-  expect(await rising(page)).toBe('sitting');
+  // Nothing starts without the player.
+  await skip(5);
+  expect([await reginald(), await rising(page)]).toEqual([null, 'sitting']);
 
   await page.mouse.click(340, 230);
-  await page.waitForFunction(() => window.__game!.state().reginald.beat === 'mutter', undefined, { timeout: 90_000 });
-  expect(await rising(page)).toBe('sitting');
-  await page.waitForFunction(() => window.__game!.state().maude.rising === null, undefined, { timeout: 60_000 });
+  await expect(page.locator('.invitation')).toHaveCount(0, { timeout: 30_000 });
+  await page.waitForFunction(() => window.__game!.state().reginald.beat !== null, undefined, { timeout: 60_000 });
+  const beats: (string | null)[] = [];
+  for (let i = 0; i < 60 && (await rising(page)) === 'sitting'; i++) {
+    beats.push(await reginald());
+    await skip(0.5);
+  }
+  // She waits for his very last line.
+  expect(beats).toContain('crowLouder');
+  expect(beats).toContain('mutter');
+  expect(await reginald()).toBeNull();
+  await skip(8);
+  expect(await rising(page)).toBeNull();
   await expect(hint).toHaveText('WASD or arrow keys to walk');
 
   const { x } = await page.evaluate(() => window.__game!.state().maude);

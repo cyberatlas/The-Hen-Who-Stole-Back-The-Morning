@@ -120,10 +120,9 @@ async function start(): Promise<void> {
   let frame = 0;
   let seconds = 0;
   let previous = performance.now();
-  renderer.setAnimationLoop((now: number) => {
-    const step = frameSeconds(now, previous);
+  /** Moves everything on by a moment, without drawing it. */
+  function play(step: number): void {
     seconds += step;
-    previous = now;
     maude.watch(reginald.performing ? { spot: stage, loud: reginald.words?.loud ?? false } : null);
     maude.update(input.push(), step, input.takePeck());
     invitation?.update();
@@ -142,6 +141,10 @@ async function start(): Promise<void> {
     placeCard();
     peckButton.invite(maude.inReach !== null);
     beckon.update(maude, camera, step);
+  }
+  renderer.setAnimationLoop((now: number) => {
+    play(frameSeconds(now, previous));
+    previous = now;
     tick += 1;
     if (params.test && frame > 6 && tick % TEST_DRAW_EVERY !== 0) return;
     renderer.render(room.scene, camera);
@@ -183,12 +186,15 @@ async function start(): Promise<void> {
       attention.turn(true, 60);
       follow.update(attention.between(maude.motion.spot, stage), maude.motion.velocity, 60);
     };
+    const skip = (time: number): void => {
+      for (let left = time; left > 0; left -= 1 / 60) play(1 / 60);
+    };
     const holdRise = (at: number): void => {
       maude.holdRise(at);
       attention.turn(false, 60);
       follow.update(maude.motion.spot, maude.motion.velocity, 60);
     };
-    exposeGame({ state, crow: () => reginald.crow(() => maude.getUp()), holdCrow, holdRise });
+    exposeGame({ state, crow: () => reginald.crow(() => maude.getUp()), holdCrow, holdRise, skip });
   }
 }
 

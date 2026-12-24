@@ -1,3 +1,5 @@
+import { pointOnPage } from './still';
+
 /** Which way the player pushes. x is screen right, y is up the screen, never longer than 1. */
 export interface Push {
   x: number;
@@ -10,6 +12,8 @@ const KEYS: Record<string, Push> = {
   KeyA: { x: -1, y: 0 }, ArrowLeft: { x: -1, y: 0 },
   KeyD: { x: 1, y: 0 }, ArrowRight: { x: 1, y: 0 },
 };
+
+const PECK_KEYS = new Set(['KeyE', 'Enter', 'NumpadEnter']);
 
 /** How far the thumb travels for full speed, and how far it may rest without moving her, in pixels. */
 export const STICK_REACH = 52;
@@ -42,6 +46,7 @@ export function dragToPush(dx: number, dy: number): Push {
 export class Input {
   private readonly held = new Set<string>();
   private thumb: { id: number; x: number; y: number; push: Push } | null = null;
+  private wantsPeck = false;
   private readonly ring = document.createElement('div');
   private readonly button = document.createElement('div');
 
@@ -52,6 +57,12 @@ export class Input {
     document.body.append(this.ring);
 
     window.addEventListener('keydown', (event) => {
+      if (PECK_KEYS.has(event.code) && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        // Enter on a button presses that button instead.
+        if (event.code !== 'KeyE' && event.target instanceof HTMLButtonElement) return;
+        event.preventDefault();
+        this.peck();
+      }
       if (!(event.code in KEYS) || event.metaKey || event.ctrlKey || event.altKey) return;
       event.preventDefault();
       this.held.add(event.code);
@@ -62,18 +73,20 @@ export class Input {
     document.addEventListener('visibilitychange', () => this.letGo());
 
     surface.addEventListener('pointerdown', (event) => {
-      if (this.thumb || event.clientX > window.innerWidth / 2) return;
+      const { x, y } = pointOnPage(event);
+      if (this.thumb || x > document.body.offsetWidth / 2) return;
       surface.setPointerCapture(event.pointerId);
-      this.thumb = { id: event.pointerId, x: event.clientX, y: event.clientY, push: { x: 0, y: 0 } };
-      this.ring.style.left = `${event.clientX}px`;
-      this.ring.style.top = `${event.clientY}px`;
+      this.thumb = { id: event.pointerId, x, y, push: { x: 0, y: 0 } };
+      this.ring.style.left = `${x}px`;
+      this.ring.style.top = `${y}px`;
       this.button.style.transform = '';
       this.ring.hidden = false;
     });
     surface.addEventListener('pointermove', (event) => {
       if (this.thumb?.id !== event.pointerId) return;
-      const dx = event.clientX - this.thumb.x;
-      const dy = event.clientY - this.thumb.y;
+      const { x, y } = pointOnPage(event);
+      const dx = x - this.thumb.x;
+      const dy = y - this.thumb.y;
       this.thumb.push = dragToPush(dx, dy);
       const shorten = Math.min(1, STICK_REACH / Math.max(1, Math.hypot(dx, dy)));
       this.button.style.transform = `translate(${dx * shorten}px, ${dy * shorten}px)`;
@@ -89,6 +102,17 @@ export class Input {
     return this.thumb ? this.thumb.push : keysToPush(this.held);
   }
 
+  peck(): void {
+    this.wantsPeck = true;
+  }
+
+  /** True once for each press. */
+  takePeck(): boolean {
+    const wanted = this.wantsPeck;
+    this.wantsPeck = false;
+    return wanted;
+  }
+
   private dropThumb(): void {
     this.thumb = null;
     this.ring.hidden = true;
@@ -96,6 +120,7 @@ export class Input {
 
   private letGo(): void {
     this.held.clear();
+    this.wantsPeck = false;
     this.dropThumb();
   }
 }

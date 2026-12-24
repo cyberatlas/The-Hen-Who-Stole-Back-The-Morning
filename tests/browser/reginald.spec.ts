@@ -77,3 +77,31 @@ test('the sound tag asks to be heard in silent mode, and takes it back', async (
   await expect(tag).toHaveText('Sound: follows the bell');
   expect(await session()).toBe('ambient');
 });
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, viewport: { width: 410, height: 590 } });
+
+  // The game cancels touches so that Safari cannot zoom, which leaves no click to listen for.
+  test('a tap on Reginald wakes the sound and starts him, but a drag does not', async ({ page }) => {
+    await page.goto('/?test=1');
+    await page.waitForFunction(() => (window.__game?.state().frame ?? 0) > 3, undefined, { timeout: 60_000 });
+    // Held where he is quiet, with the camera already on him.
+    await page.evaluate(() => window.__game!.holdCrow(3));
+    await page.waitForTimeout(500);
+    const beat = () => page.evaluate(() => window.__game!.state().reginald.beat);
+    const held = await beat();
+    expect(held).toBe('wait');
+
+    const [x, y] = [270, 258];
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: { x: number; y: number }[]) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+    await touch('touchStart', [{ x, y }]);
+    await touch('touchMove', [{ x: x + 40, y }]);
+    await touch('touchEnd', []);
+    expect(await beat()).toBe(held);
+
+    await page.touchscreen.tap(x, y);
+    await page.waitForFunction(() => window.__game!.state().reginald.heard === 1, undefined, { timeout: 60_000 });
+  });
+});

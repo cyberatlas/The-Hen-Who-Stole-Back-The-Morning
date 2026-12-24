@@ -6,7 +6,11 @@ import { ControlsTag } from './core/controlsTag';
 import { Input } from './core/input';
 import { frameSeconds } from './core/loop';
 import { readParams } from './core/params';
+import { keepPageStill } from './core/still';
+import { onTap } from './core/tap';
 import { paperBehind } from './core/paper';
+import { PeckButton } from './core/peckButton';
+import { Beckon } from './core/beckon';
 import { Sound } from './core/sound';
 import { addSoundTag } from './core/soundTag';
 import { exposeGame, type GameState } from './core/testMode';
@@ -49,12 +53,15 @@ async function start(): Promise<void> {
   const room = buildRoom(sound);
   const { reginald } = room;
   const card = new PaperCard(document.body);
+  keepPageStill(window, canvas);
   const input = new Input(canvas);
   new ControlsTag(document.body);
   // Up the screen is away from the camera.
   const away = new THREE.Vector2(-VIEW.x, -VIEW.z).normalize();
-  const maude = new Hen(layout.maude, coopGround(), { x: away.x, z: away.y });
+  const maude = new Hen(layout.maude, coopGround(), { x: away.x, z: away.y }, [room.lantern.prop]);
   room.scene.add(maude.puppet.root, maude.bounce);
+  const peckButton = new PeckButton(document.body, () => input.peck());
+  const beckon = new Beckon(document.body, room.lantern);
   const corner = document.createElement('div');
   corner.className = 'corner';
   document.body.append(corner);
@@ -85,9 +92,9 @@ async function start(): Promise<void> {
   new ResizeObserver(resize).observe(canvas);
 
   // Tap him to see it again. Talking to him with a peck will replace this.
-  canvas.addEventListener('click', ({ clientX, clientY }) => {
+  onTap(canvas, ({ x, y }) => {
     const ray = new THREE.Raycaster();
-    ray.setFromCamera(new THREE.Vector2((clientX / canvas.clientWidth) * 2 - 1, 1 - (clientY / canvas.clientHeight) * 2), camera);
+    ray.setFromCamera(new THREE.Vector2((x / canvas.clientWidth) * 2 - 1, 1 - (y / canvas.clientHeight) * 2), camera);
     if (reginald.isUnder(ray)) reginald.crow();
   });
 
@@ -110,7 +117,7 @@ async function start(): Promise<void> {
     if (!params.test && seconds < CROW_AFTER && seconds + step >= CROW_AFTER) reginald.crow();
     seconds += step;
     previous = now;
-    maude.update(input.push(), step);
+    maude.update(input.push(), step, input.takePeck());
     attention.turn(reginald.performing || (!params.test && seconds < CROW_AFTER), step);
     follow.update(attention.between(maude.motion.spot, stage), maude.motion.velocity, step);
     camera.position.copy(VIEW).multiplyScalar(distance).add(follow.target);
@@ -121,6 +128,8 @@ async function start(): Promise<void> {
     room.lantern.flame.setLevel(params.test ? 1 : flicker(seconds * 1.3 + 40));
     reginald.update(step);
     placeCard();
+    peckButton.invite(maude.inReach !== null);
+    beckon.update(maude, camera, step);
     tick += 1;
     if (params.test && frame > 6 && tick % TEST_DRAW_EVERY !== 0) return;
     renderer.render(room.scene, camera);

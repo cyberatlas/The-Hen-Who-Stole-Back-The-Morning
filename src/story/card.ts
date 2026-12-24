@@ -36,7 +36,7 @@ export class PaperCard {
     const edge = 14;
     // With no room above, it moves to one side rather than cover the speaker's face.
     const aside = Math.max(0, height + edge - y) * 1.5;
-    const left = Math.min(Math.max(x - width * POINTER - aside, edge), window.innerWidth - width - edge);
+    const left = Math.min(Math.max(x - width * POINTER - aside, edge), document.body.offsetWidth - width - edge);
     const top = Math.max(y - height, edge);
     this.element.style.transform = `translate(${left}px, ${top}px) rotate(${tilt}rad)`;
   }

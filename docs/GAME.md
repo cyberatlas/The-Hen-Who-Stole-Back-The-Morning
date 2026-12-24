@@ -88,6 +88,8 @@ A paper tag in the top left corner, labelled Controls, unfolds into a reminder a
 
 **Peck with a full beak.** If something within reach takes what she is carrying, she uses it on that. Otherwise she puts it down.
 
+**Things she can carry say so themselves.** The lantern wears a paper tag with a hen on it, stirs on its peg until she first takes it, and burns brighter when she is close enough. Maude turns her head to look at it. The Peck button stirs too; with a keyboard, a slip of paper by the lantern shows the key, only until the first time.
+
 **The basic puzzle.** The key is across a dark room. Take the lantern and you can’t carry the key; leave it and you can’t see. So put the lantern where its light reaches the key, walk to the edge of the glow, and come back along your own light. Later puzzles add mirrors, moving lights and creatures drawn to the lantern.
 
 **One new move per chapter**

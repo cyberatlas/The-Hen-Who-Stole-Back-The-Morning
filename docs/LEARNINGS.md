@@ -38,6 +38,12 @@ What worked, what didn't, and prompts worth reusing.
 - An iPad in silent mode mutes sound made in code, though videos still play. That is the player's choice, so the game obeys it and offers a tag to turn sound on anyway (`navigator.audioSession.type`).
 - A sound can be loud and still muffled. Measure how much of it lies between 1,500 and 5,000 hertz: the first crow had almost nothing there. A unit test now checks it.
 - Bright is not the same as open. The second crows had little body below 1,000 hertz and a buzz that never changed, which is a kazoo. The person liked the wobble of the toy trumpet one, so that stayed. A throat needs body from 500 hertz up, a beak that opens and closes during each note, and overtones that waver separately.
+- Let the tin of a carried lantern step with her poses, but let its light glide. A light that jumps 12 times a second makes the whole room twitch.
+- When something changes hands, measure its glide from the new holder at once. Leaving that out for one frame threw the lantern's light across the floor. A row of stills showed it, and now a test does.
+- A lantern held out in front goes through walls unless it pushes her back. Slide her back a little each frame, so turning at a wall is no jolt.
+- The controls reminder grows with every control. Test it unfolded, on a phone held sideways, with the longest list.
+- One thumb walking and one on a button is a pinch to an iPad. Safari zoomed the page and ignored the page's own no-zoom setting, so the game stops the gesture itself (`src/core/still.ts`), from the very first finger. The first fix only acted on the second finger, and the zoom came back on the iPad. Now a zoom that still gets through is also shrunk back. Anything that uses two thumbs needs a test with two touches at once.
+- When something looks like a camera fault, check the paper buttons. If they grew too, the page zoomed, not the camera.
 
 ## Prompts: before and after
 

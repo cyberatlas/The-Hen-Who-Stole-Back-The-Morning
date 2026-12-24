@@ -23,6 +23,9 @@ for (const [name, width, height] of [
 
     await tag.click();
     await expect(tag).toHaveAttribute('aria-expanded', 'true');
+    // The touch reminder is the tallest. Measure it once it has unfolded.
+    await page.locator('#game').dispatchEvent('pointerdown', { pointerType: 'touch', pointerId: 7, clientX: width - 5, clientY: height / 2 });
+    await page.locator('#controls-sheet').evaluate((element) => Promise.all(element.getAnimations().map(({ finished }) => finished)));
     const sheet = (await page.locator('#controls-sheet').boundingBox())!;
     const other = (await page.getByRole('button', { name: /Movement/ }).boundingBox())!;
     expect(sheet.x + sheet.width).toBeLessThan(width / 2);

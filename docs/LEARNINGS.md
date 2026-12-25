@@ -111,6 +111,12 @@ What worked, what didn't, and prompts worth reusing.
 - A puzzle that sends her back and forth fights a camera that comes round behind her. In the person's recording it turned right round five times in twenty seconds. In front of such a puzzle the camera now stays put, like a camera at a stage (`stage` in `src/core/trail.ts`).
 - Somebody who explains himself must be in the picture while he does it. Wick used to talk from beside the lantern, which was behind the camera.
 - The best second half of a puzzle turns the first half round: what was too big and frightening is what you then have to become.
+- A title can tell the story before anybody speaks. The word that was stolen is the one that is only holes.
+- A camera that goes from outside to inside needs something to move out of the way. The coop's roof already lifts like a lid, so the way in goes over the wall, not through it.
+- Things that are only funny must never win a peck from things that matter. They sit in a second row (`trifle` in `src/core/beak.ts`), and the Peck button doesn't stir for them, or everything would look important.
+- Reach is measured from the edge of a thing, not from its middle, or she can't peck at a truck she is standing against.
+- Small noises follow from the state of the game, not from calls all over the code: one place compares now with a moment ago (`src/foley/ear.ts`).
+- Play the chapter once at every size of screen. On an upright one, Soot gave his most useful line from outside the picture, and no test had noticed.
 
 ## Prompts: before and after
 

@@ -32,9 +32,9 @@ around is fun by itself.
 | --- | --- | --- | --- |
 | 2.1 | The yard at night: fence, woodpile, old truck, porch, snow. Maude can walk in it, from the coop door to the porch. The gate stays shut, for Chapter 2 | Stage 1 | E |
 | 2.2 | Soot, standing and talking on a paper card | Stage 1 | E |
-| 2.3 | A title screen | Stage 1 | E |
+| 2.3 | A title screen: the coop from outside at night, with the game's name pegged to red yarn above it. MORNING is only the holes in the cards. The first tap pulls the yarn up and the camera comes in over the open side, straight into Reginald's scene. In `src/core/garland.ts`, `letters.ts` and `titleShot.ts` | Stage 1 | E |
 | 2.4a | First music, generated in code, with a tune for each place: the coop, the yard, and the yard once the porch lamp is lit. Chosen by ear, in `src/music/places.ts`: Barn groove with drums and players who come and go, After dark, and Porch light. A paper slip names the song and lets the player pick any other from the songbook, or leave it on automatic. | Stage 1 | E |
-| 2.4b | Handmade sound effects, generated in code: paper rustles, felt taps, a cork for footsteps | Stage 1 | E |
+| 2.4b | Handmade sound effects, generated in code: paper rustles, felt taps, a cork for footsteps. The recipes are in `src/foley/noises.ts`; `makeNoises` in `src/main.ts` says when each one plays | Stage 1 | E |
 | 2.5 | Warm and cold: Maude puffs up, frost creeps in, a friend carries her back | 2.1 | F |
 | 2.6 | The woodpile puzzle: find the oil jar with a lantern left behind | 2.1 | F |
 | 2.7 | Wick drifts toward what matters | 2.1 | F |
@@ -43,16 +43,18 @@ around is fun by itself.
 | 2.9 | Filling and lighting the porch lamp reveals the gold handprints, and a dropped candle stub with the same gold in it | 2.6, 2.8 | H |
 | 2.10 | Music thins with the cold and returns near warmth. The band does this in `src/music/arrange.ts`, with the warmth from `src/light/warmth.ts` | 2.4a, 2.5 | G |
 | 2.11 | Space hops Maude onto low things in the coop; on something round she sits if she keeps still. Adds the Hop button and its line in the controls reminder | 1.8, 1.9b | E |
-| 2.12 | Everything in the coop answers a peck or a sit: a wobble, a tap or a short line | 2.11 | F |
+| 2.12 | Everything in the coop answers a peck or a sit: a wobble, a tap or a short line. What can be pecked is in `src/rooms/trifles.ts`; the Aunties remark on most of it. Pecking at Reginald's stage gets him talking, and in the end another crow | 2.11 | F |
 | 2.13 | The Aunties on the top roost, talking on paper cards. Built together with 2.14: their lines are in `src/story/auntieLines.ts`, and `src/story/gossip.ts` decides who says what, when | 1.9b | E |
 | 2.14 | Maude's old nest box: she sits, the music stops, the Aunties go quiet and then change the subject | 2.4a, 2.11, 2.13 | F |
-| 2.15 | The yard answers too: things to hop on, peck and sit on. No hop may skip the woodpile or Soot | 2.1, 2.12 | G |
+| 2.15 | The yard answers too: things to hop on, peck and sit on. No hop may skip the woodpile or Soot. A soft jack-o'-lantern, a tire and a log, in `src/rooms/yard/oddments.ts`. Wick has a line for each | 2.1, 2.12 | G |
 | 2.16 | Maude's footsteps on boards, straw, porch and snow. Cork band, chosen by ear: cork and felt taps, softly in tune with the farm's music. The other styles can be heard at `steps.html`. The sound and the footprint both come from `src/footsteps/footfall.ts`, the moment her foot lands | 2.1 | F |
 
 Built together on one branch, one commit for each piece: 2.2, 2.5, 2.6, 2.8, 2.9
 and 2.10. The rest of the yard's story now runs from the coop door to the gate.
 The same branch also holds 2.11 and 2.16, so the whole chapter can be played in
 one place. A hop lands with a sound of its own.
+
+Built together after that: 2.3, 2.4b, 2.12 and 2.15, the last of Stage 2.
 
 Stage 2 passes when we play Chapter 1 start to finish from the public link and
 never need to be told what to do.

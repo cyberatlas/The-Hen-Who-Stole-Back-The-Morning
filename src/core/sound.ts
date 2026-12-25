@@ -17,6 +17,8 @@ export class Sound {
   private playing: AudioBufferSourceNode | null = null;
   private heardAnyway = false;
   private played = 0;
+  /** How many of those were somebody's voice. */
+  private spoken = 0;
   private readonly made = new Map<string, AudioBuffer>();
 
   constructor(target: Window) {
@@ -69,7 +71,7 @@ export class Sound {
   /** One line for `?debug=1`, to see on a device why it might be quiet. */
   get report(): string {
     if (!this.context) return 'Sound waits for a tap';
-    return `Sound ${this.context.state}, ${navigator.audioSession?.type ?? 'no session'}, ${this.played} played`;
+    return `Sound ${this.context.state}, ${navigator.audioSession?.type ?? 'no session'}, ${this.spoken} spoken, ${this.played} played`;
   }
 
   /** For an answer to a tap: plays as soon as that tap has woken the sound up. */
@@ -96,6 +98,7 @@ export class Sound {
     if (!source) return false;
     this.playing?.stop();
     this.playing = source;
+    this.spoken += 1;
     return true;
   }
 

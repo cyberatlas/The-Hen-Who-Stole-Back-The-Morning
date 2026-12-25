@@ -14,16 +14,20 @@ const HEARD_FROM = 350;
 
 /** One footstep: samples from -1 to 1. The same take always comes out the same. */
 export function footstep(style: Style, surface: Surface, take: number, rate: number): Float32Array<ArrayBuffer> {
-  const recipe = style.steps[surface];
+  return tapOut(style.steps[surface], 1009 + (style.id.charCodeAt(1) * 64 + surfaces.indexOf(surface) * 8 + take) * 7919, take, rate, VOLUME);
+}
+
+/** Makes one take of any small handmade sound. `volume` is how loud its loudest moment is, and nothing in it comes early or late by more than `late` seconds. */
+export function tapOut(recipe: Recipe, seed: number, take: number, rate: number, volume: number, late = Infinity): Float32Array<ArrayBuffer> {
   // Neighbouring seeds start alike, so spread them and throw the first numbers away.
-  const rand = seeded(1009 + (style.id.charCodeAt(1) * 64 + surfaces.indexOf(surface) * 8 + take) * 7919);
+  const rand = seeded(seed);
   for (let i = 0; i < 4; i++) rand();
 
   const samples = new Float32Array(Math.ceil((Math.max(...recipe.layers.map(endOf)) * 1.25 + 0.03) * rate));
   const pitch = pitchOf(recipe, take, rand);
   for (const layer of recipe.layers) {
     // The first touch is the step itself, so only what follows may come early or late.
-    const at = layer.at * (0.75 + rand() * 0.5);
+    const at = layer.at + (rand() - 0.5) * Math.min(layer.at * 0.5, late * 2);
     const strength = 0.75 + rand() * 0.5;
     if (layer.kind === 'knock') knock(samples, layer, at, strength, pitch, rate, recipe.tune ? 0.002 : 0.03, rand);
     else if (layer.kind === 'brush') brush(samples, layer, at, strength, pitch, rate, rand);
@@ -32,7 +36,7 @@ export function footstep(style: Style, surface: Surface, take: number, rate: num
 
   const fade = 0.012 * rate;
   for (let i = 0; i < samples.length; i++) samples[i] *= Math.min(1, (samples.length - 1 - i) / fade);
-  const wanted = VOLUME * (1 + (rand() - 0.5) * 2 * UNEVEN);
+  const wanted = volume * (1 + (rand() - 0.5) * 2 * UNEVEN);
   let peak = 0;
   for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
   const gain = Math.min(wanted / loudness(samples, rate), 0.7 / peak);

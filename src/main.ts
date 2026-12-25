@@ -21,6 +21,8 @@ import { paperBehind } from './core/paper';
 import { Programme } from './core/programme';
 import { RoundButton } from './core/roundButton';
 import { Beckon } from './core/beckon';
+import { Ear } from './foley/ear';
+import { Foley } from './foley/foley';
 import { Footfall, footAt, type Foot } from './footsteps/footfall';
 import { Steps } from './footsteps/steps';
 import { chosenSteps } from './footsteps/styles';
@@ -93,7 +95,9 @@ async function start(): Promise<void> {
   const auntieCard = new PaperCard(document.body);
   keepPageStill(window, canvas);
   const input = new Input(canvas);
-  new ControlsTag(document.body);
+  const foley = new Foley(sound);
+  const ear = new Ear((name) => foley.play(name));
+  new ControlsTag(document.body, (open) => foley.play(open ? 'unfold' : 'slip'));
   // Up the screen is away from the camera.
   const away = new THREE.Vector2(-VIEW.x, -VIEW.z).normalize();
   const up: Spot = { x: away.x, z: away.y };
@@ -151,7 +155,7 @@ async function start(): Promise<void> {
   addSoundTag(corner, sound, () => reginald.answer('cluck'));
   const band = new Band(sound);
   const programme = new Programme(band);
-  const musicTag = new MusicTag(corner, programme);
+  const musicTag = new MusicTag(corner, programme, () => foley.play('slip'));
   const steps = new Steps(sound, chosenSteps);
   const footfall = new Footfall(maude.travelled);
   if (params.compare) addCompareButton(corner, maude);
@@ -214,10 +218,13 @@ async function start(): Promise<void> {
   resize();
   new ResizeObserver(resize).observe(canvas);
 
+  /** The tap itself wakes the sound, so the letters' rustle has to wait for it. */
+  let pulledUp = false;
   const cue = new Cue(sound, () => reginald.crow(() => maude.getUp()));
   // Tests start him themselves, unless they ask for the opening.
   const invitation = !title ? null : new Invitation(sound, () => {
     title.garland.hoist();
+    pulledUp = true;
     title.shot.enter();
     document.body.classList.remove('on-title');
   });
@@ -282,6 +289,37 @@ async function start(): Promise<void> {
     if (surface === 'snow') for (const { at, which } of places) tracks.press(at, heading, which);
   }
 
+  /** The small noises that go with what has just happened. */
+  function makeNoises(): void {
+    foley.practise();
+    const { holding, airborne } = maude;
+    const { sitting } = maude.state();
+    const did = maude.takePeck();
+    if (did === 'nothing') foley.play(surfaceAt(maude.motion.spot) === 'snow' ? 'peckSnow' : 'peck');
+    if (did === 'pickUp') foley.play(holding === 'lantern' ? 'lantern' : 'jar');
+    if (did === 'putDown') foley.play(maude.lastHeld === 'lantern' ? 'lanternDown' : 'jar');
+    ear.starts('flap', airborne);
+    ear.starts('settle', sitting);
+    ear.starts('clonk', latch.clonking);
+    ear.starts('latch', latch.opened);
+    ear.starts('hinge', latch.opened);
+    ear.starts('creak', yard.lamp.creaking);
+    ear.starts('hang', yard.lamp.filled);
+    ear.starts('light', yard.lamp.lit);
+    ear.starts('prints', yard.prints.count > 0);
+    ear.starts('tink', yard.wick.tinking);
+    ear.starts('rake', yard.washing.unmasked);
+    ear.starts('slump', yard.hood.warm);
+    if (pulledUp && sound.awake) {
+      pulledUp = false;
+      foley.play('hoist');
+    }
+    for (const [who, words] of [['reginald', reginald.words], ['soot', yard.soot.words], ['wick', yard.wick.words], ['aunties', aunties.words]] as const) {
+      if (ear.changes(who, words) && words) foley.play('card');
+    }
+    if (ear.changes('end', chapterEnd.showing) && chapterEnd.showing) foley.play('slip');
+  }
+
   /** Moves everything on by a moment, without drawing it. */
   function play(step: number): void {
     seconds += step;
@@ -291,6 +329,7 @@ async function start(): Promise<void> {
     const stick = rescue.busy ? { x: 0, y: 0 } : input.push();
     const push = steer.read(stick, up);
     maude.update(push, step, peck && !rescue.busy, hop && !rescue.busy);
+    makeNoises();
     if (title && !title.shot.over) {
       invitation?.update();
       title.garland.update(step);
@@ -404,6 +443,7 @@ async function start(): Promise<void> {
         reginald: { beat: reginald.beat, pose: reginald.pose, words: reginald.words?.lines.slice() ?? [], heard: reginald.heard },
         aunties: { speaker: aunties.speaker, words: aunties.words?.lines.slice() ?? [] },
         music: { place: programme.place, tune: band.ready, playing: band.playing },
+        noises: [...foley.heard],
         warmth: warmth.value,
         rescues: rescue.times,
         yard: { oilSeen: yard.jar.seen, hood: yard.hood.warmth, soot: yard.soot.state, lamp: yard.lamp.lit ? 'lit' : yard.lamp.filled ? 'filled' : 'empty', prints: yard.prints.count, ended: chapterEnd.showing, words: yard.soot.words?.lines.slice() ?? [] },

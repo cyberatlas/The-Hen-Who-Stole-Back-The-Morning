@@ -131,5 +131,5 @@ test('his very first crow can be heard', async ({ page }) => {
   await expect(page.locator('.invitation')).toHaveCount(0);
   await expect(page.locator('.card:visible')).toHaveText('Cock-a-doodle-doo!', { timeout: 60_000 });
   // The second crow comes more than four seconds later, so this one is the first.
-  await expect(page.locator('#debug')).toContainText('1 played', { timeout: 3000 });
+  await expect(page.locator('#debug')).toContainText('1 spoken', { timeout: 3000 });
 });

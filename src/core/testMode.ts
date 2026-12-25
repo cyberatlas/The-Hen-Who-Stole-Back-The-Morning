@@ -72,6 +72,8 @@ export interface GameState {
   title: number;
   /** True while the camera out of doors looks back at the coop. */
   looksHome: boolean;
+  /** The last small noises that could be heard, oldest first. */
+  noises: string[];
   /** How warm Maude is, from 0, frozen, to 1. */
   warmth: number;
   /** How often she has been carried back. */

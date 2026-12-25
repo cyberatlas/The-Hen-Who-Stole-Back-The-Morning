@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import type { Ground, Perch, Solid } from '../../core/collide';
 import { palette } from '../../light/palette';
 import { Wobble } from '../coop/furniture';
-import { card, random, uneven } from '../craft';
+import { card, cutBlock, random, uneven } from '../craft';
 import { snowTop } from './ground';
 import { errand } from './layout';
 
@@ -114,7 +114,7 @@ function buildPumpkin(radius: number, height: number): THREE.Group {
 /** Off the truck, by the look of it. Flat in the snow, which has filled the middle. */
 function buildTire(radius: number, height: number): THREE.Group {
   const tire = new THREE.Group();
-  const rubber = card(palette.lanternTin);
+  const rubber = card(palette.tyre);
   const thick = height / 2;
   const ring = new THREE.Mesh(new THREE.TorusGeometry(radius - thick * 0.86, thick, 12, 40), rubber);
   ring.rotation.x = Math.PI / 2;
@@ -124,7 +124,7 @@ function buildTire(radius: number, height: number): THREE.Group {
   // Tread: blocks of thick felt glued round the outside, not quite evenly.
   const rand = random(131);
   const blocks = 26;
-  const tread = new THREE.InstancedMesh(new THREE.BoxGeometry(0.075, height * 0.62, 0.035), uneven(palette.lanternTin, rand), blocks);
+  const tread = new THREE.InstancedMesh(cutBlock(0.075, height * 0.62, 0.035), uneven(palette.tyre, rand), blocks);
   const block = new THREE.Object3D();
   for (let i = 0; i < blocks; i++) {
     const angle = (i / blocks) * Math.PI * 2 + (rand() - 0.5) * 0.03;

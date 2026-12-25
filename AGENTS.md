@@ -25,6 +25,7 @@ Address options: `?test=1` exposes `window.__game` and holds the flame still,
 `?compare=1` adds a button for movement (always on in previews).
 
 Two pages beside the game are for choosing: `maude.html` (her look) and `steps.html` (her footsteps).
+A third, `owl.html`, is a rough try of Chapter 2's Owl crossing (`src/rooms/stubble/`). The game does not use it.
 
 ## Layout
 

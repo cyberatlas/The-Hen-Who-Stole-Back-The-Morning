@@ -68,6 +68,8 @@ export interface GameState {
     /** True while it can be heard. */
     playing: boolean;
   };
+  /** How much of the picture is still the title's: 1 before the first tap, 0 once the camera is in the coop. */
+  title: number;
   /** True while the camera out of doors looks back at the coop. */
   looksHome: boolean;
   /** How warm Maude is, from 0, frozen, to 1. */

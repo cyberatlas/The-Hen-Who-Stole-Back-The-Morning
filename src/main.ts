@@ -13,6 +13,7 @@ import { frameSeconds } from './core/loop';
 import { readParams } from './core/params';
 import { keepPageStill } from './core/still';
 import { Cue } from './core/cue';
+import { Garland } from './core/garland';
 import { Invitation } from './core/opening';
 import { onTap } from './core/tap';
 import { MusicTag } from './core/musicTag';
@@ -26,6 +27,7 @@ import { chosenSteps } from './footsteps/styles';
 import { Sound } from './core/sound';
 import { addSoundTag } from './core/soundTag';
 import { Steer } from './core/steer';
+import { TitleShot } from './core/titleShot';
 import { Trail } from './core/trail';
 import { WalkHint } from './core/walkHint';
 import { exposeGame, type GameState } from './core/testMode';
@@ -159,6 +161,9 @@ async function start(): Promise<void> {
     const [x, , z] = layout.nest.position;
     maude.sitOn({ ...layout.seat, spot: { x, z } }, () => room.wobbles.potato.rock());
   }
+  // The game's name hangs over the coop until the first tap. Then the camera comes in, and Reginald begins.
+  const title = params.opening ? { garland: new Garland(document.body), shot: new TitleShot(doorway) } : null;
+  document.body.classList.toggle('on-title', title !== null);
   const walkHint = params.opening ? new WalkHint(document.body) : null;
 
   // The game opens on both of them, because he is about to crow. Tests start on Maude.
@@ -193,7 +198,8 @@ async function start(): Promise<void> {
     const back = distance * ROOST.back * stoodBack;
     const above = VIEW.clone().multiplyScalar(distance + back).add(follow.target);
     const fog = { ...fogAt, near: fogAt.near + back, far: fogAt.far + back };
-    const shot = glance.blend(outlook.blend({ position: above, target: follow.target, fov: FOV, fog }, trail, camera.aspect), camera.aspect);
+    const usual = outlook.blend({ position: above, target: follow.target, fov: FOV, fog }, trail, camera.aspect);
+    const shot = glance.blend(title?.shot.blend(usual, camera.aspect) ?? usual, camera.aspect);
     camera.position.copy(shot.position);
     camera.fov = shot.fov;
     camera.updateProjectionMatrix();
@@ -210,7 +216,11 @@ async function start(): Promise<void> {
 
   const cue = new Cue(sound, () => reginald.crow(() => maude.getUp()));
   // Tests start him themselves, unless they ask for the opening.
-  const invitation = !params.opening ? null : new Invitation(sound, () => cue.ask());
+  const invitation = !title ? null : new Invitation(sound, () => {
+    title.garland.hoist();
+    title.shot.enter();
+    document.body.classList.remove('on-title');
+  });
   // Tap him to see it again. Talking to him with a peck will replace this.
   onTap(canvas, ({ x, y }) => {
     const ray = new THREE.Raycaster();
@@ -281,9 +291,15 @@ async function start(): Promise<void> {
     const stick = rescue.busy ? { x: 0, y: 0 } : input.push();
     const push = steer.read(stick, up);
     maude.update(push, step, peck && !rescue.busy, hop && !rescue.busy);
-    invitation?.update();
+    if (title && !title.shot.over) {
+      invitation?.update();
+      title.garland.update(step);
+      title.shot.update(step);
+      if (title.shot.over) cue.ask();
+    }
     cue.update(step);
-    const showing = reginald.performing || cue.waiting || (invitation?.waiting ?? false);
+    const outsideStill = title?.shot.amount ?? 0;
+    const showing = reginald.performing || cue.waiting || outsideStill > 0;
     attention.turn(showing, step);
     // The silence after his crow is the joke, so the music waits for him to finish.
     // It does the same for Soot, who has been asked to speak up and won't.
@@ -319,9 +335,10 @@ async function start(): Promise<void> {
     trail.update(maude.motion.spot, maude.motion.velocity, floorAt(maude.motion.spot), step, outlook.amount === 1 && glance.amount === 0 && !rescue.busy, yard.washing.onStage ? yard.washing.view : null);
     if (outlook.amount === 0) trail.faceFarm();
     // Not yet lifted off when the camera has only just begun to turn away from it.
-    coopOutside.update(Math.cos(trail.turn) < 0.98, Math.min(1, (1 - outlook.amount) * 2.2));
+    const looksIn = Math.max(outlook.amount, outsideStill);
+    coopOutside.update(outsideStill > 0 || Math.cos(trail.turn) < 0.98, Math.min(1, (1 - looksIn) * 2.2));
     // The moon goes round with the camera, or everything would be black when it looks home.
-    room.moon.position.copy(moonAt).applyAxisAngle(THREE.Object3D.DEFAULT_UP, trail.turn * outlook.amount);
+    room.moon.position.copy(moonAt).applyAxisAngle(THREE.Object3D.DEFAULT_UP, outsideStill > 0 ? Math.PI * outsideStill : trail.turn * outlook.amount);
     tracks.update(maude.motion.spot, maude.motion.heading);
     land();
     placeCamera();
@@ -379,6 +396,7 @@ async function start(): Promise<void> {
         lantern: { x: lantern.x, y: lantern.y, z: lantern.z, intensity: room.lantern.flame.light.intensity },
         maude: maude.state(),
         footprints: tracks.count,
+        title: title?.shot.amount ?? 0,
         looksHome: trail.looksHome,
         steps: { style: steps.style.id, heard: steps.heard, landings: steps.landings, last: steps.last },
         door: { open: latch.clear, angle: latch.angle, outlook: outlook.amount },
@@ -393,7 +411,13 @@ async function start(): Promise<void> {
         wick: { state: yard.wick.state, words: yard.wick.words?.lines.slice() ?? [], x: yard.wick.group.position.x, z: yard.wick.group.position.z },
       };
     };
+    const enterNow = (): void => {
+      title?.shot.skip();
+      title?.garland.remove();
+      document.body.classList.remove('on-title');
+    };
     const holdCrow = (at: number): void => {
+      enterNow();
       reginald.hold(at);
       // Long enough for the camera to be there already, so a slow machine need not wait.
       attention.turn(true, 60);
@@ -407,6 +431,7 @@ async function start(): Promise<void> {
       for (let left = time; left > 0; left -= 1 / 60) play(1 / 60);
     };
     const holdRise = (at: number): void => {
+      enterNow();
       maude.holdRise(at);
       attention.turn(false, 60);
       follow.update(maude.motion.spot, maude.motion.velocity, 60);

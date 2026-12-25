@@ -125,10 +125,12 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
 
 test('his very first crow can be heard', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 250 });
-  await page.goto('/?debug=1');
+  await page.goto('/?test=1&opening=1&debug=1');
   await expect(page.locator('#debug')).toContainText('Sound waits for a tap', { timeout: 60_000 });
   await page.mouse.click(340, 230);
   await expect(page.locator('.invitation')).toHaveCount(0);
+  // The camera's way in, up to just before he starts: GitHub's machines take a minute over it.
+  await page.evaluate(() => window.__game!.skip(3.4));
   await expect(page.locator('.card:visible')).toHaveText('Cock-a-doodle-doo!', { timeout: 60_000 });
   // The second crow comes more than four seconds later, so this one is the first.
   await expect(page.locator('#debug')).toContainText('1 spoken', { timeout: 3000 });

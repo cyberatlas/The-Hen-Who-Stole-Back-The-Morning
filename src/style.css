@@ -212,6 +212,13 @@ body {
   display: none;
 }
 
+.chapter-end small {
+  display: block;
+  margin-top: 0.5em;
+  font-size: 0.82em;
+  font-style: italic;
+}
+
 .chapter-end strong {
   display: block;
   font-size: 1.45em;

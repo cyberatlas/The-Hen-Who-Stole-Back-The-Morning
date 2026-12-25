@@ -16,7 +16,9 @@ export class ChapterEnd {
     title.textContent = 'End of Chapter 1';
     const words = document.createElement('span');
     words.textContent = 'The prints go on, into the corn.';
-    this.slip.append(title, words);
+    const next = document.createElement('small');
+    next.textContent = 'Chapter 2 is still on the craft table.';
+    this.slip.append(title, words, next);
     parent.append(this.slip);
     paperBehind(this.slip, 'slip');
   }

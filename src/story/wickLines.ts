@@ -30,6 +30,13 @@ export const wickLines = {
     { lines: ['Tonight it just went out.', 'I flew till I hit a sock.'] },
     { lines: ['I can’t light it. No matches.', 'No hands. But you’ve got a l—'] },
   ],
+  /** The same, if she has lit the lamp without his help. */
+  helloLit: [
+    { lines: ['I’m Wick. I’m a moth.', 'I live at the porch lamp.'] },
+    { lines: ['Tonight it just went out.', 'I flew till I hit a sock.'] },
+    { lines: ['Wait. It’s ON? You lit it?', 'I’ve sat in a sock all n—'] },
+  ],
+  tinkLit: [{ lines: ['...night.'] }],
   tink: [{ lines: ['...lantern.'] }],
   wants: [
     { lines: ['The lamp wants oil, and a flame.', 'You bring them. I’ll point.'] },

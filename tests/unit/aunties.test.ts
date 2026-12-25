@@ -113,6 +113,21 @@ describe('what the Aunties say', () => {
     expect(listen(aunties, 10, { lampLit: true })).toEqual(firsts(auntieLines.lampLit));
   });
 
+  it('call after her when she goes out without her light, once each time', () => {
+    const aunties = acquainted();
+    const out = { outside: true, doorOpen: true, lanternIn: true };
+    expect(listen(aunties, 0.3, out)).toEqual([]);
+    expect(listen(aunties, 1, out)).toEqual(firsts(auntieLines.forgot));
+    expect(aunties.calling).toBe(true);
+    expect(listen(aunties, 20, out)).toEqual([]);
+    expect(aunties.calling).toBe(false);
+    listen(aunties, 10);
+    expect(listen(aunties, 5, out)).toEqual(firsts(auntieLines.forgot));
+    // With the porch lamp lit she may go as she likes.
+    listen(aunties, 20, { lampLit: true });
+    expect(listen(aunties, 5, { ...out, lampLit: true })).toEqual([]);
+  });
+
   it('notices the moth she brings home, once', () => {
     const aunties = acquainted();
     listen(aunties, 1, { outside: true });

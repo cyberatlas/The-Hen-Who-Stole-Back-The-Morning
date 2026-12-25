@@ -127,7 +127,7 @@ export class Wick {
     this.sinceTink += seconds;
     this.talk.update(seconds);
     // The sight of the flame is too much for him.
-    if (this.state === 'greeting' && this.words === wickLines.tink[0]) {
+    if (this.state === 'greeting' && (this.words === wickLines.tink[0] || this.words === wickLines.tinkLit[0])) {
       this.state = 'free';
       this.sinceTink = 0;
     }
@@ -144,6 +144,11 @@ export class Wick {
     return this.begun.has(topic);
   }
 
+  /** He has begun to say who he is, and is out of the sock. */
+  private get introduced(): boolean {
+    return this.said('hello') || this.said('helloLit');
+  }
+
   private say(...topics: WickTopic[]): void {
     for (const topic of topics) {
       this.told.add(topic);
@@ -152,11 +157,16 @@ export class Wick {
     this.waited = 0;
   }
 
-  private hide({ maude, lantern, washing, quiet }: Surroundings): void {
+  private hide({ maude, lantern, washing, errand, quiet }: Surroundings): void {
     if (washing.giant) {
       this.state = 'greeting';
       this.talk.hush();
-      this.say('giant', 'hello', 'tink', 'wants');
+      if (errand.id === 'prints') this.say('giant', 'helloLit', 'tinkLit');
+      // With the oil in hand or in the lamp already, she needs no telling.
+      else if (errand.id === 'lamp' || errand.id === 'light') this.say('giant', 'hello', 'tink');
+      else this.say('giant', 'hello', 'tink', 'wants');
+      // Nor was he there when she found the jar.
+      if (errand.id === 'lamp') this.told.add('hidden');
       return;
     }
     const away = Math.hypot(maude.x - washing.spot.x, maude.z - washing.spot.z);
@@ -179,7 +189,7 @@ export class Wick {
       if (washing.seen) this.say('psst');
     } else if (this.talking) return;
     else if (size > TOO_BIG + 0.2 && !told.has('bigger')) this.say('bigger');
-    else if (washing.seen && size <= TOO_BIG && lantern.left && away < 3 && !told.has('ready')) this.say('ready');
+    else if (washing.seen && size <= TOO_BIG && lantern.left && away < 3 && (!told.has('ready') || this.waited > STUCK)) this.say('ready');
     else if (washing.seen && size <= TOO_BIG && told.has('bigger') && !told.has('smaller')) this.say('smaller');
     else if (!washing.seen && away < 3 && !told.has('dark')) this.say('dark');
     else if (washing.seen && size > TOO_BIG && this.waited > STUCK) this.say('stuck');
@@ -204,7 +214,7 @@ export class Wick {
   private fly({ maude, lantern, washing, errand }: Surroundings, seconds: number): void {
     const { at, target } = this;
     // He takes a good look at her first.
-    if (this.state === 'hiding' || (this.state === 'greeting' && !this.said('hello'))) {
+    if (this.state === 'hiding' || (this.state === 'greeting' && !this.introduced)) {
       at.copy(this.home);
       this.facing = this.heading;
       return;
@@ -241,7 +251,7 @@ export class Wick {
     const { moth, state } = this;
     const { pose } = this.stepper;
     const talks = this.words !== null && pose % 4 < 2;
-    if (state === 'hiding' || (state === 'greeting' && !this.said('hello'))) {
+    if (state === 'hiding' || (state === 'greeting' && !this.introduced)) {
       // Only his face shows, and it goes down whenever he remembers the monster.
       const ducks = pose % 46 < 7;
       moth.root.rotation.set(-1.15, this.heading, 0, 'YXZ');

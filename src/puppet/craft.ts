@@ -44,6 +44,14 @@ export function felt(color: number): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({ color, map: feltTexture, bumpMap: feltTexture, bumpScale: 0.5, roughness: 1 });
 }
 
+/** The puppets' materials for things that nobody poses: their grain keeps still. */
+export const stillPaper = (): THREE.Texture => paperTexture.clone();
+export function stillFelt(color: number): THREE.MeshStandardMaterial {
+  const material = felt(color);
+  material.map = material.bumpMap = feltTexture.clone();
+  return material;
+}
+
 export function paper(color: number): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({ color, map: paperTexture, roughness: 0.9 });
 }

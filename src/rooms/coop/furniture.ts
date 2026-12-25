@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { palette } from '../../light/palette';
+import { stillFelt } from '../../puppet/craft';
 import { Stepper } from '../../puppet/stepper';
 import { box, card, random, rod, uneven } from '../craft';
 import type { CratePlace, Nest, NestBoxes, Roosts, RoundPlace } from './layout';
@@ -305,7 +306,10 @@ function buildPotato(): THREE.Group {
     points.setXYZ(i, point.x * 0.4, point.y * 0.29, point.z * 0.3);
   }
   shape.computeVertexNormals();
-  const body = new THREE.Mesh(shape, card(palette.potato));
+  // One piece of felt laid over it from the front and above. Wrapped round it like a globe, it would close into rings at the top.
+  const uv = shape.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, points.getX(i) * 2.2, (points.getY(i) - points.getZ(i)) * 1.55);
+  const body = new THREE.Mesh(shape, stillFelt(palette.potato));
   body.castShadow = true;
   body.receiveShadow = true;
   potato.add(body);

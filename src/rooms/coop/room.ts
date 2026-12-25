@@ -3,7 +3,7 @@ import type { Sound } from '../../core/sound';
 import { Flame, halo, litPaper } from '../../light/glow';
 import { buildLantern, type Lantern } from '../../light/lantern';
 import { palette } from '../../light/palette';
-import { box, card, layGrain, random, rod, uneven } from '../craft';
+import { box, card, cutBlock, layGrain, random, rod, uneven } from '../craft';
 import { cottonSnow, layCotton } from '../yard/cotton';
 import { buildFarmView, type Farm } from '../yard/farmView';
 import { SNOW } from '../yard/ground';
@@ -148,16 +148,23 @@ export function buildRoom(sound: Sound): Room {
   scene.add(farm.group);
 
   scene.add(boards(14, FLOOR, palette.balsa, rand), straw(rand), looseStraw());
+  // Dark card under the floor, or lamplit snow shines up between the boards.
+  const under = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR - 0.2, FLOOR - 0.2).rotateX(-Math.PI / 2), card(palette.shade));
+  under.position.y = -0.055;
+  under.receiveShadow = true;
+  scene.add(under);
 
   const back = boards(11, 0.18, palette.barnRed, rand);
   const side = boards(11, 0.18, palette.barnRed, rand);
   for (const wall of [back, side]) {
     for (const [i, board] of wall.children.entries()) {
       const height = 1.9 + rand() * 0.25;
-      board.scale.y = height / 0.13;
       board.position.y = height / 2;
-      // Stretching the board stretched its grain too.
-      layGrain((board as THREE.Mesh).geometry, [FLOOR / 11 - 0.04, height, 0.18], i * 0.37);
+      // Cut again at its own height: stretching it would stretch its sanded edges too.
+      const size: [number, number, number] = [FLOOR / 11 - 0.04, height, 0.18];
+      const shape = cutBlock(...size);
+      layGrain(shape, size, i * 0.37);
+      (board as THREE.Mesh).geometry = shape;
     }
   }
   // Leave a gap in the back wall for the door.

@@ -391,7 +391,9 @@ async function start(): Promise<void> {
     glance.update(step);
     chapterEnd.update(yard.atTheGate, step);
     outlook.update(maude.motion.spot, step, trail.looksHome);
-    trail.update(maude.motion.spot, maude.motion.velocity, floorAt(maude.motion.spot), step, outlook.amount === 1 && glance.amount === 0 && !rescue.busy, yard.washing.onStage ? yard.washing.view : null);
+    // Held upright, the picture is too narrow to have the cat on the truck in it by itself.
+    const cat = camera.aspect < 1 ? yard.soot.view(maude.motion.spot, trail.turn) : null;
+    trail.update(maude.motion.spot, maude.motion.velocity, floorAt(maude.motion.spot), step, outlook.amount === 1 && glance.amount === 0 && !rescue.busy, yard.washing.onStage ? yard.washing.view : cat);
     if (outlook.amount === 0) trail.faceFarm();
     // Not yet lifted off when the camera has only just begun to turn away from it.
     const looksIn = Math.max(outlook.amount, outsideStill);

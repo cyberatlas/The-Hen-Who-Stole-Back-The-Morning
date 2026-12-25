@@ -39,4 +39,5 @@ export const palette = {
   lampOil: 0x6e3324,
   jarGlass: 0x8fa6b8,
   candleWax: 0xc9bcc6,
+  pumpkin: 0xb0603c,
 } as const;

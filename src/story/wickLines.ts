@@ -45,6 +45,15 @@ export const wickLines = {
   /** The second clue: the lamp did not go out by itself. */
   hidden: [{ lines: ['But that jar lives in the lamp.', 'Somebody hid it back here.'] }],
   nudgeLight: [{ lines: ['It’s had its oil.', 'Now it wants the flame.'] }],
+  /** Things she tries on the way that have nothing to do with anything. */
+  pumpkinPecked: [{ lines: ['Don’t wake it.', 'It’s got teeth.'] }],
+  pumpkinSat: [{ lines: ['It looks better in a hat.'] }],
+  tireSat: [{ lines: ['You’re sitting on a hole.', 'With a tire round it.'] }],
+  logSat: [{ lines: ['Is it hatching?', 'It’s a log. Never mind.'] }],
+  woodpilePecked: [{ lines: ['Do that again!', 'You’re a xylophone.'] }],
+  gatePecked: [{ lines: ['It’s snowed shut.', 'Good. It’s dark back there.'] }],
+  sheetPecked: [{ lines: ['Frozen stiff.', 'I’d have been a stiff moth.'] }],
+  doorPecked: [{ lines: ['They won’t get up', 'until it’s morning.'] }],
   /** The third is on the ground. */
   prints: [{ lines: ['Those are hands.', 'Real ones, this time.'] }, { lines: ['I bet they’ve got', 'my other sock.'] }],
 } as const satisfies Record<string, readonly CardText[]>;

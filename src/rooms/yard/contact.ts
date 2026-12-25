@@ -32,6 +32,9 @@ function footings(): Footing[] {
     { ...truck, halfWidth: truck.halfWidth - 0.05, halfDepth: truck.halfDepth - 0.1, fade: 0.8, dark: 0.85 },
     ...[-1.42, 1.5].flatMap((x) => [-0.7, 0.7].map((z) => ({ ...part(truck, x, z), halfWidth: 0.16, halfDepth: 0.1, fade: 0.42, dark: 0.9 }))),
     { at: errand.waterer.at, halfWidth: 0.2, halfDepth: 0.2, fade: 0.4, dark: 0.85 },
+    { at: errand.oddments.pumpkin.at, halfWidth: 0.16, halfDepth: 0.16, fade: 0.36, dark: 0.9 },
+    { at: errand.oddments.tire.at, halfWidth: 0.36, halfDepth: 0.36, fade: 0.3, dark: 0.9 },
+    { at: errand.oddments.log.at, halfWidth: 0.12, halfDepth: errand.oddments.log.long / 2 - 0.05, fade: 0.34, dark: 0.9 },
     ...[-1, 1].map((side): Footing => ({ ...small, ...part({ at: errand.washing.at, turn: errand.washing.turn }, side * errand.washing.halfWidth, 0) })),
     { ...part(barn, 0, -3.5), halfWidth: 3.2, halfDepth: 3.5, fade: 1, dark: 0.8 },
     ...fence.runs.flatMap(([from, to]) => {

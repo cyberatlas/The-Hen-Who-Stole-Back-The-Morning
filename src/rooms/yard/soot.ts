@@ -98,6 +98,13 @@ export class Soot implements Fixture {
     return false;
   }
 
+  /** Somebody has knocked on his truck. */
+  disturb(): void {
+    if (this.state !== 'hood' || this.talk.talking || this.told.has('truck')) return;
+    this.told.add('truck');
+    this.talk.say(sootLines.truck);
+  }
+
   get words(): CardText | null {
     return this.talk.words;
   }

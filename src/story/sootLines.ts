@@ -15,6 +15,8 @@ export const sootLines = {
   settled: [{ lines: ['Oh, that’s the stuff.', 'The steps are all yours.'] }],
   oil: [{ lines: ['Oil’s behind the woodpile.', 'You didn’t hear it from me.'] }],
   lamp: [{ lines: ['Oil first, then a light.', 'I’ve watched it done.'] }],
+  /** She has pecked at the other end of the truck. */
+  truck: [{ lines: ['Do come in.', 'It’s my chair, not a drum.'] }],
   dinner: [{ lines: ['It isn’t dinnertime.', 'Not until it’s morning.'] }],
   prints: [{ lines: ['Somebody’s been by.', 'Small hands. No manners.'] }],
 } as const satisfies Record<string, readonly CardText[]>;

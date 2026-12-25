@@ -65,7 +65,8 @@ function between(from: RoosterPose, to: RoosterPose, amount: number): RoosterPos
 const changed = (pose: RoosterPose, change: Partial<RoosterPose>): RoosterPose => ({ ...pose, ...change });
 
 /** The pose for a moment of the scene, or for standing about when there is none. */
-export function reginaldPose(moment: Moment<CrowBeat> | null, poseNumber: number, hasFailed = false): RoosterPose {
+export function reginaldPose(moment: Moment<CrowBeat> | null, poseNumber: number, hasFailed = false, talks = false): RoosterPose {
+  if (!moment && talks) return changed(proud, { jaw: poseNumber % 4 < 2 ? 0.24 : 0, look: poseNumber % 30 < 18 ? 0.35 : 0 });
   if (!moment) return standing(poseNumber, hasFailed);
   const { beat, into } = moment;
   const every = (count: number) => Math.floor(poseNumber / count) % 2 === 0;

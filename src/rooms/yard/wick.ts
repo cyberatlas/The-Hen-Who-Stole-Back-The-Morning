@@ -36,6 +36,9 @@ export interface Surroundings {
   /** Somebody else is talking. */
   quiet: boolean;
   outdoors: boolean;
+  /** What she has just pecked at for fun, and what she sits on. */
+  pecked?: string | null;
+  seat?: string | null;
 }
 
 /** What he says about each errand, and after how many seconds. Clues come soon, help comes late. */
@@ -46,6 +49,12 @@ const remarks: Record<Errand['id'], [topic: WickTopic, after: number][]> = {
   lamp: [['hidden', 1]],
   light: [['nudgeLight', 14]],
   prints: [['prints', 4]],
+};
+
+/** And about what she gets up to on the way, once each. */
+const asides: Record<string, WickTopic> = {
+  'peck pumpkin': 'pumpkinPecked', 'peck woodpile': 'woodpilePecked', 'peck gate': 'gatePecked', 'peck sheet': 'sheetPecked', 'peck door': 'doorPecked',
+  'sit pumpkin': 'pumpkinSat', 'sit tire': 'tireSat', 'sit log': 'logSat',
 };
 
 /** Wick the moth. He hides in a sock until the monster is unmasked, and lives by the lantern ever after. */
@@ -176,13 +185,18 @@ export class Wick {
     else if (washing.seen && size > TOO_BIG && this.waited > STUCK) this.say('stuck');
   }
 
-  private help({ maude, errand, quiet, outdoors }: Surroundings): void {
+  private help({ maude, errand, quiet, outdoors, pecked, seat }: Surroundings): void {
     if (errand.id !== this.errand) {
       this.errand = errand.id;
       this.waited = 0;
     }
     const near = Math.hypot(maude.x - this.at.x, maude.z - this.at.z) < HEARS;
     if (this.talking || quiet || !near || !outdoors) return;
+    const aside = asides[`peck ${pecked}`] ?? asides[`sit ${seat}`];
+    if (aside && !this.told.has(aside)) {
+      this.say(aside);
+      return;
+    }
     const next = remarks[errand.id].find(([topic, after]) => !this.told.has(topic) && this.waited > after);
     if (next) this.say(next[0]);
   }

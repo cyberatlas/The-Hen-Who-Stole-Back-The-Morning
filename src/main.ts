@@ -31,6 +31,7 @@ import { addSoundTag } from './core/soundTag';
 import { Steer } from './core/steer';
 import { TitleShot } from './core/titleShot';
 import { Trail } from './core/trail';
+import { Trifle } from './core/trifle';
 import { WalkHint } from './core/walkHint';
 import { exposeGame, type GameState } from './core/testMode';
 import { NoiseCard } from './story/noiseCard';
@@ -46,6 +47,7 @@ import { layout } from './rooms/coop/layout';
 import { buildRoom } from './rooms/coop/room';
 import { CoopOutside } from './rooms/yard/coopOutside';
 import { surfaceAt } from './rooms/surface';
+import { coopTrifles, yardTrifles } from './rooms/trifles';
 import { errand, farm } from './rooms/yard/layout';
 import { Tracks } from './rooms/yard/tracks';
 import { YardStory } from './rooms/yard/yardStory';
@@ -102,6 +104,7 @@ async function start(): Promise<void> {
   const away = new THREE.Vector2(-VIEW.x, -VIEW.z).normalize();
   const up: Spot = { x: away.x, z: away.y };
   const ground = coopGround();
+  const toPeck = coopTrifles(ground);
   const latch = new Latch(room.door, layout.door, ground);
   const doorway = { x: layout.door.position[0], z: layout.door.position[2] };
   const outlook = new Outlook(doorway);
@@ -128,7 +131,18 @@ async function start(): Promise<void> {
   sound.prepare('sootMumble', sootMumble);
   sound.prepare('wickMumble', wickMumble);
   room.scene.add(yard.group);
-  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop, ...yard.props], [latch, aunties, ...yard.fixtures], ({ name }) => room.wobbles[name]?.rock());
+  // Everything else answers a peck as well, if only with a tap.
+  toPeck.push(...yardTrifles(doorway, yard.oddments.solids));
+  const wobbles = { ...room.wobbles, ...yard.oddments.wobbles };
+  /** What she has pecked at in this very moment, for whoever has something to say about it. */
+  let pecked: string | null = null;
+  const knockOn = (name: string): void => {
+    pecked = name;
+    wobbles[name]?.rock();
+    foley.play(toPeck.find((one) => one.name === name)?.noise ?? 'peck');
+  };
+  const trifles = toPeck.map((one) => new Trifle(one, knockOn));
+  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop, ...yard.props], [latch, aunties, ...yard.fixtures, reginald, ...trifles], ({ name }) => wobbles[name]?.rock());
   room.scene.add(maude.puppet.root, maude.bounce);
   const warmth = new Warmth();
   const puff = new Puff(maude.puppet);
@@ -295,7 +309,11 @@ async function start(): Promise<void> {
     const { holding, airborne } = maude;
     const { sitting } = maude.state();
     const did = maude.takePeck();
-    if (did === 'nothing') foley.play(surfaceAt(maude.motion.spot) === 'snow' ? 'peckSnow' : 'peck');
+    if (did === 'nothing') {
+      // Up on something, it is that thing she pecks at.
+      if (maude.perch) knockOn(maude.perch.name);
+      else foley.play(surfaceAt(maude.motion.spot) === 'snow' ? 'peckSnow' : 'peck');
+    } else if (did === 'use' && maude.lastUsed === reginald) pecked = 'reginald';
     if (did === 'pickUp') foley.play(holding === 'lantern' ? 'lantern' : 'jar');
     if (did === 'putDown') foley.play(maude.lastHeld === 'lantern' ? 'lanternDown' : 'jar');
     ear.starts('flap', airborne);
@@ -328,6 +346,8 @@ async function start(): Promise<void> {
     const hop = input.takeHop();
     const stick = rescue.busy ? { x: 0, y: 0 } : input.push();
     const push = steer.read(stick, up);
+    for (const trifle of trifles) trifle.update(maude.motion.spot);
+    pecked = null;
     maude.update(push, step, peck && !rescue.busy, hop && !rescue.busy);
     makeNoises();
     if (title && !title.shot.over) {
@@ -347,20 +367,20 @@ async function start(): Promise<void> {
     gossiping.turn((aunties.addressing || aunties.hushed) && !showing, step);
     follows(step);
     latch.update(step, maude.motion.spot);
+    const { on, sitting } = maude.state();
     const outside = maude.motion.spot.z < layout.door.position[2];
     programme.update(outside ? (yard.lamp.lit ? 'porch' : 'yard') : 'coop', step);
     musicTag.update();
     if (doorShut && latch.opened) outlook.reveal();
     doorShut = !latch.opened;
     room.farm.openDoor(latch.gap);
-    yard.update({ maude: maude.motion.spot, heading: maude.motion.heading, holding: maude.holding, lantern: room.lantern.prop }, step, params.test ? 1 : flicker(seconds * 1.1 + 80));
+    yard.update({ maude: maude.motion.spot, heading: maude.motion.heading, holding: maude.holding, lantern: room.lantern.prop, pecked, seat: sitting ? on : null }, step, params.test ? 1 : flicker(seconds * 1.1 + 80));
     if (!rescue.busy) warmth.update(yard.air, step);
     if (warmth.frozen) rescue.start();
     rescue.update(step);
     if (params.opening && maude.free && !showing) aunties.greet();
-    const { on, sitting } = maude.state();
     aunties.update(maude.motion.spot, {
-      holding: maude.holding, clonk: latch.clonking, doorOpen: latch.opened, on, sitting, outside,
+      holding: maude.holding, clonk: latch.clonking, doorOpen: latch.opened, on, sitting, outside, pecked, chatter: reginald.talking,
       warmth: warmth.value, lampLit: yard.lamp.lit, moth: yard.wick.state === 'free' && maude.holding === 'lantern', busy: showing || rescue.busy, loud: reginald.words?.loud, rescued: rescue.busy,
     }, step);
     // Out of doors with the camera down there, nobody sees them.
@@ -385,6 +405,7 @@ async function start(): Promise<void> {
     room.lamp.setLevel(params.test ? 1 : flicker(seconds));
     // The lantern has its own flame, so it never flickers in step with the lamp.
     room.lantern.flame.setLevel(params.test ? 1 : flicker(seconds * 1.3 + 40));
+    reginald.lampLit = yard.lamp.lit;
     reginald.update(step);
     for (const wobble of Object.values(room.wobbles)) wobble.update(step);
     // The Aunties go first: with the camera on them, the slip would lie across Maude.

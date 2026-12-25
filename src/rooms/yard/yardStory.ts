@@ -6,6 +6,7 @@ import type { Prop } from '../../puppet/prop';
 import { Handprints } from './handprints';
 import { Hood } from './hood';
 import { errand, farm } from './layout';
+import { Oddments } from './oddments';
 import { OilJar } from './oilJar';
 import { PorchLamp } from './porchLamp';
 import { Soot } from './soot';
@@ -19,6 +20,9 @@ export interface Visit {
   heading?: number;
   holding: string | null;
   lantern: Prop;
+  /** What she has just pecked at for no good reason, and what she sits on. */
+  pecked?: string | null;
+  seat?: string | null;
 }
 
 /** Everything that happens in the yard in Chapter 1. */
@@ -35,6 +39,7 @@ export class YardStory {
   readonly waterer: Waterer;
   readonly washing: Washing;
   readonly wick: Wick;
+  readonly oddments: Oddments;
   /** What the air is like where she is, and the last place that was properly warm. */
   air: Air = { heated: true, lantern: false, sheltered: true };
   lastWarm: { spot: Spot; heading: number };
@@ -51,19 +56,22 @@ export class YardStory {
     this.waterer = new Waterer(doorway, ground);
     this.washing = new Washing(doorway, ground);
     this.wick = new Wick(this.washing.sock, errand.washing.turn, squeak);
+    this.oddments = new Oddments(doorway, ground);
     this.lastWarm = { spot: { x: doorway.x, z: doorway.z + 1.3 }, heading: Math.PI };
-    this.group.add(this.waterer.group, this.jar.group, this.jar.scenery, this.hood.group, this.soot.group, this.lamp.group, this.prints.group, this.washing.group, this.wick.group);
+    this.group.add(this.waterer.group, this.jar.group, this.jar.scenery, this.hood.group, this.soot.group, this.lamp.group, this.prints.group, this.washing.group, this.wick.group, this.oddments.group);
     this.props = [this.jar.prop];
     this.fixtures = [this.soot, this.lamp, this.washing];
   }
 
   /** `flicker` is how bright a flame is at this moment. */
-  update({ maude, heading = 0, holding, lantern }: Visit, seconds: number, flicker = 1): void {
+  update({ maude, heading = 0, holding, lantern, pecked, seat }: Visit, seconds: number, flicker = 1): void {
     const hasJar = holding === this.jar.prop.name;
     this.oilFound ||= hasJar;
     this.jar.update(lantern.spot, hasJar, seconds);
     this.hood.update(lantern, seconds);
+    if (pecked === 'truck') this.soot.disturb();
     this.soot.update(maude, { hoodWarm: this.hood.warm, oilFound: this.oilFound, lampLit: this.lamp.lit }, seconds);
+    this.oddments.update(seconds);
     this.lamp.update(seconds, flicker);
     this.prints.update(this.lamp.lit, seconds);
     const [left, right] = [farm.fence.gate.from, farm.fence.gate.to];
@@ -71,7 +79,7 @@ export class YardStory {
     this.atTheGate = this.lamp.lit && Math.abs(x - (left[0] + right[0]) / 2) < 1.8 && z < left[1] + 1.7;
     this.waterer.update(flicker);
     this.washing.update(maude, heading, lantern, seconds, flicker, this.wick.settled);
-    this.wick.update({ maude, lantern, washing: this.washing, errand: this.next(), quiet: this.soot.talking, outdoors: maude.z < this.doorway.z }, seconds);
+    this.wick.update({ maude, lantern, washing: this.washing, errand: this.next(), quiet: this.soot.talking, outdoors: maude.z < this.doorway.z, pecked, seat }, seconds);
     this.feel(maude, lantern);
   }
 

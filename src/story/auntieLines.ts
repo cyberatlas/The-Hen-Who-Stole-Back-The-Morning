@@ -61,6 +61,22 @@ export const auntieLines = {
     { by: 'pearl', lines: ['I agree with both of you.'] },
   ],
   pail: [{ by: 'dot', lines: ['That’s the good pail.', 'Mind the good pail.'] }],
+  /** And what they make of her pecking at things. */
+  potatoPecked: [
+    { by: 'fern', lines: ['She’s testing the potato.'] },
+    { by: 'dot', lines: ['It isn’t done.'] },
+  ],
+  doorknobPecked: [{ by: 'pearl', lines: ['Nobody’s in, dear.'] }],
+  cratePecked: [
+    { by: 'fern', lines: ['Who is it?'] },
+    { by: 'dot', lines: ['It’s the crate, Fern.'] },
+  ],
+  pailPecked: [
+    { by: 'pearl', lines: ['Is that the dinner bell?'] },
+    { by: 'dot', lines: ['It’s the good pail.', 'So, yes.'] },
+  ],
+  nestPecked: [{ by: 'dot', lines: ['We don’t sleep in those.', 'We’re saving them.'] }],
+  reginaldPecked: [{ by: 'dot', lines: ['Don’t wind him up.'] }],
   home: [
     { by: 'dot', lines: ['Were you born in a barn?'] },
     { by: 'fern', lines: ['We all were, Dot.'] },

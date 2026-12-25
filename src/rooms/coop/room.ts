@@ -148,6 +148,11 @@ export function buildRoom(sound: Sound): Room {
   scene.add(farm.group);
 
   scene.add(boards(14, FLOOR, palette.balsa, rand), straw(rand), looseStraw());
+  // Dark card under the floor, or lamplit snow shines up between the boards.
+  const under = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR - 0.2, FLOOR - 0.2).rotateX(-Math.PI / 2), card(palette.shade));
+  under.position.y = -0.055;
+  under.receiveShadow = true;
+  scene.add(under);
 
   const back = boards(11, 0.18, palette.barnRed, rand);
   const side = boards(11, 0.18, palette.barnRed, rand);

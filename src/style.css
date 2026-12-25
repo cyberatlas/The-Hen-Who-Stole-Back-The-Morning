@@ -589,3 +589,10 @@ body {
     display: none;
   }
 }
+
+/* The rough Owl crossing's own button, on its last slip. */
+.chapter-end .again {
+  display: block;
+  margin: 12px auto 0;
+  font-size: 20px;
+}

@@ -22,8 +22,8 @@ export class Rescue {
   /** How often she has needed him. */
   times = 0;
 
-  /** `carry` runs once it is dark, and puts her where it is warm. */
-  constructor(private readonly parent: HTMLElement, private readonly carry: () => void) {
+  /** `carry` runs once it is dark, and puts her where it is warm. `lines` are what whoever carries her says, one each time. */
+  constructor(private readonly parent: HTMLElement, private readonly carry: () => void, private readonly lines: CardText[] = LINES) {
     this.iris.className = 'iris';
     this.iris.hidden = true;
     parent.append(this.iris);
@@ -55,7 +55,7 @@ export class Rescue {
     const wide = Math.round(open * 12) / 12;
     this.iris.hidden = over;
     this.iris.style.setProperty('--open', String(wide ** 1.4));
-    this.card.show(now > CLOSES + 0.2 && now < CLOSES + DARK ? LINES[(this.times - 1) % LINES.length] : null);
+    this.card.show(now > CLOSES + 0.2 && now < CLOSES + DARK ? this.lines[(this.times - 1) % this.lines.length] : null);
     this.card.place(this.parent.offsetWidth * 0.56, this.parent.offsetHeight * 0.55, -0.012);
     if (over) this.seconds = null;
   }

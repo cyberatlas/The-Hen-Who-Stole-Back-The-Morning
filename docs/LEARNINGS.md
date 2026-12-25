@@ -79,6 +79,9 @@ What worked, what didn't, and prompts worth reusing.
 - Without real shadows, things float. A dark patch that fades out over half a unit to a unit is enough to ground a house. Too faint is the usual mistake.
 - Something that should be made of the ground must be the ground. Drifts laid on top looked like stones, even in the right colour. Pushing up the sheet of snow itself leaves no seam.
 - A rounded lip that hangs unevenly over the edge does more for snow on a roof than the lumps on top. Keep the board underneath a little smaller, or it cuts through.
+- Whether a rule is fun is a question for a rough page of its own, not for the game. The Owl's rule is a small file without any drawing (`src/rooms/stubble/owl.ts`), so a test can walk the field hundreds of times with a quick, slow or careless player before anybody plays it.
+- A hunter that flies at the last place where it saw the light needs no list of cases. Stopping early, stopping late and walking off too soon each turn out as you would expect.
+- Danger behind the camera can't be seen, so the all-clear has to be: the moon and the music come back at the moment when it is safe to walk, and not before.
 - Compare from fixed spots with the same test tools each time: `window.__game.stand` puts Maude and the camera back exactly.
 - Lay the grain on boards by their size, not one sheet to a side, or a long board smears it. The right size alone still looked like tweed. Wood needs fibres that run along the board, about four times longer than they are wide.
 - A thing that is "too dark to see" must really be gone until it is lit, and the peck must not find it either. A darker patch on the snow is enough of a hint that there is something to look for.

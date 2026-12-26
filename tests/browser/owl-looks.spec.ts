@@ -11,7 +11,7 @@ for (const [name, size] of [
       const harmless = /GPU stall due to ReadPixels|No available adapters|WebGPU is not available, running under WebGL2/;
       if (['error', 'warning'].includes(message.type()) && !harmless.test(message.text())) problems.push(message.text());
     });
-    const drawn = () => page.waitForFunction(() => (window.__owls?.state().frame ?? 0) > 2, undefined, { timeout: 60_000 });
+    const drawn = () => page.waitForFunction(() => (window.__owls?.state().frame ?? 0) >= 2, undefined, { timeout: 60_000 });
     const skip = async (seconds: number) => {
       await page.evaluate((time) => window.__owls!.skip(time), seconds);
       await drawn();

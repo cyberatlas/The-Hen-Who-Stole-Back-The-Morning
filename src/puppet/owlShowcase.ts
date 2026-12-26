@@ -27,6 +27,9 @@ const PERCH = 0.34;
 /** Where Maude stands beside each one, to show how large it is. */
 const MAUDE = new THREE.Vector3(0.78, 0, 0.72);
 
+/** Test machines need seconds for every picture, so tests get this many after each change and then a rest. */
+const TEST_DRAWS = 2;
+
 const acts = ['Sit', 'Talk', 'Fly', 'Swoop', 'Sleep'] as const;
 type Act = (typeof acts)[number];
 
@@ -247,6 +250,7 @@ async function start(): Promise<void> {
     seconds += step;
     previous = time;
     if (!params.test) play(step);
+    else if (frame >= TEST_DRAWS) return;
     const ease = params.test ? 1 : 1 - Math.exp(-step * 5);
     now.focus.lerp(goal.focus, ease);
     now.distance += (goal.distance - now.distance) * ease;

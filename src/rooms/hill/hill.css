@@ -1,0 +1,36 @@
+/* Only for the rough try of the Hill. */
+
+/* While she keeps still, everything that asks to be touched goes away. */
+.round,
+.corner {
+  transition: opacity 0.5s;
+}
+
+.keeping-still .stick,
+.keeping-still .round,
+.keeping-still .corner {
+  opacity: 0;
+  transition-duration: 2.5s;
+}
+
+.hill-slip {
+  max-width: 88vw;
+  opacity: 1;
+  transition: opacity 0.6s;
+}
+
+.hill-slip.gone {
+  opacity: 0;
+}
+
+/* In the light of day white letters need darker paper behind them. */
+.chapter-end.in-daylight {
+  background-color: rgb(58 40 52 / 62%);
+}
+
+.chapter-end .again {
+  display: block;
+  margin: 12px auto 0;
+  font-size: 20px;
+  pointer-events: auto;
+}

@@ -120,6 +120,9 @@ What worked, what didn't, and prompts worth reusing.
 - A hint that is only charming is not a hint. The person freed Wick, heard "that truck looks chilly", and still had no idea what to do. Our first fix gave instructions at every step, and that was too much. What works is in between: point the way, say what is wanted, and hint at the how only after the player has tried.
 - A hint said once is a hint missed. Repeat the one that matters after a couple of minutes, on a clock of its own, so that jokes in between don't put it off.
 - "Nobody could call it pointing" was written in the code as a virtue. If a character promises to point, he has to point.
+- Light in a puzzle can be painted and still follow rules. The rules (`ditchLight.ts`, `tinsBeam.ts`) know nothing about drawing, so a test can try every way the pie tins can face. That found a shortcut that skipped the high tin.
+- Let the thing that is stuck give the hint. Light seeps a little way under the snow that stops it, and the tin that sends it astray stirs in the wind. Nobody has to say a word.
+- The goal of a puzzle has to be in the picture while the player works on it. Held upright, the Owl's branch was off screen until the camera stood still for the pie tins.
 
 ## Prompts: before and after
 

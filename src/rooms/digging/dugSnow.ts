@@ -82,7 +82,7 @@ export class DugSnow {
         normals[i * 3 + 2] - (up * (at(0, STEP) - at(0, -STEP))) / (2 * STEP),
       ).normalize();
       normal.setXYZ(i, facing.x, facing.y, facing.z);
-      const light = 1 + (change < 0 ? change * SHADE : change);
+      const light = 1 + (change < 0 ? digging.pit({ x: x + origin.x, z: z + origin.z }) * SHADE : change);
       color.setXYZ(i, colors[i * 3] * light, colors[i * 3 + 1] * light, colors[i * 3 + 2] * light);
     }
   }

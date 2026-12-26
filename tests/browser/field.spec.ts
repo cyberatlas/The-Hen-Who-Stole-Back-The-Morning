@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ditchPlan, scarecrowAt, tinsPlan } from '../../src/rooms/stubble/ditchLayout';
+import { campPlan, ditchPlan, scarecrowAt, tinsPlan } from '../../src/rooms/stubble/ditchLayout';
 import { Course } from '../../src/rooms/stubble/ditchLight';
 import { field } from '../../src/rooms/stubble/layout';
 
@@ -13,7 +13,7 @@ test.slow();
 
 // Nothing here puts Maude anywhere. She walks by thumb, and keeps still while the Owl is about.
 for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820, 1180]] as const) {
-  test(`the whole field can be played on foot, from the fence to the Owl's bedtime, ${name}`, async ({ page }) => {
+  test(`the whole field can be played on foot, from the fence to the frozen creek, ${name}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     const problems: string[] = [];
     page.on('pageerror', (error) => problems.push(error.message));
@@ -61,6 +61,24 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
       await page.keyboard.press('e');
       await skip(1);
     };
+    /** Scratches for the trail with the lantern in her beak, and keeps still while the Owl is about. */
+    const uncover = async (name: string) => {
+      await page.evaluate((name) => {
+        const game = window.__game!;
+        const key = (type: string) => window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyE', key: 'e', bubbles: true }));
+        let [held, warned] = [false, 0];
+        for (let time = 0; time < 60 && !game.field()!.trail.found.includes(name); time += 1 / 30) {
+          warned = game.field()!.owl.near ? warned + 1 / 30 : 0;
+          const wanted = warned < 0.5;
+          if (wanted !== held) key(wanted ? 'keydown' : 'keyup');
+          held = wanted;
+          game.skip(1 / 30);
+        }
+        key('keyup');
+      }, name);
+      await skip(1.6);
+      expect((await state()).trail.found).toContain(name);
+    };
     const clear = async ([from, to]: [number, number]) => {
       for (let far = from + 0.2; far < to; far += 0.6) {
         await walk(along(far));
@@ -78,7 +96,21 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     };
 
     // Past the Owl, from bundle to bundle, to the near end of the ice.
-    await walk(...field.bundles.map(({ x, z }): Place => [x - Math.sign(x) * 1.1, z]), [ditchPlan.course[0].x, ditchPlan.course[0].z + 1.8], [ditchPlan.course[0].x, ditchPlan.course[0].z + 1.2]);
+    const [first, second, third, fourth] = field.bundles.map(({ x, z }): Place => [x - Math.sign(x) * 1.1, z]);
+    const [near, bank, far] = field.buried;
+    await walk(first, [near.x, near.z + 0.8]);
+    await photograph('covered');
+    const shown = (await state()).trail.prints;
+    await uncover('first');
+    expect((await state()).trail.prints).toBeGreaterThan(shown + 10);
+    await photograph('uncovered');
+    await walk(second, [bank.x, bank.z + 1.3]);
+    await photograph('bank');
+    await uncover('bank');
+    await photograph('through');
+    await walk([bank.x, bank.z - 1.8], third, [far.x, far.z + 0.8]);
+    await uncover('second');
+    await walk(fourth, [ditchPlan.course[0].x, ditchPlan.course[0].z + 1.8], [ditchPlan.course[0].x, ditchPlan.course[0].z + 1.2]);
     expect(await state()).toMatchObject({ caught: 0, frozen: 0, light: { stoppedBy: 'dark' } });
     await skip(0.5);
     expect((await state()).wick[0]).toBe('The Owl comes for lights that move.');
@@ -130,18 +162,47 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await skip(4.6);
     await photograph('dozing');
     await skip(5);
-    await expect(page.getByText('Fast asleep.')).toBeVisible();
+    expect((await state()).wick[0]).toBe('Is it asleep? It’s asleep.');
     await photograph('asleep');
     for (const look of ['The Gentleman', 'The Pale One', 'The Dinner Guest']) {
       await page.getByRole('button', { name: /^Look: / }).click();
       await expect(page.getByRole('button', { name: `Look: ${look}` })).toBeVisible();
     }
 
+    // The round dent: she fits.
+    const { dent, stub } = campPlan;
+    await walk(beside(dent.x + 0.2, dent.z + 1), beside(dent.x, dent.z + 0.6));
+    await page.keyboard.press('Space');
+    await skip(9);
+    expect(await state()).toMatchObject({ on: 'dent', sitting: true, words: [], wick: [], frozen: 0 });
+    expect(stub.melted).toBeGreaterThan(0.5);
+    await photograph('dent');
+
+    // Back along her own light for the lantern. Wick has come to say where it is.
+    const back: Place[] = [14, 12, 10, 8, 6, 4, 2].map((far) => along(Math.min(far, course.long)));
+    await walk(beside(-1.6, 2.6), ...back, [ditchPlan.course[0].x + 0.9, ditchPlan.course[0].z + 0.6]);
+    const lamp = await state();
+    expect(lamp).toMatchObject({ asleep: true, friend: false, caught: 0 });
+    await walk([ditchPlan.course[0].x + 0.75, ditchPlan.course[0].z + 1.2]);
+    await peck();
+    expect((await state()).maude.holding).toBe('lantern');
+    await walk(along(2), ...back.slice(0, 6).reverse(), beside(-1.6, 2.6));
+    await skip(2.2);
+    expect(await state()).toMatchObject({ friend: true, words: ['That was a lamp.', 'Best sleep since autumn.'] });
+    await photograph('friend');
+    await walk(beside(-1.4, 0.4), beside(-0.6, -1.4), [0.6, -66], [-0.7, -70.5], [0.1, -74.2]);
+    await skip(4);
+    await photograph('creek');
+    await skip(8);
+    expect(await state()).toMatchObject({ done: true, caught: 0, frozen: 0 });
+    await expect(page.getByText('End of Chapter 2')).toBeVisible();
+    await photograph('end');
+
     // Another go is a new field.
     await page.getByRole('button', { name: 'Cross again' }).click();
     await skip(7);
     expect(await state()).toMatchObject({ asleep: false, caught: 0, tins: { off: [2, 1, 3] }, maude: { holding: 'lantern', x: 0, z: 0 } });
-    await expect(page.getByText('Fast asleep.')).toBeHidden();
+    await expect(page.getByText('End of Chapter 2')).toBeHidden();
     await expect(page.getByRole('button', { name: /^Look: / })).toHaveCount(1);
     expect(problems).toEqual([]);
   });

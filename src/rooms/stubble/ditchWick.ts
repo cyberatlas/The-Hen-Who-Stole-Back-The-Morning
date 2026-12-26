@@ -6,6 +6,7 @@ import { buildWick } from '../../puppet/wick';
 import { ditchLines, type DitchTopic } from '../../story/ditchLines';
 import type { CardText } from '../../story/performance';
 import { Talk } from '../../story/talk';
+import { trailLines, type TrailTopic } from '../../story/trailLines';
 import type { Spot } from '../../core/collide';
 import type { Ditch } from './ditch';
 
@@ -52,11 +53,17 @@ export class DitchWick {
     return this.mouth.copy(this.at).add(UP);
   }
 
+  /** Something about the trail or the Owl, whenever the field thinks it is time. */
+  remark(topic: TrailTopic): void {
+    if (!this.talk.talking) this.talk.say(trailLines[topic]);
+  }
+
   hush(): void {
     this.talk.hush();
   }
 
-  update(maude: Spot, lantern: Prop, ditch: Ditch, seconds: number): void {
+  /** `fetches` while she should come and get the lantern: then he leaves it, and hovers beside her. */
+  update(maude: Spot, lantern: Prop, ditch: Ditch, fetches: boolean, seconds: number): void {
     this.seconds += seconds;
     this.talk.update(seconds);
     const hears = Math.hypot(maude.x - this.at.x, maude.z - this.at.z) < HEARS;
@@ -65,7 +72,7 @@ export class DitchWick {
     if (hears && away < BY_THE_ICE && !lit) this.once('arrive');
     if (hears && lit) this.once('minding');
     // Every kick is progress, so the clock starts again.
-    const trouble = lit ? (ditch.stoppedBy === 'snow' ? 'snow' : null) : lantern.left && this.told.has('arrive') ? 'nowhere' : null;
+    const trouble = lit ? (ditch.stoppedBy === 'snow' ? 'snow' : null) : lantern.left && !fetches && this.told.has('arrive') ? 'nowhere' : null;
     if (trouble !== this.trouble || ditch.light.changes !== this.known) this.lasted = 0;
     [this.trouble, this.known] = [trouble, ditch.light.changes];
     this.lasted += seconds;
@@ -74,7 +81,7 @@ export class DitchWick {
       this.talk.say(ditchLines[trouble]);
       this.lasted = 0;
     }
-    this.fly(maude, lantern, ditch, seconds);
+    this.fly(maude, lantern, ditch, fetches, seconds);
     if (this.stepper.tick(seconds)) this.strike();
     this.group.position.copy(this.at);
   }
@@ -85,7 +92,7 @@ export class DitchWick {
     this.talk.say(ditchLines[topic]);
   }
 
-  private fly(maude: Spot, { spot, gripHeight }: Prop, ditch: Ditch, seconds: number): void {
+  private fly(maude: Spot, { spot, gripHeight }: Prop, ditch: Ditch, fetches: boolean, seconds: number): void {
     const { at, target } = this;
     const [dx, dz] = [ditch.reached.x - spot.x, ditch.reached.z - spot.z];
     const far = Math.hypot(dx, dz);
@@ -98,8 +105,15 @@ export class DitchWick {
       THREE.MathUtils.lerp(gripHeight + 0.14, 0.42, looks) + 0.07 * Math.sin(this.seconds * 3.7) + 0.03 * Math.sin(this.seconds * 9),
       spot.z + Math.cos(round) * CIRCLE + dz * lean,
     );
+    if (fetches) {
+      // Between her and the lamp, so that he shows the way back.
+      const [lx, lz] = [spot.x - maude.x, spot.z - maude.z];
+      const off = 0.85 / Math.max(0.85, Math.hypot(lx, lz));
+      target.set(maude.x + lx * off + Math.sin(round) * 0.16, 0.95 + 0.07 * Math.sin(this.seconds * 3.7), maude.z + lz * off + Math.cos(round) * 0.16);
+    }
     const before = at.clone();
-    if (at.distanceTo(target) > 6) at.copy(target);
+    // From far away he comes in at the edge of the picture.
+    if (at.distanceTo(target) > 6) at.sub(target).setLength(4).add(target);
     else at.lerp(target, 1 - Math.exp(-3.2 * seconds));
     const wanted = this.words ? Math.atan2(maude.x - at.x, maude.z - at.z) : Math.atan2(at.x - before.x, at.z - before.z);
     this.facing += turnBetween(this.facing, wanted) * (1 - Math.exp(-6 * seconds));

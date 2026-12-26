@@ -1,17 +1,16 @@
 import * as THREE from 'three/webgpu';
 import type { Ground, Spot } from '../../core/collide';
 import { halo } from '../../light/glow';
-import { MORNING_GOLD } from '../../light/morning';
 import { palette } from '../../light/palette';
 import { seeded } from '../../core/random';
 import { box, card, rod } from '../craft';
 import { buildScarecrow } from '../scarecrow';
-import { cottonSnow, layCotton } from '../yard/cotton';
-import { hand } from '../yard/handprints';
 import { softShadow } from '../yard/tracks';
 import { ditchPlan, scarecrowAt } from './ditchLayout';
 import { Course } from './ditchLight';
+import { buildCreek } from './creek';
 import { field } from './layout';
+import { buildSnow, inTheBank, lie, onTheFlat } from './snow';
 
 /** The top of the snow. */
 export const SNOW = 0;
@@ -34,15 +33,18 @@ export function stubbleGround(): Ground {
   };
 }
 
+/** How far a stalk goes down, so that it still stands when she digs beside it. */
+const ROOTS = 0.24;
+
 /** Many copies of one stick, each leaning its own way: `way` as a heading, `lean` in radians. */
-function sticks(spots: { x: number; z: number; tall: number; lean: number; way: number }[], thick: number, color: number): THREE.InstancedMesh {
+export function sticks(spots: { x: number; z: number; tall: number; lean: number; way: number }[], thick: number, color: number): THREE.InstancedMesh {
   const mesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(thick * 0.8, thick, 1, 6).translate(0, 0.5, 0), card(color), spots.length);
   const stick = new THREE.Object3D();
   const axis = new THREE.Vector3();
   spots.forEach(({ x, z, tall, lean, way }, i) => {
-    stick.position.set(x, SNOW - 0.04, z);
+    stick.position.set(x, SNOW - ROOTS, z);
     stick.quaternion.setFromAxisAngle(axis.set(Math.cos(way), 0, -Math.sin(way)), lean);
-    stick.scale.set(1, tall, 1);
+    stick.scale.set(1, tall + ROOTS, 1);
     stick.updateMatrix();
     mesh.setMatrixAt(i, stick.matrix);
   });
@@ -65,7 +67,7 @@ function bundle({ x, z }: Spot, seed: number): THREE.Group {
     const [way, out] = [rand() * Math.PI * 2, rand()];
     return { x: Math.sin(way) * out * 0.17, z: Math.cos(way) * out * 0.17, tall: 0.5 + rand() * 0.35, lean: 0.1 + out * 0.4, way };
   }), 0.04, palette.straw);
-  tops.position.y = 1.18;
+  tops.position.y = 1.38;
   const string = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.035, 6, 18).rotateX(Math.PI / 2), card(palette.yarn));
   string.position.y = 1.21;
   group.add(stalks, tops, string);
@@ -83,43 +85,6 @@ function bundle({ x, z }: Spot, seed: number): THREE.Group {
   shadow.position.y = 0.02;
   shadow.scale.setScalar(1.2);
   group.add(straw, shadow);
-  return group;
-}
-
-/** The same small handprints as in the yard, with the same gold in them, wherever the wind has left some. */
-function handprints(): THREE.Group {
-  const rand = seeded(877);
-  const [hands, flecks]: THREE.Matrix4[][] = [[], []];
-  const piece = new THREE.Object3D();
-  const press = (into: THREE.Matrix4[], x: number, y: number, z: number, turn: number, size: number) => {
-    piece.position.set(x, SNOW + y, z);
-    piece.rotation.y = turn;
-    piece.scale.setScalar(size);
-    piece.updateMatrix();
-    into.push(piece.matrix.clone());
-  };
-  let side = 1;
-  for (const path of field.prints) for (let i = 1; i < path.length; i++) {
-    const [[x0, z0], [x1, z1]] = [path[i - 1], path[i]];
-    const long = Math.hypot(x1 - x0, z1 - z0);
-    for (let on = 0; on < long; on += 0.42) {
-      side = -side;
-      const [x, z] = [x0 + ((x1 - x0) * on) / long + side * 0.1, z0 + ((z1 - z0) * on) / long];
-      press(hands, x, 0.03, z, Math.atan2(x0 - x1, z0 - z1) - side * 0.12, 1.25);
-      for (let fleck = 0; fleck < 4; fleck++) press(flecks, x + (rand() - 0.5) * 0.22, 0.045, z + (rand() - 0.5) * 0.22, rand() * 6, 0.008 + rand() * 0.012);
-    }
-  }
-  const lay = (shape: THREE.BufferGeometry, material: THREE.Material, places: THREE.Matrix4[]) => {
-    const mesh = new THREE.InstancedMesh(shape, material, places.length);
-    places.forEach((place, i) => mesh.setMatrixAt(i, place));
-    mesh.frustumCulled = false;
-    return mesh;
-  };
-  const group = new THREE.Group();
-  group.add(
-    lay(hand(), new THREE.MeshBasicMaterial({ color: palette.inkBlue, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide }), hands),
-    lay(new THREE.CircleGeometry(1, 5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: MORNING_GOLD, fog: false }), flecks),
-  );
   return group;
 }
 
@@ -148,6 +113,8 @@ function perchTree(perch: THREE.Vector3): THREE.Group {
 export interface Field {
   scene: THREE.Scene;
   moon: THREE.DirectionalLight;
+  /** The sheet of snow that can be dug. */
+  loose: THREE.Mesh;
 }
 
 /** The Stubble: snow, rows of cut corn, bundles, the scarecrow at the far side and the Owl's tree. */
@@ -163,12 +130,8 @@ export function buildField(perch: THREE.Vector3): Field {
 
   const { halfWidth, from, to, bundles } = field;
   const foot = scarecrowAt;
-  const shape = new THREE.PlaneGeometry(130, 150).rotateX(-Math.PI / 2).translate(0, SNOW, -50);
-  layCotton(shape);
-  shape.setAttribute('color', new THREE.BufferAttribute(new Float32Array(shape.getAttribute('position').count * 3).fill(0.8), 3));
-  const snow = new THREE.Mesh(shape, cottonSnow());
-  snow.receiveShadow = true;
-  scene.add(snow);
+  const { group: snow, loose } = buildSnow();
+  scene.add(snow, buildCreek());
 
   const rand = seeded(733);
   const lean = () => ({ lean: (rand() - 0.5) * 0.5, way: rand() * Math.PI * 2 });
@@ -176,18 +139,17 @@ export function buildField(perch: THREE.Vector3): Field {
   for (let z = -2.6; z > to; z -= 1.5) {
     for (let x = -halfWidth; x < halfWidth; x += 0.42) {
       const spot = { x: x + (rand() - 0.5) * 0.2, z: z + (rand() - 0.5) * 0.25 };
-      if (rand() < 0.2 || course.nearest(spot).away < 1.5 || away(spot, { x: foot.x + 0.6, z: foot.z + 0.8 }) < 3.4 || bundles.some((one) => away(spot, one) < field.bundle.hides)) continue;
+      if (rand() < 0.2 || inTheBank(spot) || !onTheFlat(spot) || course.nearest(spot).away < 1.5 || away(spot, { x: foot.x + 0.6, z: foot.z + 0.8 }) < 3.4 || bundles.some((one) => away(spot, one) < field.bundle.hides)) continue;
       stubs.push({ ...spot, tall: 0.16 + rand() * 0.22, ...lean() });
     }
   }
   // Corn nobody cut, thick enough to say that the field ends here.
   const tall = [];
-  for (let z = from + 1; z > to - 5; z -= 0.42) {
+  for (let z = from + 1; z > to - 0.2; z -= 0.42) {
     for (const side of [-1, 1]) for (let row = 0; row < 3; row++) {
       tall.push({ x: side * (halfWidth + 0.25 + row * 0.5 + rand() * 0.3), z: z + rand() * 0.4, tall: 1 + rand() * 0.7, ...lean() });
     }
   }
-  for (let x = -halfWidth; x < halfWidth; x += 0.4) for (const deep of [0.6, 1.4, 2.2]) tall.push({ x, z: to - deep - rand() * 0.5, tall: 1 + rand() * 0.7, ...lean() });
   scene.add(sticks(stubs, 0.028, palette.bark), sticks(tall, 0.035, palette.straw));
 
   // The way she came: two rails, low enough to see over.
@@ -208,8 +170,10 @@ export function buildField(perch: THREE.Vector3): Field {
   glow.position.set(foot.x, 1, foot.z + 0.4);
   // The same patch of light, lying on the snow.
   const { map, color, blending } = glow.material;
-  const pool = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 6.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map, color, blending, transparent: true, opacity: 0.7, depthWrite: false, fog: false }));
-  pool.position.set(foot.x, SNOW + 0.03, foot.z + 0.3);
-  scene.add(scarecrow, under, glow, pool, perchTree(perch), handprints());
-  return { scene, moon };
+  const patch = new THREE.PlaneGeometry(6.4, 6.4, 80, 80).rotateX(-Math.PI / 2).translate(foot.x, 0, foot.z + 0.3);
+  const spots = patch.getAttribute('position');
+  for (let i = 0; i < spots.count; i++) spots.setY(i, lie({ x: spots.getX(i), z: spots.getZ(i) }) + 0.03);
+  const pool = new THREE.Mesh(patch, new THREE.MeshBasicMaterial({ map, color, blending, transparent: true, opacity: 0.7, depthWrite: false, fog: false }));
+  scene.add(scarecrow, under, glow, pool, perchTree(perch));
+  return { scene, moon, loose };
 }

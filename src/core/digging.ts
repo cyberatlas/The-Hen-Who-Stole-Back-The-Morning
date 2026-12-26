@@ -10,6 +10,8 @@ const SAME = 0.34;
 const CLEAR = 0.5;
 /** So many hollows at once. After that the oldest fill with snow, as footprints do. */
 const COUNT = 40;
+/** Where a bank has been dug away, this much of the flat snow has gone with it. */
+const SCRAPED = 0.05;
 /** What came out of it: a low ring, and a heap where her feet throw it. */
 const RING = { high: 0.045, wide: 0.4 };
 const HEAP = { high: 0.1, radius: 0.42, back: 1.12 };
@@ -27,6 +29,8 @@ export interface DigPlace {
   kicks: number;
   /** Which way the snow is thrown, as a heading. Without it, away from her. */
   throws?: number;
+  /** A bank of snow on top of the flat: digging takes it away and leaves the flat, instead of a pit. */
+  clears?: boolean;
   /** False while it can't be dug yet. Without it, it always can. */
   open?(): boolean;
   /** Runs once, with the last kick. */
@@ -69,8 +73,15 @@ export class Digging {
   private readonly places: DigPlace[] = [];
   private readonly touched = new Set<Hollow>();
 
-  /** `loose` says where the snow can be dug at all. A place in the story always can. */
-  constructor(private readonly ground: Ground, private readonly loose: (spot: Spot) => boolean = () => true) {}
+  /**
+   * `loose` says where the snow can be dug at all. A place in the story always can.
+   * `above` is how far the snow is heaped up over the flat.
+   */
+  constructor(
+    private readonly ground: Ground,
+    private readonly loose: (spot: Spot) => boolean = () => true,
+    private readonly above: (spot: Spot) => number = () => 0,
+  ) {}
 
   /** Adds somewhere that is meant to be dug. */
   add(place: DigPlace): void {
@@ -130,9 +141,14 @@ export class Digging {
     return this.measure(spot, 'depth');
   }
 
+  /** How far below the flat it has been dug: digging into a bank makes no pit. */
+  pit(spot: Spot): number {
+    return Math.min(0, this.shape(spot) + this.above(spot));
+  }
+
   /** The same for her feet: they never go below the ground under the snow. */
   standing(spot: Spot): number {
-    return Math.max(-EARTH, this.measure(spot, 'felt'));
+    return Math.max(-EARTH - this.above(spot), this.measure(spot, 'felt'));
   }
 
   private measure({ x, z }: Spot, which: 'depth' | 'felt'): number {
@@ -145,7 +161,8 @@ export class Digging {
       // Not quite round, and flat at the bottom.
       const angle = Math.atan2(x - spot.x, z - spot.z);
       const edge = radius * (1 + 0.07 * Math.sin(angle * 3 + spot.x * 5) + 0.05 * Math.sin(angle * 5 + spot.z * 7));
-      deep = Math.max(deep, depth * smooth((edge - away) / (edge * 0.62)));
+      const down = depth * smooth((edge - away) / (edge * 0.62));
+      deep = Math.max(deep, hollow.place?.clears ? Math.min(down, this.above({ x, z }) + SCRAPED) : down);
       const done = depth / deepest;
       const ring = Math.max(0, 1 - Math.abs(away - edge - RING.wide * 0.35) / RING.wide);
       const heaped = Math.max(0, 1 - (Math.hypot(x - heap.x, z - heap.z) / HEAP.radius) ** 2);

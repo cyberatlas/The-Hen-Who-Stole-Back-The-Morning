@@ -59,11 +59,15 @@ export class OwlShadow {
 const FROM = new THREE.Vector3(0, 5.2, -4.6);
 const TO = new THREE.Vector3(0, 0.25, -1.25);
 
+/** Seconds of looking about before it remembers its manners. */
+export const WAKES = 1.7;
+
 /** Puts the Owl's puppet wherever its rule says it is. */
 export class OwlInTheField {
   readonly group = new THREE.Group();
   private bird!: OwlBird;
-  private doing: 'perched' | 'out' | 'diving' | 'sorry' | 'bed' = 'perched';
+  private doing: 'perched' | 'out' | 'diving' | 'sorry' | 'bed' | 'friend' = 'perched';
+  private awake = 0;
 
   constructor(design: OwlDesign, private readonly perch: THREE.Vector3) {
     this.dress(design);
@@ -91,6 +95,13 @@ export class OwlInTheField {
     this.bird.do(act);
   }
 
+  /** It has slept, and it is in a good mood. */
+  wakeUp(): void {
+    this.doing = 'friend';
+    this.awake = 0;
+    this.bird.do('waking');
+  }
+
   get speech(): THREE.Vector3 {
     return this.bird.speech;
   }
@@ -101,6 +112,9 @@ export class OwlInTheField {
     const { bird } = this;
     if (this.doing === 'bed') {
       // It has other things on its mind.
+    } else if (this.doing === 'friend') {
+      this.awake += seconds;
+      if (this.awake > WAKES) bird.do(talking ? 'talking' : 'perched');
     } else if (state === 'diving') {
       if (this.doing !== 'diving') {
         bird.place(at.clone().add(FROM), 0);

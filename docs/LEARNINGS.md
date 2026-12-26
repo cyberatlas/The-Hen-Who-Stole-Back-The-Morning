@@ -142,6 +142,9 @@ What worked, what didn't, and prompts worth reusing.
 - Dig by pushing the snow's own points down, with a scrap of brown felt lying ready underneath. Where the snow sinks below the felt, the edge of the hole draws itself.
 - One button can do two things if the first is never late. A tap on Peck still acts at once; only putting something down waits for the button to come up.
 - "One task, one pull request" fitted Stage 1, when every task was new ground. In Stage 2 it left the person a stack of pull requests to merge in order, and the gaps between pieces showed only once they were together. Now one playable piece is one pull request, walked through before the person gets it.
+- One rule can carry a new job. The Owl comes for light that moves, so scratching with a lantern in her beak brings it too, and digging became a game of nerve without a new rule. It also lets a player find out that a lantern on the snow is safe, just before the ice needs it.
+- A quiet moment has to be guarded in the code. In the round dent the music stops, but Wick chatted on about the lamp until he was told to wait.
+- Sheets of snow that overlap only show it where one of them has a hole. The ice's banks reached under the scarecrow's melted circle and drew a blue wedge across it.
 
 ## Prompts: before and after
 

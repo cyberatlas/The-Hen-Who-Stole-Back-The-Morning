@@ -59,6 +59,14 @@ export const tinsPlan = {
 };
 export type TinsPlan = typeof tinsPlan;
 
+/** What somebody cold left in front of the scarecrow, as seen from him. */
+export const campPlan = {
+  /** The stub in his lantern, and the circle it has kept melted. */
+  stub: { x: -0.25, z: 0.9, melted: 0.62 },
+  /** As round as a hen. */
+  dent: { x: 0.55, z: 1.72, radius: 0.62, deep: 0.3 },
+};
+
 const end = ditchPlan.course[ditchPlan.course.length - 1];
 /** The scarecrow stands so that the light leaves the ice where his tins expect it. */
 export const scarecrowAt: Spot = { x: end.x - tinsPlan.from.x, z: end.z - tinsPlan.from.z };

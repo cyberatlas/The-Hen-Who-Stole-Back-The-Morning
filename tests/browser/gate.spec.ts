@@ -120,22 +120,29 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await page.keyboard.up('ArrowUp');
 
     // Across by thumb, from bundle to bundle, keeping still whenever the Owl is near.
-    const way = [...field.bundles.map(({ x, z }) => [x - Math.sign(x) * 1.1, z]), [field.ice.x, field.ice.z]];
+    // Halfway a bank of snow has to be dug through.
+    const bank = field.buried.find(({ name }) => name === 'bank')!;
+    const bundles = field.bundles.map(({ x, z }) => [x - Math.sign(x) * 1.1, z]);
+    const way = [...bundles.slice(0, 2), [bank.x, bank.z + 1], [bank.x, bank.z - 1.6], ...bundles.slice(2), [field.ice.x, field.ice.z]];
     const crossed = await page.evaluate(([places]) => {
       const game = window.__game!;
       const canvas = document.querySelector('#game')!;
       const thumb = (type: string, x: number, y: number) => canvas.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: 'touch', clientX: x, clientY: y, bubbles: true }));
       // Made-up fingers can't be captured.
       canvas.setPointerCapture = () => {};
-      let [next, down, warned, time] = [0, false, 0, 0];
+      const key = (type: string) => window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyE', bubbles: true }));
+      let [next, down, warned, time, digs] = [0, false, 0, 0, false];
       for (; time < 150 && Math.hypot(places.at(-1)![0] - game.field()!.maude.x, places.at(-1)![1] - game.field()!.maude.z) > 0.5; time += 1 / 15) {
         const { maude, owl } = game.field()!;
         warned = owl.near ? warned + 1 / 15 : 0;
         const [dx, dz] = [places[next][0] - maude.x, places[next][1] - maude.z];
         const far = Math.hypot(dx, dz);
         if (far < 0.5 && next < places.length - 1) next += 1;
+        const dig = next === 3 && warned < 0.6 && !game.field()!.trail.found.includes('bank');
+        if (dig !== digs) key(dig ? 'keydown' : 'keyup');
+        digs = dig;
         // A second to notice.
-        if (warned > 0.8) {
+        if (warned > 0.8 || dig) {
           if (down) thumb('pointerup', 100, 300);
           down = false;
         } else {
@@ -149,7 +156,7 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
       return { time, ...game.field()! };
     }, [way]);
     expect(crossed).toMatchObject({ caught: 0, frozen: 0, maude: { holding: 'lantern' } });
-    expect(crossed.time).toBeLessThan(100);
+    expect(crossed.time).toBeLessThan(120);
     await photograph('ice');
 
     // Home by the fence, to where she left, with everything as it was.

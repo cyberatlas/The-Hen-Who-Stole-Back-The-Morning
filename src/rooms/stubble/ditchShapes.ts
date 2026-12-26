@@ -168,7 +168,9 @@ export class DitchSnow {
           const open = THREE.MathUtils.lerp(-0.05, bank, inside);
           const deep = this.depth(light, along, aside);
           const buried = (BANK + 0.05) * (1 + this.rest[here] * 0.3) * outside;
-          points.setY(here, THREE.MathUtils.lerp(open, buried, THREE.MathUtils.smoothstep(deep, 0, 1)) - 0.012 * (1 - outside));
+          // Past its banks the sheet dives out of the way, in case the snow has melted there.
+          if (out > REACH) points.setY(here, -0.4);
+          else points.setY(here, THREE.MathUtils.lerp(open, buried, THREE.MathUtils.smoothstep(deep, 0, 1)) - 0.012 * (1 - outside));
         });
       });
       points.needsUpdate = true;

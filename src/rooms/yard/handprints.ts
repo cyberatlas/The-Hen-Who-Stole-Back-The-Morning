@@ -138,7 +138,7 @@ export class Handprints {
 }
 
 /** The end of a candle on its side: pale wax with a thumbprint's dent, a burnt wick, and gold where it broke. */
-function candleStub(): THREE.Group {
+export function candleStub(): THREE.Group {
   const stub = new THREE.Group();
   const wax = card(palette.candleWax);
   wax.roughness = 0.55;

@@ -84,8 +84,12 @@ export class Tins {
   /** Where the camera should look with her here, and how much, from 0 to 1. */
   view(maude: Spot): { at: Spot; amount: number } {
     const { from, to } = this.plan.stage;
-    const away = Math.hypot(maude.x - this.stage.x, maude.z - this.stage.z);
-    return { at: this.stage, amount: 1 - THREE.MathUtils.smoothstep(away, from, to) };
+    return { at: this.stage, amount: 1 - THREE.MathUtils.smoothstep(this.away(maude), from, to) };
+  }
+
+  /** How far she is from the middle of it all. */
+  away({ x, z }: Spot): number {
+    return Math.hypot(x - this.stage.x, z - this.stage.z);
   }
 
   /** What tells the tins apart in tests: how many pecks each still needs. */

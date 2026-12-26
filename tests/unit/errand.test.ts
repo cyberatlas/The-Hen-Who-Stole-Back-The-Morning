@@ -6,7 +6,7 @@ import { BODY_RADIUS } from '../../src/puppet/walk';
 import { coopGround } from '../../src/rooms/coop/ground';
 import { layout } from '../../src/rooms/coop/layout';
 import { openYard } from '../../src/rooms/yard/ground';
-import { farm } from '../../src/rooms/yard/layout';
+import { errand, farm } from '../../src/rooms/yard/layout';
 import { YardStory } from '../../src/rooms/yard/yardStory';
 
 const FRAME = 1 / 60;
@@ -141,7 +141,7 @@ describe('Soot and the truck', () => {
     run(8);
     peck();
     expect(maude.holding).toBe('lantern');
-    expect(yard.soot.words?.lines[0]).toBe('Warm thing, that lantern.');
+    expect(yard.soot.words?.lines[0]).toBe('Nice warm lantern, that.');
     peck();
     expect(maude.holding).toBeNull();
     run(4);
@@ -152,7 +152,7 @@ describe('Soot and the truck', () => {
     expect(maude.holding).toBe('lantern');
   });
   it('goes round her on his way, wherever she stands', () => {
-    for (const where of [out(-2.2, -13.3), out(0.3, -12.2), byTheHood]) {
+    for (const where of [out(-2.8, -16.9), out(0.6, -15.7), byTheHood]) {
       const { yard, run, peck, go } = visit();
       go(byTheHood, 2);
       peck();
@@ -211,7 +211,7 @@ describe('the porch lamp', () => {
     run(8);
     expect(yard.prints.count).toBeGreaterThan(25);
     expect(yard.atTheGate).toBe(false);
-    go(out(0, -16));
+    go(out(0, -19.6));
     expect(yard.atTheGate).toBe(true);
   });
 });
@@ -219,10 +219,14 @@ describe('the porch lamp', () => {
 describe('hopping in the yard', () => {
   it('never takes her past Soot on the steps, or over the woodpile, the truck or the snow', () => {
     const { ground, maude, yard, lantern } = visit();
+    // The few things in the yard that she may land on are never a way round anything else.
+    const landings = ground.perches!.map(({ solid }) => solid);
+    const others = { ...ground, solids: ground.solids.filter((solid) => !landings.includes(solid)) };
     const [hx, hz] = farm.house.at;
     const starts = [
+      ...Object.values(errand.oddments).map(({ at: [x, z] }) => out(x + 0.95, z)),
       placedAt({ x: 0.3, z: 3.1 }, out(hx, hz), farm.house.turn), byTheJar,
-      placedAt({ x: 0, z: 1.6 }, out(pile.x, pile.z), farm.woodpile.turn), out(1.6, -10.9), out(0, -4),
+      placedAt({ x: 0, z: 1.6 }, out(pile.x, pile.z), farm.woodpile.turn), out(2.3, -14.2), out(0, -4),
     ];
     for (const start of starts) {
       for (let way = 0; way < 16; way++) {
@@ -232,11 +236,24 @@ describe('hopping in the yard', () => {
           maude.update({ x: Math.cos(angle), y: Math.sin(angle) }, FRAME, false, i % 25 === 0);
           yard.update({ maude: maude.motion.spot, holding: maude.holding, lantern: lantern.prop }, FRAME);
           const { x, z } = maude.motion.spot;
-          const at = settle({ x, z }, BODY_RADIUS, ground);
+          const at = settle({ x, z }, BODY_RADIUS, others);
           expect(Math.hypot(at.x - x, at.z - z)).toBeLessThan(0.005);
-          expect(maude.perch).toBeNull();
         }
       }
     }
+  });
+
+  it.each(['pumpkin', 'tire', 'log'])('takes her onto the %s, where she sits if she keeps still, and off again', (name) => {
+    const { maude, ground, run, go } = visit();
+    const { x, z, solid } = ground.perches!.find((perch) => perch.name === name)!;
+    const edge = solid.kind === 'circle' ? solid.radius : 0.24;
+    go({ x: x + edge + BODY_RADIUS + 0.1, z }, -Math.PI / 2);
+    expect(maude.hopInReach({ x: 0, y: 0 })).toBe(name);
+    maude.update({ x: 0, y: 0 }, FRAME, false, true);
+    run(3);
+    expect(maude.state()).toMatchObject({ on: name, sitting: true, holding: 'lantern' });
+    for (let i = 0; i < 60; i++) maude.update({ x: 1, y: 0 }, FRAME);
+    expect(maude.state()).toMatchObject({ on: null, sitting: false });
+    expect(free(maude.motion.spot, ground)).toBe(true);
   });
 });

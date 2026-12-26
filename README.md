@@ -5,7 +5,8 @@ lantern in her beak and goes to get the morning back.
 
 **Play:** https://cyberatlas.github.io/The-Hen-Who-Stole-Back-The-Morning/
 
-So far it is an empty, lamp-lit coop. The design is in
+Chapter 1 can be played from start to finish: a coop, a yard, a cat, a monster and
+a lamp that has gone out. The design is in
 [docs/GAME.md](docs/GAME.md) and the plan in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## How it was made

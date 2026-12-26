@@ -18,17 +18,26 @@ export const henColors = {
   eye: 0xf1e8de,
   pupil: 0x17121a,
   thread: 0xcdbfc0,
-} as const;
+};
+
+export type HenColors = typeof henColors & {
+  /** The colour of the odd feather out, and how many of them there are, from 0 to 1. */
+  speckle?: { color: number; share: number };
+};
 
 /** Points are [forward, up] or [side, up, forward]; the hen faces +z and stands on y = 0. */
 export interface MaudeDesign {
   id: string;
   name: string;
   motto: string;
+  /** Without them, she is as red as Maude. */
+  colors?: HenColors;
   body: Slice[];
   /** What the body is made of. */
   skin: 'feathers' | 'card' | 'felt';
   feather: { length: number; width: number };
+  /** How far forward the feathers go over the front of her chest, from 0 to 1. Only for a hen who is seen head on. */
+  chest?: number;
   neck: { at: [number, number]; slices: Slice[]; ruff?: boolean };
   head: { at: [number, number]; size: number; pitch: number };
   comb: { points: [number, number][]; lean: number; twist: number };

@@ -31,6 +31,8 @@ export interface Perch {
   top: { halfWidth: number; halfDepth: number };
   /** Something round, with her feet this far above the floor as she sits on it. */
   sitting?: number;
+  /** It has a roof: she goes in low, sits at once, and faces this way, out of its open side. */
+  facesOut?: number;
   /** What her feet sound like on it. */
   surface: Surface;
   /** What keeps her out at floor level. The same object as in `solids`. */

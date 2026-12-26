@@ -1,8 +1,11 @@
 import * as THREE from 'three/webgpu';
 import { palette } from '../../light/palette';
+import { stillFelt } from '../../puppet/craft';
 import { Stepper } from '../../puppet/stepper';
 import { box, card, random, rod, uneven } from '../craft';
 import type { CratePlace, Nest, NestBoxes, Roosts, RoundPlace } from './layout';
+
+export const POLE_RADIUS = 0.062;
 
 /** Three poles climbing towards the wall, on two leaning cardboard rails. */
 export function buildRoosts({ position, width, poles }: Roosts): THREE.Group {
@@ -31,7 +34,7 @@ export function buildRoosts({ position, width, poles }: Roosts): THREE.Group {
   }
 
   for (const { height, out } of poles) {
-    const pole = rod(width + (rand() - 0.5) * 0.16, 0.062, uneven(palette.bark, rand));
+    const pole = rod(width + (rand() - 0.5) * 0.16, POLE_RADIUS, uneven(palette.bark, rand));
     pole.position.set((rand() - 0.5) * 0.06, height + 0.08, out + 0.06);
     pole.rotation.set(0, (rand() - 0.5) * 0.03, Math.PI / 2 + (rand() - 0.5) * 0.03);
     group.add(pole);
@@ -40,7 +43,7 @@ export function buildRoosts({ position, width, poles }: Roosts): THREE.Group {
 }
 
 /** A row of open boxes under one sloping lid, each with straw and a front lip. */
-export function buildNestBoxes({ position, count, width, height, depth }: NestBoxes): THREE.Group {
+export function buildNestBoxes({ position, count, hers, width, height, depth }: NestBoxes): THREE.Group {
   const rand = random(47);
   const group = new THREE.Group();
   group.position.set(...position);
@@ -72,7 +75,8 @@ export function buildNestBoxes({ position, count, width, height, depth }: NestBo
     const lip = box(width - 0.05, 0.24 + rand() * 0.04, 0.06, uneven(palette.balsa, rand));
     lip.position.set(x, lift + 0.14, depth + 0.01);
     lip.rotation.z = (rand() - 0.5) * 0.05;
-    const bed = strawRing(0.36, 90, rand);
+    // Two are heaped with fresh straw. In the other a round dent is left, the size of a hen.
+    const bed = i === hers ? strawRing(0.38, 150, rand) : strawHeap(0.4, 110, rand);
     bed.position.set(x, lift + 0.12, depth * 0.55);
     group.add(lip, bed);
   }
@@ -101,6 +105,25 @@ function strawRing(radius: number, count: number, rand: () => number): THREE.Ins
     piece.position.set(Math.cos(angle) * r, 0.01 + rand() * heap * radius * 0.42, Math.sin(angle) * r);
     // Mostly wound round the ring, with some sticking out.
     piece.rotation.set((rand() - 0.5) * 0.5, Math.PI / 2 - angle + (rand() - 0.5) * 1.1, (rand() - 0.5) * 0.5);
+    piece.scale.setScalar(0.7 + rand() * 0.6);
+    piece.updateMatrix();
+    mesh.setMatrixAt(i, piece.matrix);
+  }
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+/** Fresh straw nobody has sat in: a low heap, highest in the middle. */
+function strawHeap(radius: number, count: number, rand: () => number): THREE.InstancedMesh {
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.34, 0.012, 0.022), card(palette.straw), count);
+  const piece = new THREE.Object3D();
+  piece.rotation.order = 'YXZ';
+  for (let i = 0; i < count; i++) {
+    const angle = rand() * Math.PI * 2;
+    const away = Math.sqrt(rand());
+    piece.position.set(Math.cos(angle) * away * radius, 0.02 + rand() * (1 - away * away) * 0.16, Math.sin(angle) * away * radius);
+    piece.rotation.set((rand() - 0.5) * 0.5, rand() * Math.PI, (rand() - 0.5) * 0.5);
     piece.scale.setScalar(0.7 + rand() * 0.6);
     piece.updateMatrix();
     mesh.setMatrixAt(i, piece.matrix);
@@ -283,7 +306,10 @@ function buildPotato(): THREE.Group {
     points.setXYZ(i, point.x * 0.4, point.y * 0.29, point.z * 0.3);
   }
   shape.computeVertexNormals();
-  const body = new THREE.Mesh(shape, card(palette.potato));
+  // One piece of felt laid over it from the front and above. Wrapped round it like a globe, it would close into rings at the top.
+  const uv = shape.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, points.getX(i) * 2.2, (points.getY(i) - points.getZ(i)) * 1.55);
+  const body = new THREE.Mesh(shape, stillFelt(palette.potato));
   body.castShadow = true;
   body.receiveShadow = true;
   potato.add(body);

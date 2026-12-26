@@ -26,6 +26,8 @@ export interface Fixture {
   answers(holding: Thing | null): boolean;
   /** True if she can only bump into it with this in her beak. */
   refuses?(holding: Thing | null): boolean;
+  /** True for something that is only funny. Whatever matters to the story goes first. */
+  readonly trifle?: boolean;
   /** Returns true if it keeps what she was holding. */
   peck(holding: Thing | null): boolean;
 }
@@ -71,9 +73,9 @@ export class Beak {
     return this.things.filter((thing) => between(from, thing.spot) <= reach && (thing.takeable?.() ?? true));
   }
 
-  /** Whether something here answers a peck, with her beak as it is. */
-  fixtureInReach(from: Spot): Fixture | null {
-    return nearest(from, this.fixtures.filter((one) => between(from, one.spot) <= one.reach && one.answers(this.holding)));
+  /** Whether something that matters here answers a peck, with her beak as it is. */
+  fixtureInReach(from: Spot, trifle = false): Fixture | null {
+    return nearest(from, this.fixtures.filter((one) => (one.trifle ?? false) === trifle && between(from, one.spot) <= one.reach && one.answers(this.holding)));
   }
 
   /** With a full beak she uses what she holds if something nearby answers to it, and otherwise puts it down. */
@@ -86,7 +88,8 @@ export class Beak {
     }
     const thing = this.wouldTake(from);
     if (thing) return { kind: 'pickUp', thing };
-    return fixture ? { kind: 'use', fixture } : { kind: 'nothing' };
+    const answer = fixture ?? this.fixtureInReach(from, true);
+    return answer ? { kind: 'use', fixture: answer } : { kind: 'nothing' };
   }
 
   /**

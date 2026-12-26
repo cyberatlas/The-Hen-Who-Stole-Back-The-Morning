@@ -15,6 +15,8 @@ const SMALL_FLIGHT = 0.32;
 /** How high a hop goes above a straight line from start to end. */
 const ARC = 0.34;
 const SMALL_ARC = 0.27;
+/** In or out under a roof: just enough to clear the lip. */
+const LOW_ARC = 0.16;
 /** Seconds the landing shows. She can walk on through it. */
 const LANDING = 0.17;
 
@@ -41,6 +43,10 @@ interface Flight {
   /** How far her feet are above the floor at each end. */
   start: number;
   end: number;
+  /** How high it goes above a straight line. */
+  arc: number;
+  /** Something roofed at either end. */
+  low: boolean;
   heading: number;
   age: number;
 }
@@ -157,7 +163,7 @@ export class Hopper {
     const { flight } = this;
     if (!flight) return this.perch?.height ?? 0;
     const t = this.progress(flight);
-    return flight.start + (flight.end - flight.start) * t + (flight.to ? ARC : SMALL_ARC) * 4 * t * (1 - t);
+    return flight.start + (flight.end - flight.start) * t + flight.arc * 4 * t * (1 - t);
   }
 
   /** What hopping and sitting add to her pose, and how far she sinks onto her seat. */
@@ -166,11 +172,12 @@ export class Hopper {
     if (this.flight) {
       const t = this.progress(this.flight);
       if (t <= 0) return { posture: { fold: 0.45, body: 0.14, neck: 0.08, head: -0.1, wings: 0.25 }, sink: 0 };
+      if (this.flight.low) return { posture: { fold: 0.85, body: 0.1, neck: 0.5, head: -0.35, wings: 0.2, tail: 0.1 }, sink: 0 };
       // Up with her chest, down with her feet out, flapping all the way.
       const pitch = t < 0.5 ? -0.14 : 0.06;
       return { posture: { fold: t < 0.75 ? 0.42 : 0.12, body: pitch, neck: -pitch, wings: flip > 0 ? 0.85 : 0.35, raise: flip > 0 ? 0.7 : 0, tail: -0.12 }, sink: 0 };
     }
-    if (this.sinceLanding < LANDING) return { posture: { fold: 0.5, body: 0.13, neck: 0.08, head: -0.1, wings: 0.45 }, sink: 0 };
+    if (this.sinceLanding < LANDING && !this.sitting) return { posture: { fold: 0.5, body: 0.13, neck: 0.08, head: -0.1, wings: 0.45 }, sink: 0 };
     if (this.sinceRising < RISING) return { posture: { fold: 0.5, wings: 0.25 }, sink: 0.5 * this.deep };
     if (!this.sitting) return null;
 
@@ -182,8 +189,13 @@ export class Hopper {
     }
     const breath = Math.sin((pose / 24) * Math.PI * 2) * 0.014;
     // With a lantern in her beak she stays awake, or it would go out in the straw.
-    const { body, ...rest } = sat > NODS_OFF && !carrying ? seated.dozing : seated.sitting;
+    const { body, ...rest } = sat > NODS_OFF && !carrying && this.perch?.facesOut === undefined ? seated.dozing : seated.sitting;
     return { posture: { ...rest, body: body + breath }, sink: this.deep };
+  }
+
+  /** Which way she has to face where she sits, if it matters. */
+  get facesOut(): number | undefined {
+    return this.sitting ? this.perch?.facesOut : undefined;
   }
 
   private get deep(): number {
@@ -204,21 +216,22 @@ export class Hopper {
     const onto = this.inReach(push);
     if (onto) this.leave(landingOn(onto, this.walker.spot), onto);
     else if (this.perch) this.jumpDown(this.walker.wayOf(push) ?? this.walker.heading);
-    else this.flight = { from: this.walker.spot, to: null, onto: null, start: 0, end: 0, heading: 0, age: 0 };
+    else this.flight = { from: this.walker.spot, to: null, onto: null, start: 0, end: 0, arc: SMALL_ARC, low: false, heading: 0, age: 0 };
   }
 
   private jumpDown(way: number): void {
     const to = this.wayDown(way);
     // Hemmed in on every side, she stays up and flaps.
     if (to) this.leave(to, null);
-    else this.flight = { from: this.walker.spot, to: this.walker.spot, onto: this.perch, start: this.level, end: this.level, heading: way, age: 0 };
+    else this.flight = { from: this.walker.spot, to: this.walker.spot, onto: this.perch, start: this.level, end: this.level, arc: this.perch?.facesOut === undefined ? ARC : LOW_ARC, low: this.perch?.facesOut !== undefined, heading: way, age: 0 };
     this.leaning = 0;
   }
 
   private leave(to: Spot, onto: Perch | null): void {
     const { spot } = this.walker;
+    const low = onto?.facesOut !== undefined || this.perch?.facesOut !== undefined;
     this.flight = {
-      from: spot, to, onto, start: this.level, end: onto?.height ?? 0,
+      from: spot, to, onto, start: this.level, end: onto?.height ?? 0, arc: low ? LOW_ARC : ARC, low,
       heading: Math.atan2(to.x - spot.x, to.z - spot.z), age: 0,
     };
     if (this.perch) this.left(this.perch);
@@ -240,7 +253,7 @@ export class Hopper {
     // After a hop on the spot she walks on without a hitch.
     if (!flight.to) return;
     this.perch = flight.onto;
-    this.still = 0;
+    this.still = this.perch?.facesOut === undefined ? 0 : STILL;
     // Up here only the top of the thing is floor.
     this.walker.standOn(this.perch ? topOf(this.perch) : null);
   }

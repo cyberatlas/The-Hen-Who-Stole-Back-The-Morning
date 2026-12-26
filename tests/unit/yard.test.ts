@@ -48,25 +48,25 @@ describe('the yard', () => {
 
   it('can be walked from the coop to the porch, round the woodpile and up to the truck', () => {
     expect(canReach(0, 2)).toBe(true);
-    expect(canReach(-5.9, -17)).toBe(true);
+    expect(canReach(-7.4, -20.6)).toBe(true);
     const [woodX, woodZ] = farm.woodpile.at;
     expect(canReach(woodX, woodZ - 1.3)).toBe(true);
     expect(canReach(woodX, woodZ + 1.3)).toBe(true);
-    expect(canReach(1.9, -11.6)).toBe(true);
+    expect(canReach(2.2, -14.9)).toBe(true);
   });
   it('ends at the fence, and has no way through the house, the truck or the snow beside the coop', () => {
     for (const key of places) {
       const [x, z] = key.split(',').map((n) => Number(n) / 10);
-      expect(x).toBeGreaterThan(-9.5);
-      expect(x).toBeLessThan(8.9);
-      expect(z).toBeGreaterThan(-18.2);
-      if (x > -2) expect(z).toBeGreaterThan(farm.fence.gate.from[1]);
+      expect(x).toBeGreaterThan(farm.fence.runs[0][0][0]);
+      expect(x).toBeLessThan(farm.fence.runs[3][0][0]);
+      expect(z).toBeGreaterThan(-21.8);
+      if (x > -3.4) expect(z).toBeGreaterThan(farm.fence.gate.from[1]);
       // Against the outside of the coop there is only the step.
       if (z > -2.7 && z < -0.3) expect(Math.abs(x)).toBeLessThan(0.3);
     }
     const [x, z] = farm.truck.at;
     expect(canReach(x, z)).toBe(false);
-    expect(canReach(x + 1, z - 3)).toBe(false);
+    expect(canReach(x + 2, z - 3)).toBe(false);
   });
   it('leads her home when she walks straight back a little to either side of the door', () => {
     for (const from of [out(-2.6, -7), out(2.6, -7)]) {

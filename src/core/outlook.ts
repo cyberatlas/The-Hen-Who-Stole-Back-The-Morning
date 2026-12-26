@@ -62,18 +62,28 @@ export class Outlook {
     const { amount } = this;
     if (amount === 0) return usual;
     const fov = Math.max(FOV, MathUtils.radToDeg(2 * Math.atan(HALF_WIDE / aspect)));
-    const target = usual.target.clone().lerp(outside.target, amount);
-    return {
-      // Looking home, the two cameras face each other: go round her, not through her.
-      position: outside.looksHome ? around(usual, outside, target, amount) : usual.position.clone().lerp(outside.position, amount),
-      target,
-      fov: MathUtils.lerp(usual.fov, fov, amount),
-      fog: {
-        near: MathUtils.lerp(usual.fog.near, 9, amount), far: MathUtils.lerp(usual.fog.far, 95, amount),
-        color: usual.fog.color.clone().lerp(HAZE, amount),
-      },
-    };
+    // Looking home, the two cameras face each other: go round her, not through her.
+    if (outside.looksHome) return homeward(usual, outside, fov, amount);
+    return { position: usual.position.clone().lerp(outside.position, amount), ...lens(usual, outside.target, fov, amount) };
   }
+}
+
+/** Part of the way from the usual shot to one that looks at the coop from the yard. */
+export function homeward(usual: Shot, outside: Pick<Shot, 'position' | 'target'>, fov: number, amount: number): Shot {
+  const rest = lens(usual, outside.target, fov, amount);
+  return { position: around(usual, outside, rest.target, amount), ...rest };
+}
+
+/** Everything about a shot but where the camera stands. */
+function lens(usual: Shot, target: Vector3, fov: number, amount: number): Omit<Shot, 'position'> {
+  return {
+    target: usual.target.clone().lerp(target, amount),
+    fov: MathUtils.lerp(usual.fov, fov, amount),
+    fog: {
+      near: MathUtils.lerp(usual.fog.near, 9, amount), far: MathUtils.lerp(usual.fog.far, 95, amount),
+      color: usual.fog.color.clone().lerp(HAZE, amount),
+    },
+  };
 }
 
 /** Part of the way from one shot to another on a curve about what they look at, over the open side of the room. */

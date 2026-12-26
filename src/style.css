@@ -109,6 +109,53 @@ body {
   font-weight: bold;
 }
 
+/* The game's name on its yarn. One em is the height of a letter. */
+.garland {
+  position: fixed;
+  left: 50%;
+  top: max(3vh, env(safe-area-inset-top));
+  margin: 0;
+  font-size: min(7.6vw, 9.2vh);
+  font-weight: normal;
+  line-height: 0;
+  pointer-events: none;
+}
+
+/* Upright, there is a lot of sky to hang it in. */
+@media (max-aspect-ratio: 1) {
+  .garland {
+    top: 9vh;
+  }
+}
+
+.garland i {
+  position: absolute;
+  background-size: 100% 100%;
+  transform-origin: 50% 0.14em;
+}
+
+.garland svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+}
+
+.garland path {
+  fill: none;
+  stroke: #a5443c;
+  stroke-width: 0.035;
+}
+
+/* Until the player has tapped there is nothing to control. */
+.on-title .controls,
+.on-title .corner,
+.on-title .round {
+  visibility: hidden;
+}
+
 /* Asks for the first tap. Fingers go through it, to the game. */
 .invitation,
 .walk-hint {
@@ -124,6 +171,11 @@ body {
   white-space: nowrap;
   text-shadow: 0 1px 3px rgb(15 10 25 / 90%);
   pointer-events: none;
+}
+
+/* Below the coop's door. */
+.on-title .invitation {
+  bottom: 7%;
 }
 
 /* Smaller than the first slip: it says how, not that something waits. */
@@ -158,6 +210,13 @@ body {
 
 .chapter-end[hidden] {
   display: none;
+}
+
+.chapter-end small {
+  display: block;
+  margin-top: 0.5em;
+  font-size: 0.82em;
+  font-style: italic;
 }
 
 .chapter-end strong {

@@ -2,7 +2,9 @@ import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { halo } from '../../light/glow';
 import { palette } from '../../light/palette';
-import { box, card, random, uneven } from '../craft';
+import { box, card, cutBlock, random, uneven, wrapEdges } from '../craft';
+import { stillPaper } from '../../puppet/craft';
+import { buildScarecrow } from '../scarecrow';
 import { blanket, type Blanket, type Line } from './blanket';
 import { contactShadows } from './contact';
 import { cottonSnow, layCotton } from './cotton';
@@ -42,7 +44,7 @@ export class Pile {
       bend: (color: number, outline: THREE.Shape, depth: number, round: number, z = 0) =>
         glue(color, new THREE.ExtrudeGeometry(outline, { depth: depth - round * 2 + 0.001, bevelThickness: round, bevelSize: round, bevelSegments: 3, curveSegments: 14 }), [0, 0, z - depth / 2 + round]),
       cut: (color: number, points: [number, number][], depth: number, at: number[], turned?: number[]) =>
-        glue(color, new THREE.ExtrudeGeometry(new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y))), { depth, bevelEnabled: false }), at, turned),
+        glue(color, sheet(points, depth), at, turned),
     };
   }
 
@@ -60,15 +62,23 @@ export class Pile {
 
 /** A box whose paper grain keeps its size, however big the box is. */
 function cardBox(w: number, h: number, d: number): THREE.BufferGeometry {
-  const shape = new THREE.BoxGeometry(w, h, d);
+  const shape = cutBlock(w, h, d);
   const uv = shape.getAttribute('uv');
   // Four corners to a side: right, left, top, bottom, front, back.
   const sides = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
-  for (let i = 0; i < uv.count; i++) {
+  for (let i = 0; i < 24; i++) {
     const [across, up] = sides[Math.floor(i / 4)];
     uv.setXY(i, uv.getX(i) * Math.max(1, across / 1.5), uv.getY(i) * Math.max(1, up / 1.5));
   }
+  wrapEdges(shape);
   return shape;
+}
+
+/** A shape cut from thick card, with its edges sanded like a block's. */
+function sheet(points: [number, number][], depth: number): THREE.BufferGeometry {
+  const trim = Math.min(0.02, depth * 0.14);
+  const outline = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
+  return new THREE.ExtrudeGeometry(outline, { depth: depth - trim * 2, bevelThickness: trim, bevelSize: trim, bevelOffset: -trim, bevelSegments: 1 }).translate(0, 0, trim);
 }
 
 type Glue = ReturnType<Pile['at']>;
@@ -153,7 +163,7 @@ function truck({ box: piece, rod, cut, bend, snow }: Glue): void {
     for (const x of [-1.42, 1.5]) {
       const arch = new THREE.Shape().absarc(x, 0.42, 0.66, -0.15, Math.PI + 0.15, false).absarc(x, 0.42, 0.5, Math.PI + 0.15, -0.15, true);
       bend(paint, arch, 0.3, 0.05, side * 0.68);
-      rod(palette.shade, 0.24, 0.45, [x, 0.4, side * 0.7], [Math.PI / 2, 0, 0], 28);
+      rod(palette.tyre, 0.24, 0.45, [x, 0.4, side * 0.7], [Math.PI / 2, 0, 0], 28);
       rod(palette.pin, 0.26, 0.2, [x, 0.4, side * 0.71], [Math.PI / 2, 0, 0], 20);
       rod(palette.farRoof, 0.28, 0.07, [x, 0.4, side * 0.72], [Math.PI / 2, 0, 0], 14);
     }
@@ -173,7 +183,7 @@ function truck({ box: piece, rod, cut, bend, snow }: Glue): void {
   cut(palette.farWood, [[1.2, 1.2], [1.28, 1.18], [1.7, 1.85], [1.62, 1.9]], 0.06, [0, 0, 0.2]);
 }
 
-function house({ box: piece, cut, snow }: Glue): void {
+function house({ box: piece, rod, cut, snow }: Glue): void {
   const { wide, deep, porch } = farm.house;
   const tall = 2.9;
   cut(palette.farWall, [[-wide / 2, 0], [wide / 2, 0], [wide / 2, tall], [0, tall + 2.2], [-wide / 2, tall]], deep, [0, 0, -deep]);
@@ -194,7 +204,12 @@ function house({ box: piece, cut, snow }: Glue): void {
   window(0, tall + 0.75);
   window(-1.75, 1.45);
   window(1.75, 1.45);
-  piece(palette.darkWindow, [0.85, 1.7, 0.06], [0, 1.15, 0.05]);
+  // The front door: a frame, two panels and a knob.
+  piece(palette.farRoof, [1.03, 1.8, 0.05], [0, 1.2, 0.03]);
+  piece(palette.nightDoor, [0.85, 1.7, 0.06], [0, 1.15, 0.05]);
+  for (const [y, high] of [[0.76, 0.6], [1.53, 0.68]]) piece(palette.farRoof, [0.6, high, 0.03], [0, y, 0.085]);
+  for (const [y, high] of [[0.76, 0.5], [1.53, 0.58]]) piece(palette.nightDoor, [0.5, high, 0.03], [0, y, 0.095]);
+  rod(palette.pin, 0.07, 0.035, [0.35, 1.12, 0.11], [Math.PI / 2, 0, 0], 10);
   // The porch. Its lamp is in porchLamp.ts.
   piece(palette.farWood, [wide, porch.floor, porch.deep], [0, porch.floor / 2, porch.deep / 2]);
   const { step, postsOut } = porch;
@@ -249,15 +264,6 @@ function elevator({ box: piece, cut, snow }: Glue): void {
   piece(palette.farWood, [0.28, 6.4, 0.28], [-2.5, 4.7, 0.4], [0, 0, -0.38]);
 }
 
-function scarecrow({ rod, box: piece, cut }: Glue): void {
-  rod(palette.farBark, 1.9, 0.05, [0, 0.95, 0], [0, 0, 0.05]);
-  rod(palette.farBark, 1.5, 0.04, [0, 1.35, 0], [0, 0, Math.PI / 2 + 0.1]);
-  cut(palette.farRoof, [[-0.62, 1.42], [0.62, 1.3], [0.6, 1.08], [0.24, 1.12], [0.3, 0.55], [-0.28, 0.5], [-0.22, 1.12], [-0.62, 1.18]], 0.05, [0, 0, 0.05]);
-  piece(palette.straw, [0.3, 0.32, 0.12], [-0.04, 1.68, 0.05], [0, 0, 0.12]);
-  piece(palette.shade, [0.62, 0.06, 0.3], [-0.06, 1.85, 0.05], [0, 0, 0.12]);
-  piece(palette.shade, [0.3, 0.24, 0.2], [-0.08, 1.98, 0.05], [0, 0, 0.12]);
-}
-
 /** Rolled paper: each branch splits into thinner ones. */
 export function tree(pile: Pile, at: FarPlace, height: number, rand: () => number): void {
   const [x, z] = at;
@@ -304,8 +310,8 @@ const spread = (from: number, to: number, count: number) => Array.from({ length:
 function snowfield(): THREE.Mesh {
   const { width } = farm.sky;
   // Fine squares in the yard, where she walks, and wide ones beyond it.
-  const across = [...spread(-width / 2, -12, 24), ...spread(-12, 12, 150), ...spread(12, width / 2, 24), width / 2];
-  const away = [...spread(-76, -20, 40), ...spread(-20, 0, 125), 0];
+  const across = [...spread(-width / 2, -14, 24), ...spread(-14, 14, 170), ...spread(14, width / 2, 24), width / 2];
+  const away = [...spread(-80, -23, 40), ...spread(-23, 0, 140), 0];
   const shape = new THREE.PlaneGeometry(1, 1, across.length - 1, away.length - 1);
   const points = shape.getAttribute('position');
   for (let i = 0; i < points.count; i++) {
@@ -322,20 +328,23 @@ function snowfield(): THREE.Mesh {
   return new THREE.Mesh(shape, cottonSnow());
 }
 
-/** Sugar on the cotton. */
+/** Sugar on the cotton: tiny scraps that each lie their own way and catch their own share of light. */
 function sparkle(rand: () => number): THREE.InstancedMesh {
-  const count = 260;
-  const mesh = new THREE.InstancedMesh(new THREE.CircleGeometry(0.009, 5), new THREE.MeshBasicMaterial({ color: palette.farSnow }), count);
+  const count = 320;
+  const mesh = new THREE.InstancedMesh(new THREE.CircleGeometry(0.0085, 5), new THREE.MeshBasicMaterial(), count);
   const grain = new THREE.Object3D();
+  const [dim, bright, color] = [new THREE.Color(palette.moonBlue), new THREE.Color(palette.farSnow), new THREE.Color()];
   for (let i = 0; i < count; i++) {
     const z = -1.5 - rand() ** 1.5 * 20;
     const x = (rand() - 0.5) * (6 - z * 1.3);
-    grain.position.set(x, snowTop(x, z) + 0.015, z);
-    // Tilted towards the door, or they would be too thin to see.
-    grain.rotation.x = -0.6;
-    grain.scale.setScalar((0.6 + rand() * 0.9) * (1 - z * 0.06));
+    grain.position.set(x, snowTop(x, z) + 0.006, z);
+    // Lying down, tilted towards the door by more or less.
+    grain.rotation.set(-1.5 + rand() * 0.9, (rand() - 0.5) * 0.9, rand() * Math.PI);
+    grain.scale.setScalar(0.6 + rand() * 0.8);
     grain.updateMatrix();
     mesh.setMatrixAt(i, grain.matrix);
+    // Only a few are really bright.
+    mesh.setColorAt(i, color.lerpColors(dim, bright, rand() ** 1.7));
   }
   return mesh;
 }
@@ -386,8 +395,11 @@ function sky(rand: () => number): THREE.Group {
     color.lerpColors(low, high, up ** 0.65).toArray(colors, i * 3);
   }
   shape.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  // Painted paper shows its fibres. The grain darkens it a little, so the paint is mixed that much lighter.
+  const uv = shape.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, points.getX(i) / 22, points.getY(i) / 22);
   // One sheet on each side of the yard, for when the camera looks home.
-  const painted = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
+  const painted = new THREE.MeshBasicMaterial({ color: new THREE.Color().setScalar(1.25), map: stillPaper(), vertexColors: true, fog: false });
   for (const [x, z, turn] of [[0, -distance, 0], [0, distance, Math.PI], [-width / 2, 0, Math.PI / 2], [width / 2, 0, -Math.PI / 2]]) {
     const backdrop = new THREE.Mesh(shape, painted);
     backdrop.position.set(x, height / 2 - 8, z);
@@ -459,9 +471,12 @@ export function buildFarmView(): Farm {
   house(pile.at(farm.house.at, farm.house.turn, farm.house.sunk));
   barn(pile.at(farm.barn.at, farm.barn.turn, 0.35));
   elevator(pile.at(farm.elevator.at, farm.elevator.turn, 0.6));
-  scarecrow(pile.at(farm.scarecrow.at));
   for (const { at, height, seed } of farm.trees) tree(pile, at, height, random(seed));
   group.add(pile.build(), snowfield(), contactShadows(), stubble(rand), sparkle(rand), step(rand), sky(rand));
+  const scarecrow = buildScarecrow(2);
+  const [strawX, strawZ] = farm.scarecrow.at;
+  scarecrow.position.set(strawX, snowHeight(strawX, strawZ), strawZ);
+  group.add(scarecrow);
   const spill = doorlight();
   group.add(spill);
 

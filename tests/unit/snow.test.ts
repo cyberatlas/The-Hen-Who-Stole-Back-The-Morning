@@ -38,6 +38,6 @@ describe('the drifts', () => {
     for (let d = 0; d < 1.5; d += 0.05) expect(Math.abs(snowTop(x, z + d) - snowTop(x, z + d + 0.05))).toBeLessThan(0.08);
   });
   it('carry her feet, so she never wades through them', () => {
-    for (const [x, z] of [[0.2, -16.6], [-3, -5], [4, -5.2]]) expect(footing({ x, z })).toBeCloseTo(snowTop(x, z) - 0.02);
+    for (const [x, z] of [[0.2, -20.2], [-3, -5], [4, -5.2]]) expect(footing({ x, z })).toBeCloseTo(snowTop(x, z) - 0.02);
   });
 });

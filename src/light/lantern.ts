@@ -79,6 +79,9 @@ export function buildLantern(hook: { position: [number, number, number]; turn: n
   return { group, glow, flame: new Flame(light, 2.6, haze), prop };
 }
 
+/** A spot on the wire handle, on its right shoulder. */
+const HANDLE_KNOT = new THREE.Vector3(0.079, 0.435, 0);
+
 /** A paper tag tied to the handle with yarn: a cut-out hen's head, so it is plainly meant for a hen. */
 function luggageTag(): THREE.Group {
   const tag = new THREE.Group();
@@ -92,12 +95,19 @@ function luggageTag(): THREE.Group {
   cut([[-0.04, -0.17], [0.03, -0.17], [0.022, -0.11], [0.028, -0.085], [0.01, -0.06], [-0.016, -0.062], [-0.028, -0.09]], palette.russet, 0.005);
   cut([[0.024, -0.1], [0.056, -0.092], [0.024, -0.08]], palette.pin, 0.006);
   cut([[-0.024, -0.066], [-0.026, -0.04], [-0.012, -0.05], [-0.002, -0.034], [0.006, -0.05], [0.016, -0.042], [0.01, -0.062]], palette.yarn, 0.006);
-  const yarn = rod(0.12, 0.007, card(palette.yarn));
-  yarn.position.set(-0.04, 0.035, -0.015);
-  yarn.rotation.z = 0.85;
-  tag.add(yarn);
   // Clear of the roof, and turned a little towards whoever is looking.
   tag.position.set(0.185, 0.36, 0.045);
   tag.rotation.set(0, 0.25, -0.08);
+  tag.updateMatrix();
+  // The yarn runs from the top of the tag to the wire, and is knotted round it.
+  const red = card(palette.yarn);
+  const [hole, wire] = [new THREE.Vector3(0, -0.015, 0.004), HANDLE_KNOT.clone().applyMatrix4(tag.matrix.clone().invert())];
+  const way = wire.clone().sub(hole);
+  const yarn = rod(way.length(), 0.007, red);
+  yarn.position.copy(hole).addScaledVector(way, 0.5);
+  yarn.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.normalize());
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), red);
+  knot.position.copy(wire);
+  tag.add(yarn, knot);
   return tag;
 }

@@ -100,7 +100,7 @@ export function yardSolids(): Solid[] {
     { kind: 'turned', ...spot(truck.at), halfWidth: truck.halfWidth, halfDepth: truck.halfDepth, turn: truck.turn },
     { kind: 'box', minX: truckDrift.x[0], maxX: truckDrift.x[1], minZ: truckDrift.z[0], maxZ: truckDrift.z[1] },
     // The fence and its gate, up to the house.
-    { kind: 'box', minX: -3.1, maxX: 12, minZ: back - 4, maxZ: back + 0.1 },
+    { kind: 'box', minX: fence.runs[1][0][0] - 0.4, maxX: fence.runs[3][0][0] + 3, minZ: back - 4, maxZ: back + 0.1 },
     onHouse([-wide / 2, wide / 2], [-deep, 0.1]),
     // The porch is open only where the steps are.
     onHouse([-wide / 2 - 4, -opening], [porch.postsOut - 0.05, porch.deep]),

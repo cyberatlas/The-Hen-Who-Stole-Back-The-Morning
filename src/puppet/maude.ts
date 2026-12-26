@@ -3,7 +3,7 @@ import {
   cutout, featherGeometry, featherPaper, felt, foldedCard, Form, paper, pin, seeded, shingle, solid, wire,
   type Random,
 } from './craft';
-import { henColors, type MaudeDesign } from './designs';
+import { henColors, type HenColors, type MaudeDesign } from './designs';
 
 /** Every place two pieces are pinned together. Turning a joint moves the piece rigidly. */
 export const jointNames = [
@@ -31,7 +31,7 @@ function tint(from: number, to: number, amount: number, rand: Random): THREE.Col
   return color.offsetHSL((rand() - 0.5) * 0.012, 0, (rand() - 0.5) * 0.05);
 }
 
-/** Builds one hen. She faces +z, stands on y = 0 and holds a neutral pose. */
+/** Builds one hen, Maude or an Auntie. She faces +z, stands on y = 0 and holds a neutral pose. */
 export function buildMaude(design: MaudeDesign): Puppet {
   const rand = seeded(41);
   const root = new THREE.Group();
@@ -79,32 +79,38 @@ export function buildMaudeForRoom(design: MaudeDesign): Puppet {
 type MakeJoint = (name: JointName, parent: THREE.Object3D, x: number, y: number, z: number) => THREE.Object3D;
 
 function addBody(design: MaudeDesign, body: THREE.Object3D, rand: Random): void {
+  const colors = design.colors ?? henColors;
   const form = new Form(design.body);
   // Chestnut above, paler underneath, as on the real hen.
   const shade = (_along: number, around: number, r: Random) =>
-    tint(henColors.chestnut, henColors.belly, (0.25 - Math.cos(around)) * 0.8, r);
+    speckled(colors, tint(colors.chestnut, colors.belly, (0.25 - Math.cos(around)) * 0.8, r), r);
 
   if (design.skin === 'feathers') {
-    body.add(form.mesh(felt(henColors.chestnut), rand));
-    body.add(shingle(form, { ...design.feather, along: [0.03, 0.95], around: [0, Math.PI * 2], lift: 0.1, color: shade }, rand));
+    body.add(form.mesh(felt(colors.chestnut), rand));
+    body.add(shingle(form, { ...design.feather, along: [0.03, design.chest ?? 0.95], around: [0, Math.PI * 2], lift: 0.1, color: shade }, rand));
   } else if (design.skin === 'card') {
-    body.add(form.mesh(foldedCard(henColors.chestnut), rand, { segments: 7, sides: 9, wobble: 0.012 }));
+    body.add(form.mesh(foldedCard(colors.chestnut), rand, { segments: 7, sides: 9, wobble: 0.012 }));
     // A bib of feathers down the chest, so the folds do not look unfinished.
     body.add(shingle(form, {
       ...design.feather, along: [0.62, 0.95], around: [Math.PI * 0.62, Math.PI * 1.38], lift: 0.12,
-      color: (_t, _a, r) => tint(henColors.chestnut, henColors.neck, 0.3 + r() * 0.3, r),
+      color: (_t, _a, r) => tint(colors.chestnut, colors.neck, 0.3 + r() * 0.3, r),
     }, rand));
   } else {
-    body.add(form.mesh(felt(henColors.chestnut), rand, { wobble: 0.009 }));
-    body.add(stitches(form, 0.98, 34), stitches(form, Math.PI * 2 - 0.98, 34));
+    body.add(form.mesh(felt(colors.chestnut), rand, { wobble: 0.009 }));
+    body.add(stitches(form, 0.98, 34, colors), stitches(form, Math.PI * 2 - 0.98, 34, colors));
     // Loose fluff at the back end.
     body.add(shingle(form, { ...design.feather, along: [0.03, 0.2], around: [0, Math.PI * 2], lift: 0.3, color: shade }, rand));
   }
 }
 
+/** Every so often a feather of the speckle's colour instead. */
+function speckled({ speckle }: HenColors, usual: THREE.Color, rand: Random): THREE.Color {
+  return speckle && rand() < speckle.share ? new THREE.Color(speckle.color) : usual;
+}
+
 /** Hand stitches across a seam that runs the length of a form. */
-function stitches(form: Form, around: number, count: number): THREE.InstancedMesh {
-  const mesh = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.008, 0.05, 2, 6), paper(henColors.thread), count);
+function stitches(form: Form, around: number, count: number, colors: HenColors): THREE.InstancedMesh {
+  const mesh = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.008, 0.05, 2, 6), paper(colors.thread), count);
   const up = new THREE.Vector3(0, 1, 0);
   for (let i = 0; i < count; i++) {
     const { position, normal, back } = form.surface(0.08 + (0.86 * i) / count, around);
@@ -118,8 +124,9 @@ function stitches(form: Form, around: number, count: number): THREE.InstancedMes
 }
 
 function addNeck(design: MaudeDesign, neck: THREE.Object3D, rand: Random): void {
+  const colors = design.colors ?? henColors;
   const form = new Form(design.neck.slices, 12);
-  neck.add(form.mesh(felt(henColors.neck), rand));
+  neck.add(form.mesh(felt(colors.neck), rand));
   const { length, width } = design.feather;
   neck.add(shingle(form, {
     // Neck feathers are long and narrow.
@@ -128,11 +135,12 @@ function addNeck(design: MaudeDesign, neck: THREE.Object3D, rand: Random): void 
     along: [design.neck.ruff ? 0.12 : 0.05, 0.84],
     around: [0, Math.PI * 2],
     lift: design.neck.ruff ? 0.56 : 0.1,
-    color: (along, _around, r) => tint(henColors.chestnut, henColors.neck, 0.45 + along, r),
+    color: (along, _around, r) => speckled(colors, tint(colors.chestnut, colors.neck, 0.45 + along, r), r),
   }, rand));
 }
 
 function addHead(design: MaudeDesign, head: THREE.Object3D, joint: MakeJoint, rand: Random): THREE.Object3D[] {
+  const colors = design.colors ?? henColors;
   const shutEyes: THREE.Object3D[] = [];
   const { eye, beak, lids } = design;
   const skull = new Form([
@@ -141,9 +149,9 @@ function addHead(design: MaudeDesign, head: THREE.Object3D, joint: MakeJoint, ra
     { z: 0.05, y: 0.015, w: 0.115, h: 0.12 },
     { z: 0.14, y: -0.01, w: 0.07, h: 0.075 },
   ], 4);
-  head.add(skull.mesh(felt(henColors.neck), rand, { wobble: 0.003 }));
+  head.add(skull.mesh(felt(colors.neck), rand, { wobble: 0.003 }));
 
-  const red = felt(henColors.red);
+  const red = felt(colors.red);
   const comb = joint('comb', head, 0, 0.115, 0.005);
   comb.rotation.set(0, design.comb.twist, design.comb.lean);
   comb.add(cutout(design.comb.points, 0.045, red));
@@ -159,9 +167,9 @@ function addHead(design: MaudeDesign, head: THREE.Object3D, joint: MakeJoint, ra
     const cheek = solid(new THREE.SphereGeometry(r * 1.5, 20, 14), red);
     cheek.scale.set(1, 1.12, 0.62);
     cheek.position.set(0, -r * 0.22, -r * 0.62);
-    const white = disc(r, 0.012, paper(henColors.eye));
+    const white = disc(r, 0.012, paper(colors.eye));
     white.position.z = r * 0.3;
-    const pupil = disc(r * eye.pupil, 0.008, paper(henColors.pupil));
+    const pupil = disc(r * eye.pupil, 0.008, paper(colors.pupil));
     // "Forward" on the card is toward the beak, which is a different way on each side.
     pupil.position.set(-side * r * eye.look[0], r * eye.look[1], r * 0.3 + 0.01);
     const glint = disc(r * 0.13, 0.004, paper(0xffffff));
@@ -170,21 +178,21 @@ function addHead(design: MaudeDesign, head: THREE.Object3D, joint: MakeJoint, ra
 
     const lid = joint(side === RIGHT ? 'lidRight' : 'lidLeft', face, 0, 0, r * 0.3 + 0.017);
     lid.rotation.z = lids[i].scowl * side;
-    lid.add(lidCard(r * 1.12, lids[i].cover));
-    const shut = lidCard(r * 1.1, 0.92);
+    lid.add(lidCard(r * 1.12, lids[i].cover, colors.neck));
+    const shut = lidCard(r * 1.1, 0.92, colors.neck);
     shut.position.z = -0.004;
     shut.visible = false;
     lid.add(shut);
     shutEyes.push(shut);
   }
 
-  const horn = foldedCard(henColors.beak);
+  const horn = foldedCard(colors.beak);
   const upper = beakHalf(beak.length, beak.width, horn);
   upper.position.set(0, -0.012, 0.13);
   upper.rotation.x = beak.droop;
   const jaw = joint('jaw', head, 0, -0.03, 0.12);
   jaw.rotation.x = beak.droop + 0.16;
-  const lower = beakHalf(beak.length * 0.72, beak.width * 0.78, foldedCard(henColors.beakTip));
+  const lower = beakHalf(beak.length * 0.72, beak.width * 0.78, foldedCard(colors.beakTip));
   lower.scale.y = 0.5;
   jaw.add(lower);
   head.add(upper);
@@ -206,13 +214,13 @@ function disc(radius: number, thickness: number, material: THREE.Material): THRE
 }
 
 /** The top part of a circle, cut straight across. A straight edge is what makes her look stubborn. */
-function lidCard(radius: number, cover: number): THREE.Mesh {
+function lidCard(radius: number, cover: number, color: number): THREE.Mesh {
   const start = Math.asin(1 - 2 * cover);
   const shape = new THREE.Shape();
   shape.absarc(0, 0, radius, start, Math.PI - start, false);
   shape.closePath();
   const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.012, bevelEnabled: false, curveSegments: 20 });
-  return solid(geometry, felt(henColors.neck));
+  return solid(geometry, felt(color));
 }
 
 /** A folded paper cone, wide end at the origin, pointing along +z. */
@@ -225,6 +233,7 @@ function beakHalf(length: number, width: number, material: THREE.Material): THRE
 }
 
 function addWing(design: MaudeDesign, wing: THREE.Object3D, side: Side, rand: Random): void {
+  const colors = design.colors ?? henColors;
   const { length, height, droop, splay } = design.wing;
   wing.rotation.set(-droop, splay * side, 0);
   // Slices run from the wing tip forward to the shoulder.
@@ -234,7 +243,7 @@ function addWing(design: MaudeDesign, wing: THREE.Object3D, side: Side, rand: Ra
     { z: -length * 0.15, y: -0.04, w: 0.055, h: height },
     { z: length * 0.12, y: 0, w: 0.04, h: height * 0.7 },
   ], 4);
-  wing.add(form.mesh(design.skin === 'card' ? foldedCard(henColors.chestnut) : felt(henColors.chestnut), rand, { segments: 12, sides: 14, wobble: 0.002 }));
+  wing.add(form.mesh(design.skin === 'card' ? foldedCard(colors.chestnut) : felt(colors.chestnut), rand, { segments: 12, sides: 14, wobble: 0.002 }));
   const outer: [number, number] = side === RIGHT ? [0.12, Math.PI - 0.12] : [Math.PI + 0.12, Math.PI * 2 - 0.12];
 
   // The long feathers keep clear of the wing's thin edge, where they would stick up.
@@ -242,15 +251,24 @@ function addWing(design: MaudeDesign, wing: THREE.Object3D, side: Side, rand: Ra
   // Long flight feathers at the back edge, then shorter rows over them.
   const flight = shingle(form, {
     length: length * 0.42, width: height * 0.42, along: [0.14, 0.42], around: inset, lift: 0.02,
-    color: (_t, _a, r) => tint(henColors.chestnut, henColors.belly, 0.3 + r() * 0.4, r),
+    color: (_t, _a, r) => tint(colors.chestnut, colors.belly, 0.3 + r() * 0.4, r),
   }, rand);
   const coverts = shingle(form, {
     length: length * 0.2, width: height * 0.44, along: [0.34, 0.95], around: outer, lift: 0.05,
-    color: (_t, _a, r) => (r() < 0.07 ? new THREE.Color(henColors.white) : tint(henColors.chestnut, henColors.neck, 0.25 + r() * 0.35, r)),
+    color: (_t, _a, r) => (r() < 0.07 ? new THREE.Color(colors.white) : speckled(colors, tint(colors.chestnut, colors.neck, 0.25 + r() * 0.35, r), r)),
   }, rand);
   wing.add(flight, coverts);
 
-  // Her one white streak, low on the wing.
+  // Maude's one white streak, low on the wing. Nobody else has it.
+  if (!design.colors) wing.add(whiteStreak(form, side, length));
+
+  const head = pin(0.026);
+  const shoulder = form.surface(0.86, side * Math.PI * 0.5);
+  head.position.copy(shoulder.position).addScaledVector(shoulder.normal, 0.022);
+  wing.add(head);
+}
+
+function whiteStreak(form: Form, side: Side, length: number): THREE.Mesh {
   const streak = new THREE.Mesh(featherGeometry(), featherPaper());
   streak.material.color.set(henColors.white);
   const spot = form.surface(0.6, side * Math.PI * 0.74);
@@ -260,27 +278,23 @@ function addWing(design: MaudeDesign, wing: THREE.Object3D, side: Side, rand: Ra
     .makeBasis(across.multiplyScalar(0.05), spot.back.clone().addScaledVector(spot.normal, 0.05).multiplyScalar(length * 0.38), spot.normal.clone().multiplyScalar(0.05))
     .setPosition(spot.position.addScaledVector(spot.normal, 0.036));
   streak.castShadow = streak.receiveShadow = true;
-  wing.add(streak);
-
-  const head = pin(0.026);
-  const shoulder = form.surface(0.86, side * Math.PI * 0.5);
-  head.position.copy(shoulder.position).addScaledVector(shoulder.normal, 0.022);
-  wing.add(head);
+  return streak;
 }
 
 function addTail(design: MaudeDesign, tail: THREE.Object3D, rand: Random): void {
+  const colors = design.colors ?? henColors;
   const { count, length, width, raise, fan } = design.tail;
   const material = featherPaper();
   // The feather is tinted through its own colours, so that only the tip is pale.
-  const geometry = featherGeometry({ color: new THREE.Color(henColors.tailTip), from: 0.72 });
-  const colors = geometry.getAttribute('color');
-  const chestnut = new THREE.Color(henColors.chestnut);
-  const pale = new THREE.Color(henColors.tailTip);
-  for (let i = 0; i < colors.count; i++) {
+  const geometry = featherGeometry({ color: new THREE.Color(colors.tailTip), from: 0.72 });
+  const tints = geometry.getAttribute('color');
+  const chestnut = new THREE.Color(colors.chestnut);
+  const pale = new THREE.Color(colors.tailTip);
+  for (let i = 0; i < tints.count; i++) {
     const s = geometry.getAttribute('position').getY(i);
     const mix = new THREE.Color().copy(chestnut).lerp(pale, THREE.MathUtils.smoothstep(s, 0.7, 0.9));
     const shade = i % 5 === 2 ? 0.75 : 1;
-    colors.setXYZ(i, mix.r * shade, mix.g * shade, mix.b * shade);
+    tints.setXYZ(i, mix.r * shade, mix.g * shade, mix.b * shade);
   }
   // Two leaning stacks, like a tent, which is how a hen really holds her tail.
   for (const side of [RIGHT, LEFT] as const) {
@@ -305,6 +319,7 @@ function addTail(design: MaudeDesign, tail: THREE.Object3D, rand: Random): void 
 }
 
 function addLeg(design: MaudeDesign, root: THREE.Object3D, side: Side, joint: MakeJoint, rand: Random): void {
+  const colors = design.colors ?? henColors;
   const { at: [x, y, z], thigh, foot: size, toesOut } = design.leg;
   const right = side === RIGHT;
   const hip = joint(right ? 'hipRight' : 'hipLeft', root, x * side, y, z);
@@ -313,9 +328,9 @@ function addLeg(design: MaudeDesign, root: THREE.Object3D, side: Side, joint: Ma
     { z: 0, y: -thigh * 0.4, w: 0.085, h: 0.09 },
     { z: 0, y: 0.08, w: 0.11, h: 0.12 },
   ], 6);
-  hip.add(drumstick.mesh(felt(henColors.belly), rand, { segments: 10, sides: 14 }));
+  hip.add(drumstick.mesh(felt(colors.belly), rand, { segments: 10, sides: 14 }));
 
-  const legWire = paper(henColors.leg);
+  const legWire = paper(colors.leg);
   const ankle = joint(right ? 'ankleRight' : 'ankleLeft', hip, 0, -thigh, -0.01);
   const shank = y - thigh - 0.026;
   const radius = 0.024;
@@ -330,7 +345,7 @@ function addLeg(design: MaudeDesign, root: THREE.Object3D, side: Side, joint: Ma
 
   const foot = joint(right ? 'footRight' : 'footLeft', ankle, 0, -shank, 0.01);
   foot.rotation.y = toesOut * side;
-  const claw = paper(henColors.beakTip);
+  const claw = paper(colors.beakTip);
   for (const [angle, reach] of [[-0.55, 0.15], [0, 0.18], [0.55, 0.15], [Math.PI, 0.09]] as const) {
     const out = new THREE.Vector3(Math.sin(angle), 0, Math.cos(angle));
     const knuckle = out.clone().multiplyScalar(reach * 0.5 * size).setY(0.012);

@@ -14,6 +14,7 @@ import { frameSeconds } from './core/loop';
 import { readParams } from './core/params';
 import { keepPageStill } from './core/still';
 import { Cue } from './core/cue';
+import { Digging, EARTH } from './core/digging';
 import { Garland } from './core/garland';
 import { Invitation } from './core/opening';
 import { onTap } from './core/tap';
@@ -48,7 +49,11 @@ import { layout } from './rooms/coop/layout';
 import { buildRoom } from './rooms/coop/room';
 import { CoopOutside } from './rooms/yard/coopOutside';
 import { Crossing } from './rooms/stubble/crossing';
+import { DugSnow } from './rooms/digging/dugSnow';
+import { FINDS, Finds, type FindName } from './rooms/digging/finds';
+import { Spray } from './rooms/digging/spray';
 import { surfaceAt } from './rooms/surface';
+import { isLoose, snowTop } from './rooms/yard/ground';
 import { coopTrifles, yardTrifles } from './rooms/trifles';
 import { errand, farm } from './rooms/yard/layout';
 import { Tracks } from './rooms/yard/tracks';
@@ -136,6 +141,17 @@ async function start(): Promise<void> {
   room.scene.add(yard.group);
   // Everything else answers a peck as well, if only with a tap.
   toPeck.push(...yardTrifles(doorway, yard.oddments.solids));
+  // Holding Peck digs. What is under the snow, and what flies out of it, are three separate things.
+  const inYard = ({ x, z }: Spot): Spot => ({ x: x - doorway.x, z: z - doorway.z });
+  const digging = new Digging(ground, (spot) => surfaceAt(spot) === 'snow' && isLoose(inYard(spot)));
+  ground.dug = (spot) => digging.standing(spot);
+  const dugSnow = new DugSnow(room.farm.snow, digging, doorway, (spot) => snowTop(spot.x - doorway.x, spot.z - doorway.z));
+  room.farm.group.add(dugSnow.earth);
+  const spray = new Spray(floorAt);
+  const finds = new Finds(ground, floorAt, (name) => foley.play(FINDS.find((one) => one.name === name)!.noise));
+  room.scene.add(spray.group, finds.group);
+  /** What she has dug up in this very moment. */
+  let found: FindName | null = null;
   const wobbles = { ...room.wobbles, ...yard.oddments.wobbles };
   /** What she has pecked at in this very moment, for whoever has something to say about it. */
   let pecked: string | null = null;
@@ -146,20 +162,26 @@ async function start(): Promise<void> {
   };
   const trifles = toPeck.map((one) => new Trifle(one, knockOn));
   // The way under the gate, once the prints have led there. She needs her light on the other side.
+  // The first time she has to dig it. After that a peck is enough.
   const { from: gateLeft, to: gateRight } = farm.fence.gate;
+  const underGate: Spot = { x: doorway.x + (gateLeft[0] + gateRight[0]) / 2, z: doorway.z + gateLeft[1] };
+  const mayLeave = () => yard.atTheGate && maude.holding === room.lantern.prop.name;
+  // Wick may still be up in his sock. Then the book says it.
+  const goUnder = () => goingUnder.start(yard.wick.state === 'free' ? null : { lines: ['Under the gate she went,', 'light first.'] });
+  digging.add({ name: 'gate', spot: underGate, reach: 1.6, radius: 0.95, depth: 0.3, kicks: 9, open: mayLeave, dug: () => goUnder() });
   const gate: Fixture = {
-    spot: { x: doorway.x + (gateLeft[0] + gateRight[0]) / 2, z: doorway.z + gateLeft[1] },
+    spot: underGate,
     gripHeight: 0.3,
     reach: 1.6,
-    answers: (holding) => yard.atTheGate && holding === room.lantern.prop,
+    answers: () => digging.isDug('gate') && mayLeave(),
     peck: () => {
-      // Wick may still be up in his sock. Then the book says it.
-      goingUnder.start(yard.wick.state === 'free' ? null : { lines: ['Under the gate she went,', 'light first.'] });
+      goUnder();
       return false;
     },
   };
-  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop, ...yard.props], [latch, aunties, ...yard.fixtures, reginald, gate, ...trifles], ({ name }) => wobbles[name]?.rock());
+  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop, ...yard.props], [latch, aunties, ...yard.fixtures, reginald, gate, ...finds.fixtures, ...trifles], ({ name }) => wobbles[name]?.rock());
   room.scene.add(maude.puppet.root, maude.bounce);
+  maude.digsAt = (from) => digging.placeNear(from)?.spot ?? null;
   const warmth = new Warmth();
   const puff = new Puff(maude.puppet);
   const rescue = new Rescue(document.body, () => {
@@ -169,7 +191,7 @@ async function start(): Promise<void> {
     if (room.lantern.prop.left) maude.bring(room.lantern.prop);
     warmth.value = 1;
   });
-  const peckButton = new RoundButton(document.body, 'Peck', () => input.peck());
+  const peckButton = new RoundButton(document.body, 'Peck', () => input.pressPeck(true), () => input.pressPeck(false));
   const hopButton = new RoundButton(document.body, 'Hop', () => input.hop());
   const beckon = new Beckon(document.body, room.lantern);
   const clonk = new NoiseCard(document.body, 'clonk');
@@ -349,6 +371,22 @@ async function start(): Promise<void> {
     if (surface === 'snow') for (const { at, which } of places) tracks.press(at, heading, which);
   }
 
+  /** Her foot has swept behind her: something flies, and out in the snow there is less of it. */
+  function dig(): void {
+    found = null;
+    const kick = maude.takeKick();
+    if (kick) {
+      const surface = surfaceAt(kick.spot);
+      const scratched = surface === 'snow' ? digging.scratch(kick.spot, kick.heading, maude.motion.spot) : null;
+      const bare = digging.shape(kick.spot) < -EARTH;
+      if (scratched) tracks.sweep(scratched.hollow.spot, scratched.hollow.radius);
+      if (surface === 'snow' || surface === 'straw') spray.throw(kick, surface === 'straw' ? 'straw' : bare && !scratched ? 'earth' : 'snow');
+      foley.play(surface === 'straw' ? 'straw' : surface !== 'snow' ? 'scratchBoards' : bare ? 'scratchEarth' : 'scratchSnow');
+      if (scratched?.finished && !scratched.hollow.place) found = finds.turnUp(kick);
+      dugSnow.update();
+    }
+  }
+
   /** The small noises that go with what has just happened. */
   function makeNoises(): void {
     foley.practise();
@@ -395,7 +433,11 @@ async function start(): Promise<void> {
     const push = steer.read(stick, up);
     for (const trifle of trifles) trifle.update(maude.motion.spot);
     pecked = null;
-    maude.update(push, step, peck && !still, hop && !still);
+    maude.update(push, step, peck && !still, hop && !still, input.peckHeld && !still);
+    dig();
+    digging.update(step);
+    spray.update(step);
+    finds.update(step);
     makeNoises();
     if (title && !title.shot.over) {
       invitation?.update();
@@ -422,7 +464,7 @@ async function start(): Promise<void> {
     if (doorShut && latch.opened) outlook.reveal();
     doorShut = !latch.opened;
     room.farm.openDoor(latch.gap);
-    yard.update({ maude: maude.motion.spot, heading: maude.motion.heading, holding: maude.holding, lantern: room.lantern.prop, pecked, seat: sitting ? on : null, away: rescue.busy }, step, params.test ? 1 : flicker(seconds * 1.1 + 80));
+    yard.update({ maude: maude.motion.spot, heading: maude.motion.heading, holding: maude.holding, lantern: room.lantern.prop, pecked, found, seat: sitting ? on : null, away: rescue.busy }, step, params.test ? 1 : flicker(seconds * 1.1 + 80));
     if (!rescue.busy) warmth.update(yard.air, step);
     if (warmth.frozen && !between()) rescue.start(!lanternIn ? null : room.lantern.prop.left ? 'left' : 'hanging');
     rescue.update(step);
@@ -437,7 +479,7 @@ async function start(): Promise<void> {
     frost.update(warmth.chill);
     if (yard.lamp.lit) glance.start();
     glance.update(step);
-    chapterEnd.update(yard.atTheGate && !between(), maude.holding === 'lantern', step);
+    chapterEnd.update(yard.atTheGate && !between(), maude.holding !== 'lantern' ? 'dark' : digging.isDug('gate') ? 'open' : 'buried', step);
     outlook.update(maude.motion.spot, step, trail.looksHome);
     // Held upright, the picture is too narrow to have the cat on the truck in it by itself.
     const cat = camera.aspect < 1 ? yard.soot.view(maude.motion.spot, trail.turn) : null;
@@ -516,6 +558,7 @@ async function start(): Promise<void> {
         lantern: { x: lantern.x, y: lantern.y, z: lantern.z, intensity: room.lantern.flame.light.intensity },
         maude: maude.state(),
         footprints: tracks.count,
+        digging: { hollows: digging.hollows.length, down: -digging.standing(maude.motion.spot), found: finds.found, flying: spray.count },
         title: title?.shot.amount ?? 0,
         looksHome: trail.looksHome,
         steps: { style: steps.style.id, heard: steps.heard, landings: steps.landings, last: steps.last },

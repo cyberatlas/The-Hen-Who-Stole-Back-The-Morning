@@ -5,7 +5,7 @@ import { followWay } from './way';
 export class RoundButton {
   private readonly button = document.createElement('button');
 
-  constructor(parent: HTMLElement, name: 'Peck' | 'Hop', press: () => void) {
+  constructor(parent: HTMLElement, name: 'Peck' | 'Hop', press: () => void, letGo: () => void = () => {}) {
     this.button.type = 'button';
     this.button.className = `round ${name.toLowerCase()}`;
     this.button.append(name);
@@ -17,12 +17,22 @@ export class RoundButton {
     this.button.addEventListener('pointerdown', (event) => {
       event.preventDefault();
       press();
+      // The thumb may slide off the paper before it comes up.
+      const { pointerId } = event;
+      const up = (end: PointerEvent): void => {
+        if (end.pointerId !== pointerId) return;
+        for (const name of ['pointerup', 'pointercancel'] as const) window.removeEventListener(name, up);
+        letGo();
+      };
+      for (const name of ['pointerup', 'pointercancel'] as const) window.addEventListener(name, up);
     });
     // Keeps Safari from taking quick pecks, or a peck while walking, for a zoom.
     this.button.addEventListener('touchstart', (event) => event.preventDefault(), { passive: false });
     // A press from a screen reader or a focused button comes without a pointer.
     this.button.addEventListener('click', (event) => {
-      if (event.detail === 0) press();
+      if (event.detail !== 0) return;
+      press();
+      letGo();
     });
   }
 

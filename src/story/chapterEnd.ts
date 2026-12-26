@@ -1,5 +1,12 @@
 import { paperBehind } from '../core/paper';
 
+/** The way on: she has no light with her, the snow is still in the way, or she has been under before. */
+const HINTS = {
+  dark: 'It’s dark out there. She’ll want her lantern.',
+  buried: 'It’s only snow under the gate. Hold Peck to scratch.',
+  open: 'There’s room under the gate. Try a peck.',
+};
+
 /** Seconds at the gate before it shows. */
 const AFTER = 0.8;
 
@@ -26,15 +33,9 @@ export class ChapterEnd {
     return !this.slip.hidden;
   }
 
-  /** The way on is a peck at the gate, with her lantern. */
-  private say(withLantern: boolean): void {
-    const hint = withLantern ? 'There’s room under the gate. Try a peck.' : 'It’s dark out there. She’ll want her lantern.';
-    if (this.next.textContent !== hint) this.next.textContent = hint;
-  }
-
   /** It folds itself away when she leaves the gate, and is there again when she comes back. */
-  update(atTheGate: boolean, withLantern: boolean, seconds: number): void {
-    this.say(withLantern);
+  update(atTheGate: boolean, way: keyof typeof HINTS, seconds: number): void {
+    if (this.next.textContent !== HINTS[way]) this.next.textContent = HINTS[way];
     this.waited = atTheGate ? this.waited + seconds : 0;
     this.slip.hidden = this.waited < AFTER;
   }

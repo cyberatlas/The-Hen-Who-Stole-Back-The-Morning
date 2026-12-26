@@ -3,7 +3,7 @@ import type { Ground, Spot } from '../../core/collide';
 import { halo } from '../../light/glow';
 import { palette } from '../../light/palette';
 import { card } from '../craft';
-import { snowTop } from './ground';
+import { LIES_OVER, snowTop } from './ground';
 import { errand } from './layout';
 
 /** The hens' water stands on a little heater so it won't freeze. It is the first warm spot in the yard. */
@@ -68,7 +68,7 @@ function warmPool([x, z]: [number, number], radius: number): THREE.Mesh<THREE.Bu
     const [px, pz] = [x + points.getX(i), z - points.getY(i)];
     // The rim can come out a hair beyond the radius. Without the floor below, that is no number at all, and an iPad paints it black.
     const away = Math.hypot(points.getX(i), points.getY(i)) / radius;
-    points.setXYZ(i, px, snowTop(px, pz) + 0.022, pz);
+    points.setXYZ(i, px, snowTop(px, pz) + LIES_OVER, pz);
     colors.set([warm.r, warm.g, warm.b, Math.max(0, 1 - away) ** 1.7], i * 4);
   }
   shape.setAttribute('color', new THREE.BufferAttribute(colors, 4));

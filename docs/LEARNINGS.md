@@ -134,6 +134,9 @@ What worked, what didn't, and prompts worth reusing.
 - Build an open wing hanging from a body that stands upright. Tip the body forward and the same wing is flying; leave it upright and it is braking or pouncing.
 - Compare looks doing what the character will do, in the light it will be met in. Three Owls that only sat under a lamp would have been a choice about hats.
 - Count a new puppet's triangles before calling it done. The Owl's hundreds of small feathers needed only half as many folds as Maude's, and nobody can see the difference.
+- The camera out of doors stands behind her, so whatever flies out behind her flies out of the picture. What the player should notice has to land beside her.
+- Dig by pushing the snow's own points down, with a scrap of brown felt lying ready underneath. Where the snow sinks below the felt, the edge of the hole draws itself.
+- One button can do two things if the first is never late. A tap on Peck still acts at once; only putting something down waits for the button to come up.
 
 ## Prompts: before and after
 

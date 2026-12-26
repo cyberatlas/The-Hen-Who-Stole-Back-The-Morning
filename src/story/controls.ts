@@ -28,8 +28,8 @@ export const CONTROLS: Control[] = [
   },
   {
     action: 'Peck: pick up, put down, talk, use',
-    keyboard: { words: 'E or Enter', picture: { kind: 'keys', groups: [['E'], ['Enter']] } },
-    touch: { words: 'The round Peck button', picture: { kind: 'button', name: 'peck' } },
+    keyboard: { words: 'E or Enter. Hold to scratch', picture: { kind: 'keys', groups: [['E'], ['Enter']] } },
+    touch: { words: 'The round Peck button. Hold to scratch', picture: { kind: 'button', name: 'peck' } },
   },
   {
     action: 'Hop onto low things',

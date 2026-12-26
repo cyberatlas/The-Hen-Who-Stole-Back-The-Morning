@@ -10,7 +10,8 @@ export class ControlsTag {
   private readonly button = document.createElement('button');
   private readonly sheet = document.createElement('dl');
 
-  constructor(parent: HTMLElement) {
+  /** `turned` runs as the player unfolds it or folds it away. */
+  constructor(parent: HTMLElement, turned: (open: boolean) => void = () => {}) {
     const holder = document.createElement('div');
     holder.className = 'controls';
 
@@ -28,6 +29,7 @@ export class ControlsTag {
 
     this.button.addEventListener('click', (event) => {
       this.fold(!this.sheet.hidden);
+      turned(!this.sheet.hidden);
       // After a tap or a mouse click, let go, so later keys go to Maude and not to this button.
       if (event.detail > 0) this.button.blur();
     });

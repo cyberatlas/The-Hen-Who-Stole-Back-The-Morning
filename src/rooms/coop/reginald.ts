@@ -1,4 +1,6 @@
 import * as THREE from 'three/webgpu';
+import type { Fixture, Thing } from '../../core/beak';
+import type { Spot } from '../../core/collide';
 import type { Sound } from '../../core/sound';
 import { palette } from '../../light/palette';
 import { buildReginald, ROOSTER_HEIGHT, type Rooster } from '../../puppet/reginald';
@@ -7,14 +9,26 @@ import { POSES_PER_SECOND, Stepper } from '../../puppet/stepper';
 import { voice, type ReginaldSound } from '../../puppet/reginaldVoice';
 import { failedCrow, type CrowBeat } from '../../story/failedCrow';
 import { Performance, type CardText } from '../../story/performance';
+import { reginaldLines } from '../../story/reginaldLines';
+import { Talk } from '../../story/talk';
 import { card, random, rod, uneven } from '../craft';
 import type { RoosterPlace } from './layout';
 
 const sounds: Partial<Record<CrowBeat, ReginaldSound>> = { crow: 'crow', crowLouder: 'crowLouder', mutter: 'mutter' };
 
 /** Reginald on his cotton reel, and the morning he fails to make. */
-export class Reginald {
+export class Reginald implements Fixture {
   readonly group = new THREE.Group();
+  /** Nobody needs to talk to him. That doesn't stop him. */
+  readonly trifle = true;
+  readonly spot: Spot;
+  readonly gripHeight: number;
+  readonly reach: number;
+  /** True once the porch lamp burns, for which he takes the credit. */
+  lampLit = false;
+  private readonly talk = new Talk(() => this.sound.play(...this.sing('cluck')));
+  private asked = 0;
+  private boasted = false;
   private readonly rooster: Rooster;
   private readonly scene: Performance<CrowBeat>;
   private readonly speechPoint = new THREE.Vector3();
@@ -26,6 +40,9 @@ export class Reginald {
 
   constructor(place: RoosterPlace, private readonly sound: Sound) {
     this.group.position.set(...place.position);
+    this.spot = { x: place.position[0], z: place.position[2] };
+    this.gripHeight = place.reel.height;
+    this.reach = place.reel.radius + 0.75;
     this.group.add(cottonReel(place.reel));
     this.rooster = buildReginald();
     this.rooster.root.scale.setScalar(place.height / ROOSTER_HEIGHT);
@@ -47,11 +64,39 @@ export class Reginald {
    * after his last line, which is the moment for Maude to get off her potato.
    */
   crow(done?: () => void): boolean {
+    this.talk.hush();
+    this.again = false;
     this.held = null;
     return this.scene.start(() => {
       this.failed = true;
       done?.();
     });
+  }
+
+  answers(holding: Thing | null): boolean {
+    return holding === null && !this.performing && !this.talk.talking;
+  }
+
+  /** She pecks at his stage. He has a few things to say about himself, and then he does it again. */
+  peck(): boolean {
+    if (this.lampLit && !this.boasted) {
+      this.boasted = true;
+      this.talk.say(reginaldLines.lampLit);
+      return false;
+    }
+    const { chats, encore } = reginaldLines;
+    const turn = this.asked % (chats.length + 1);
+    this.asked += 1;
+    this.talk.say(turn < chats.length ? chats[turn] : encore);
+    this.again = turn === chats.length;
+    return false;
+  }
+
+  private again = false;
+
+  /** True while he says something on his own account. */
+  get talking(): boolean {
+    return this.talk.talking;
   }
 
   /** Makes one sound in reply to a tap, without the scene. */
@@ -71,6 +116,8 @@ export class Reginald {
 
   update(seconds: number): void {
     if (this.held !== null) return;
+    this.talk.update(seconds);
+    if (this.again && !this.talk.talking) this.crow();
     this.scene.advance(seconds);
     if (this.stepper.tick(seconds)) this.show();
   }
@@ -85,7 +132,7 @@ export class Reginald {
   }
 
   get words(): CardText | null {
-    return this.moment()?.beat.card ?? null;
+    return this.moment()?.beat.card ?? this.talk.words;
   }
 
   /** The number of the pose on show. */
@@ -107,7 +154,7 @@ export class Reginald {
   }
 
   private show(): void {
-    setPose(this.rooster, reginaldPose(this.moment(), this.pose, this.failed), this.pose);
+    setPose(this.rooster, reginaldPose(this.moment(), this.pose, this.failed, this.talk.words !== null), this.pose);
   }
 }
 

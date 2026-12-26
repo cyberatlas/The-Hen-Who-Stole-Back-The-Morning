@@ -11,6 +11,8 @@ export interface News {
   /** What she has hopped onto, and whether she has sat down on it. */
   on: string | null;
   sitting: boolean;
+  /** What she has just pecked at, for no good reason. */
+  pecked?: string | null;
   outside: boolean;
   /** From 0, frozen, to 1. */
   warmth: number;
@@ -19,13 +21,16 @@ export interface News {
   moth?: boolean;
   /** Somebody else has the player's attention: Reginald at his crowing, or on his way back with Maude under one wing. */
   busy: boolean;
+  /** Somebody else is in the middle of a sentence. */
+  chatter?: boolean;
   /** And loudly. */
   loud?: boolean;
   /** She is being carried home. */
   rescued: boolean;
 }
 
-type Remark = 'moth' | 'oldNest' | 'tookLantern' | 'clonk' | 'potato' | 'doorknob' | 'crate' | 'pail' | 'home' | 'homeCold' | 'lampLit';
+type Knock = 'potatoPecked' | 'doorknobPecked' | 'cratePecked' | 'pailPecked' | 'nestPecked' | 'reginaldPecked';
+type Remark = Knock | 'moth' | 'oldNest' | 'tookLantern' | 'clonk' | 'potato' | 'doorknob' | 'crate' | 'pail' | 'home' | 'homeCold' | 'lampLit';
 type Hint = 'lantern' | 'latch' | 'outside' | 'lampLit';
 
 /** Seconds after which a remark has missed its moment. */
@@ -152,7 +157,7 @@ export class Gossip {
     if (!this.waiting) return;
     this.waiting.age += seconds;
     if (this.waiting.age > STALE) this.waiting = null;
-    else if (!this.talking) {
+    else if (!this.talking && !news.chatter) {
       this.talk.say(auntieLines[this.waiting.remark]);
       this.waiting = null;
     }
@@ -177,8 +182,12 @@ function hintFor({ lampLit, doorOpen, holding }: News): Hint {
   return holding === 'lantern' ? 'latch' : 'lantern';
 }
 
+const knocks: Record<string, Knock> = {
+  potato: 'potatoPecked', doorknob: 'doorknobPecked', crate: 'cratePecked', pail: 'pailPecked', nest: 'nestPecked', reginald: 'reginaldPecked',
+};
+
 /** What there is to remark on, the most remarkable first. */
-function noticing({ holding, clonk, on, sitting, warmth, lampLit, moth }: News, cameHome: boolean, rescued: boolean): Remark[] {
+function noticing({ pecked, holding, clonk, on, sitting, warmth, lampLit, moth }: News, cameHome: boolean, rescued: boolean): Remark[] {
   const all: Remark[] = [];
   if (rescued || (cameHome && warmth < COLD)) all.push('homeCold');
   if (cameHome && lampLit) all.push('lampLit');
@@ -189,5 +198,6 @@ function noticing({ holding, clonk, on, sitting, warmth, lampLit, moth }: News, 
   if (sitting && (on === 'potato' || on === 'doorknob')) all.push(on);
   if (on === 'crate' || on === 'pail') all.push(on);
   if (holding === 'lantern') all.push('tookLantern');
+  if (pecked && pecked in knocks) all.push(knocks[pecked]);
   return all;
 }

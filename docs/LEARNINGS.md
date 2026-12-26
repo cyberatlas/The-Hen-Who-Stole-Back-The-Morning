@@ -84,6 +84,9 @@ What worked, what didn't, and prompts worth reusing.
 - Danger behind the camera can't be seen, so the all-clear has to be: the moon and the music come back at the moment when it is safe to walk, and not before.
 - Compare from fixed spots with the same test tools each time: `window.__game.stand` puts Maude and the camera back exactly.
 - Lay the grain on boards by their size, not one sheet to a side, or a long board smears it. The right size alone still looked like tweed. Wood needs fibres that run along the board, about four times longer than they are wide.
+- A box from a computer has edges no knife can cut. Move each corner by up to 3% and sand the edges about a fortieth of a unit wide. Half of that could not be seen on an iPad-sized picture. It costs 2 to 4% more triangles.
+- Never stretch a finished board to make a longer one: its edges stretch too. Cut it again at its new size.
+- Nothing at night should be painted near black. Paint that looks dark blue by day has no grain left under the moon, and reads as a hole.
 - A thing that is "too dark to see" must really be gone until it is lit, and the peck must not find it either. A darker patch on the snow is enough of a hint that there is something to look for.
 - When she puts something down to free her beak, give the next peck a longer reach for what she freed it for. Otherwise she takes the lantern straight back.
 - Someone who answers every peck stops her from ever putting the lantern down beside them. Soot answers each thing once, until she has gone away and come back.
@@ -111,6 +114,15 @@ What worked, what didn't, and prompts worth reusing.
 - A puzzle that sends her back and forth fights a camera that comes round behind her. In the person's recording it turned right round five times in twenty seconds. In front of such a puzzle the camera now stays put, like a camera at a stage (`stage` in `src/core/trail.ts`).
 - Somebody who explains himself must be in the picture while he does it. Wick used to talk from beside the lantern, which was behind the camera.
 - The best second half of a puzzle turns the first half round: what was too big and frightening is what you then have to become.
+- A title can tell the story before anybody speaks. The word that was stolen is the one that is only holes.
+- A camera that goes from outside to inside needs something to move out of the way. The coop's roof already lifts like a lid, so the way in goes over the wall, not through it.
+- Things that are only funny must never win a peck from things that matter. They sit in a second row (`trifle` in `src/core/beak.ts`), and the Peck button doesn't stir for them, or everything would look important.
+- Reach is measured from the edge of a thing, not from its middle, or she can't peck at a truck she is standing against.
+- Small noises follow from the state of the game, not from calls all over the code: one place compares now with a moment ago (`src/foley/ear.ts`).
+- Play the chapter once at every size of screen. On an upright one, Soot gave his most useful line from outside the picture, and no test had noticed.
+- A hint that is only charming is not a hint. The person freed Wick, heard "that truck looks chilly", and still had no idea what to do. Our first fix gave instructions at every step, and that was too much. What works is in between: point the way, say what is wanted, and hint at the how only after the player has tried.
+- A hint said once is a hint missed. Repeat the one that matters after a couple of minutes, on a clock of its own, so that jokes in between don't put it off.
+- "Nobody could call it pointing" was written in the code as a virtue. If a character promises to point, he has to point.
 
 ## Prompts: before and after
 

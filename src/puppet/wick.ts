@@ -53,7 +53,7 @@ export function buildWick(): Moth {
   const head = new THREE.Group();
   head.position.z = 0.07;
   head.add(solid(new THREE.SphereGeometry(0.03, 14, 10), wool));
-  const black = new THREE.MeshStandardMaterial({ color: palette.darkWindow, roughness: 0.25 });
+  const black = new THREE.MeshStandardMaterial({ color: palette.inkBlue, roughness: 0.25 });
   const glint = new THREE.MeshBasicMaterial({ color: palette.farSnow });
   for (const side of [-1, 1]) {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.017, 12, 10), black);

@@ -121,6 +121,15 @@ export const errand = {
   stub: [-5.4, -17.8] as FarPlace,
   /** The hens' water, on its heater: the first warm spot on the way across. */
   waterer: { at: [-0.8, -12] as FarPlace, radius: 0.34 },
+  /**
+   * Things left lying about since the autumn, to hop onto. The round ones are for sitting on. None of
+   * them is near the steps or the logs, so no hop saves her an errand.
+   */
+  oddments: {
+    pumpkin: { at: [-8.7, -8.3] as FarPlace, radius: 0.34, height: 0.47 },
+    tire: { at: [1.8, -18.1] as FarPlace, radius: 0.5, height: 0.3 },
+    log: { at: [-10.5, -14.2] as FarPlace, long: 2.3, radius: 0.24 },
+  },
   /** How close she has to be to feel each warm thing. The hood's is measured from its middle, with the truck in between. */
   warmWithin: { waterer: 1.7, hood: 2.3, lamp: 3.4, lantern: 1.5 },
 };

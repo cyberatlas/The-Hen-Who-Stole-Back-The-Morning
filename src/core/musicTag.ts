@@ -5,11 +5,12 @@ import type { Programme } from './programme';
 export class MusicTag {
   private readonly button = document.createElement('button');
 
-  constructor(parent: HTMLElement, private readonly programme: Programme) {
+  constructor(parent: HTMLElement, private readonly programme: Programme, tapped: () => void = () => {}) {
     this.button.type = 'button';
     this.button.className = 'tag';
     this.button.addEventListener('click', (event) => {
       programme.next();
+      tapped();
       this.update();
       // Let go, so later keys go to Maude and not to this button.
       if (event.detail > 0) this.button.blur();

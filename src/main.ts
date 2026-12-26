@@ -13,6 +13,7 @@ import { frameSeconds } from './core/loop';
 import { readParams } from './core/params';
 import { keepPageStill } from './core/still';
 import { Cue } from './core/cue';
+import { Garland } from './core/garland';
 import { Invitation } from './core/opening';
 import { onTap } from './core/tap';
 import { MusicTag } from './core/musicTag';
@@ -20,13 +21,17 @@ import { paperBehind } from './core/paper';
 import { Programme } from './core/programme';
 import { RoundButton } from './core/roundButton';
 import { Beckon } from './core/beckon';
+import { Ear } from './foley/ear';
+import { Foley } from './foley/foley';
 import { Footfall, footAt, type Foot } from './footsteps/footfall';
 import { Steps } from './footsteps/steps';
 import { chosenSteps } from './footsteps/styles';
 import { Sound } from './core/sound';
 import { addSoundTag } from './core/soundTag';
 import { Steer } from './core/steer';
+import { TitleShot } from './core/titleShot';
 import { Trail } from './core/trail';
+import { Trifle } from './core/trifle';
 import { WalkHint } from './core/walkHint';
 import { exposeGame, type GameState } from './core/testMode';
 import { NoiseCard } from './story/noiseCard';
@@ -42,6 +47,7 @@ import { layout } from './rooms/coop/layout';
 import { buildRoom } from './rooms/coop/room';
 import { CoopOutside } from './rooms/yard/coopOutside';
 import { surfaceAt } from './rooms/surface';
+import { coopTrifles, yardTrifles } from './rooms/trifles';
 import { errand, farm } from './rooms/yard/layout';
 import { Tracks } from './rooms/yard/tracks';
 import { YardStory } from './rooms/yard/yardStory';
@@ -91,11 +97,14 @@ async function start(): Promise<void> {
   const auntieCard = new PaperCard(document.body);
   keepPageStill(window, canvas);
   const input = new Input(canvas);
-  new ControlsTag(document.body);
+  const foley = new Foley(sound);
+  const ear = new Ear((name) => foley.play(name));
+  new ControlsTag(document.body, (open) => foley.play(open ? 'unfold' : 'slip'));
   // Up the screen is away from the camera.
   const away = new THREE.Vector2(-VIEW.x, -VIEW.z).normalize();
   const up: Spot = { x: away.x, z: away.y };
   const ground = coopGround();
+  const toPeck = coopTrifles(ground);
   const latch = new Latch(room.door, layout.door, ground);
   const doorway = { x: layout.door.position[0], z: layout.door.position[2] };
   const outlook = new Outlook(doorway);
@@ -122,7 +131,18 @@ async function start(): Promise<void> {
   sound.prepare('sootMumble', sootMumble);
   sound.prepare('wickMumble', wickMumble);
   room.scene.add(yard.group);
-  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop, ...yard.props], [latch, aunties, ...yard.fixtures], ({ name }) => room.wobbles[name]?.rock());
+  // Everything else answers a peck as well, if only with a tap.
+  toPeck.push(...yardTrifles(doorway, yard.oddments.solids));
+  const wobbles = { ...room.wobbles, ...yard.oddments.wobbles };
+  /** What she has pecked at in this very moment, for whoever has something to say about it. */
+  let pecked: string | null = null;
+  const knockOn = (name: string): void => {
+    pecked = name;
+    wobbles[name]?.rock();
+    foley.play(toPeck.find((one) => one.name === name)?.noise ?? 'peck');
+  };
+  const trifles = toPeck.map((one) => new Trifle(one, knockOn));
+  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop, ...yard.props], [latch, aunties, ...yard.fixtures, reginald, ...trifles], ({ name }) => wobbles[name]?.rock());
   room.scene.add(maude.puppet.root, maude.bounce);
   const warmth = new Warmth();
   const puff = new Puff(maude.puppet);
@@ -149,7 +169,7 @@ async function start(): Promise<void> {
   addSoundTag(corner, sound, () => reginald.answer('cluck'));
   const band = new Band(sound);
   const programme = new Programme(band);
-  const musicTag = new MusicTag(corner, programme);
+  const musicTag = new MusicTag(corner, programme, () => foley.play('slip'));
   const steps = new Steps(sound, chosenSteps);
   const footfall = new Footfall(maude.travelled);
   if (params.compare) addCompareButton(corner, maude);
@@ -159,6 +179,9 @@ async function start(): Promise<void> {
     const [x, , z] = layout.nest.position;
     maude.sitOn({ ...layout.seat, spot: { x, z } }, () => room.wobbles.potato.rock());
   }
+  // The game's name hangs over the coop until the first tap. Then the camera comes in, and Reginald begins.
+  const title = params.opening ? { garland: new Garland(document.body), shot: new TitleShot(doorway) } : null;
+  document.body.classList.toggle('on-title', title !== null);
   const walkHint = params.opening ? new WalkHint(document.body) : null;
 
   // The game opens on both of them, because he is about to crow. Tests start on Maude.
@@ -193,7 +216,8 @@ async function start(): Promise<void> {
     const back = distance * ROOST.back * stoodBack;
     const above = VIEW.clone().multiplyScalar(distance + back).add(follow.target);
     const fog = { ...fogAt, near: fogAt.near + back, far: fogAt.far + back };
-    const shot = glance.blend(outlook.blend({ position: above, target: follow.target, fov: FOV, fog }, trail, camera.aspect), camera.aspect);
+    const usual = outlook.blend({ position: above, target: follow.target, fov: FOV, fog }, trail, camera.aspect);
+    const shot = glance.blend(title?.shot.blend(usual, camera.aspect) ?? usual, camera.aspect);
     camera.position.copy(shot.position);
     camera.fov = shot.fov;
     camera.updateProjectionMatrix();
@@ -208,9 +232,16 @@ async function start(): Promise<void> {
   resize();
   new ResizeObserver(resize).observe(canvas);
 
+  /** The tap itself wakes the sound, so the letters' rustle has to wait for it. */
+  let pulledUp = false;
   const cue = new Cue(sound, () => reginald.crow(() => maude.getUp()));
   // Tests start him themselves, unless they ask for the opening.
-  const invitation = !params.opening ? null : new Invitation(sound, () => cue.ask());
+  const invitation = !title ? null : new Invitation(sound, () => {
+    title.garland.hoist();
+    pulledUp = true;
+    title.shot.enter();
+    document.body.classList.remove('on-title');
+  });
   // Tap him to see it again. Talking to him with a peck will replace this.
   onTap(canvas, ({ x, y }) => {
     const ray = new THREE.Raycaster();
@@ -272,6 +303,41 @@ async function start(): Promise<void> {
     if (surface === 'snow') for (const { at, which } of places) tracks.press(at, heading, which);
   }
 
+  /** The small noises that go with what has just happened. */
+  function makeNoises(): void {
+    foley.practise();
+    const { holding, airborne } = maude;
+    const { sitting } = maude.state();
+    const did = maude.takePeck();
+    if (did === 'nothing') {
+      // Up on something, it is that thing she pecks at.
+      if (maude.perch) knockOn(maude.perch.name);
+      else foley.play(surfaceAt(maude.motion.spot) === 'snow' ? 'peckSnow' : 'peck');
+    } else if (did === 'use' && maude.lastUsed === reginald) pecked = 'reginald';
+    if (did === 'pickUp') foley.play(holding === 'lantern' ? 'lantern' : 'jar');
+    if (did === 'putDown') foley.play(maude.lastHeld === 'lantern' ? 'lanternDown' : 'jar');
+    ear.starts('flap', airborne);
+    ear.starts('settle', sitting);
+    ear.starts('clonk', latch.clonking);
+    ear.starts('latch', latch.opened);
+    ear.starts('hinge', latch.opened);
+    ear.starts('creak', yard.lamp.creaking);
+    ear.starts('hang', yard.lamp.filled);
+    ear.starts('light', yard.lamp.lit);
+    ear.starts('prints', yard.prints.count > 0);
+    ear.starts('tink', yard.wick.tinking);
+    ear.starts('rake', yard.washing.unmasked);
+    ear.starts('slump', yard.hood.warm);
+    if (pulledUp && sound.awake) {
+      pulledUp = false;
+      foley.play('hoist');
+    }
+    for (const [who, words] of [['reginald', reginald.words], ['soot', yard.soot.words], ['wick', yard.wick.words], ['aunties', aunties.words]] as const) {
+      if (ear.changes(who, words) && words) foley.play('card');
+    }
+    if (ear.changes('end', chapterEnd.showing) && chapterEnd.showing) foley.play('slip');
+  }
+
   /** Moves everything on by a moment, without drawing it. */
   function play(step: number): void {
     seconds += step;
@@ -280,10 +346,19 @@ async function start(): Promise<void> {
     const hop = input.takeHop();
     const stick = rescue.busy ? { x: 0, y: 0 } : input.push();
     const push = steer.read(stick, up);
+    for (const trifle of trifles) trifle.update(maude.motion.spot);
+    pecked = null;
     maude.update(push, step, peck && !rescue.busy, hop && !rescue.busy);
-    invitation?.update();
+    makeNoises();
+    if (title && !title.shot.over) {
+      invitation?.update();
+      title.garland.update(step);
+      title.shot.update(step);
+      if (title.shot.over) cue.ask();
+    }
     cue.update(step);
-    const showing = reginald.performing || cue.waiting || (invitation?.waiting ?? false);
+    const outsideStill = title?.shot.amount ?? 0;
+    const showing = reginald.performing || cue.waiting || outsideStill > 0;
     attention.turn(showing, step);
     // The silence after his crow is the joke, so the music waits for him to finish.
     // It does the same for Soot, who has been asked to speak up and won't.
@@ -292,20 +367,20 @@ async function start(): Promise<void> {
     gossiping.turn((aunties.addressing || aunties.hushed) && !showing, step);
     follows(step);
     latch.update(step, maude.motion.spot);
+    const { on, sitting } = maude.state();
     const outside = maude.motion.spot.z < layout.door.position[2];
     programme.update(outside ? (yard.lamp.lit ? 'porch' : 'yard') : 'coop', step);
     musicTag.update();
     if (doorShut && latch.opened) outlook.reveal();
     doorShut = !latch.opened;
     room.farm.openDoor(latch.gap);
-    yard.update({ maude: maude.motion.spot, heading: maude.motion.heading, holding: maude.holding, lantern: room.lantern.prop }, step, params.test ? 1 : flicker(seconds * 1.1 + 80));
+    yard.update({ maude: maude.motion.spot, heading: maude.motion.heading, holding: maude.holding, lantern: room.lantern.prop, pecked, seat: sitting ? on : null }, step, params.test ? 1 : flicker(seconds * 1.1 + 80));
     if (!rescue.busy) warmth.update(yard.air, step);
     if (warmth.frozen) rescue.start();
     rescue.update(step);
     if (params.opening && maude.free && !showing) aunties.greet();
-    const { on, sitting } = maude.state();
     aunties.update(maude.motion.spot, {
-      holding: maude.holding, clonk: latch.clonking, doorOpen: latch.opened, on, sitting, outside,
+      holding: maude.holding, clonk: latch.clonking, doorOpen: latch.opened, on, sitting, outside, pecked, chatter: reginald.talking,
       warmth: warmth.value, lampLit: yard.lamp.lit, moth: yard.wick.state === 'free' && maude.holding === 'lantern', busy: showing || rescue.busy, loud: reginald.words?.loud, rescued: rescue.busy,
     }, step);
     // Out of doors with the camera down there, nobody sees them.
@@ -316,12 +391,15 @@ async function start(): Promise<void> {
     glance.update(step);
     chapterEnd.update(yard.atTheGate, step);
     outlook.update(maude.motion.spot, step, trail.looksHome);
-    trail.update(maude.motion.spot, maude.motion.velocity, floorAt(maude.motion.spot), step, outlook.amount === 1 && glance.amount === 0 && !rescue.busy, yard.washing.onStage ? yard.washing.view : null);
+    // Held upright, the picture is too narrow to have the cat on the truck in it by itself.
+    const cat = camera.aspect < 1 ? yard.soot.view(maude.motion.spot, trail.turn) : null;
+    trail.update(maude.motion.spot, maude.motion.velocity, floorAt(maude.motion.spot), step, outlook.amount === 1 && glance.amount === 0 && !rescue.busy, yard.washing.onStage ? yard.washing.view : cat);
     if (outlook.amount === 0) trail.faceFarm();
     // Not yet lifted off when the camera has only just begun to turn away from it.
-    coopOutside.update(Math.cos(trail.turn) < 0.98, Math.min(1, (1 - outlook.amount) * 2.2));
+    const looksIn = Math.max(outlook.amount, outsideStill);
+    coopOutside.update(outsideStill > 0 || Math.cos(trail.turn) < 0.98, Math.min(1, (1 - looksIn) * 2.2));
     // The moon goes round with the camera, or everything would be black when it looks home.
-    room.moon.position.copy(moonAt).applyAxisAngle(THREE.Object3D.DEFAULT_UP, trail.turn * outlook.amount);
+    room.moon.position.copy(moonAt).applyAxisAngle(THREE.Object3D.DEFAULT_UP, outsideStill > 0 ? Math.PI * outsideStill : trail.turn * outlook.amount);
     tracks.update(maude.motion.spot, maude.motion.heading);
     land();
     placeCamera();
@@ -329,6 +407,7 @@ async function start(): Promise<void> {
     room.lamp.setLevel(params.test ? 1 : flicker(seconds));
     // The lantern has its own flame, so it never flickers in step with the lamp.
     room.lantern.flame.setLevel(params.test ? 1 : flicker(seconds * 1.3 + 40));
+    reginald.lampLit = yard.lamp.lit;
     reginald.update(step);
     for (const wobble of Object.values(room.wobbles)) wobble.update(step);
     // The Aunties go first: with the camera on them, the slip would lie across Maude.
@@ -379,6 +458,7 @@ async function start(): Promise<void> {
         lantern: { x: lantern.x, y: lantern.y, z: lantern.z, intensity: room.lantern.flame.light.intensity },
         maude: maude.state(),
         footprints: tracks.count,
+        title: title?.shot.amount ?? 0,
         looksHome: trail.looksHome,
         steps: { style: steps.style.id, heard: steps.heard, landings: steps.landings, last: steps.last },
         door: { open: latch.clear, angle: latch.angle, outlook: outlook.amount },
@@ -386,6 +466,7 @@ async function start(): Promise<void> {
         reginald: { beat: reginald.beat, pose: reginald.pose, words: reginald.words?.lines.slice() ?? [], heard: reginald.heard },
         aunties: { speaker: aunties.speaker, words: aunties.words?.lines.slice() ?? [] },
         music: { place: programme.place, tune: band.ready, playing: band.playing },
+        noises: [...foley.heard],
         warmth: warmth.value,
         rescues: rescue.times,
         yard: { oilSeen: yard.jar.seen, hood: yard.hood.warmth, soot: yard.soot.state, lamp: yard.lamp.lit ? 'lit' : yard.lamp.filled ? 'filled' : 'empty', prints: yard.prints.count, ended: chapterEnd.showing, words: yard.soot.words?.lines.slice() ?? [] },
@@ -393,7 +474,13 @@ async function start(): Promise<void> {
         wick: { state: yard.wick.state, words: yard.wick.words?.lines.slice() ?? [], x: yard.wick.group.position.x, z: yard.wick.group.position.z },
       };
     };
+    const enterNow = (): void => {
+      title?.shot.skip();
+      title?.garland.remove();
+      document.body.classList.remove('on-title');
+    };
     const holdCrow = (at: number): void => {
+      enterNow();
       reginald.hold(at);
       // Long enough for the camera to be there already, so a slow machine need not wait.
       attention.turn(true, 60);
@@ -407,6 +494,7 @@ async function start(): Promise<void> {
       for (let left = time; left > 0; left -= 1 / 60) play(1 / 60);
     };
     const holdRise = (at: number): void => {
+      enterNow();
       maude.holdRise(at);
       attention.turn(false, 60);
       follow.update(maude.motion.spot, maude.motion.velocity, 60);

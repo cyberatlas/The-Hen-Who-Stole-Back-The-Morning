@@ -21,6 +21,8 @@ const THINKS = 1.3;
 /** How near she comes before he says something first, and how far she goes before he will repeat himself. */
 const SPEAKS_WITHIN = 3;
 const FORGETS = 2.8;
+/** From further away than this the camera doesn't turn to him. */
+const SEEN_WITHIN = 5;
 
 /** What Soot can see of the evening so far. */
 export interface Evening {
@@ -98,12 +100,29 @@ export class Soot implements Fixture {
     return false;
   }
 
+  /** Somebody has knocked on his truck. */
+  disturb(): void {
+    if (this.state !== 'hood' || this.talk.talking || this.told.has('truck')) return;
+    this.told.add('truck');
+    this.talk.say(sootLines.truck);
+  }
+
   get words(): CardText | null {
     return this.talk.words;
   }
 
   get talking(): boolean {
     return this.talk.talking;
+  }
+
+  /**
+   * The turn the camera needs to have him in a narrow picture, or null if it may look where it likes.
+   * No further round than that: `within` is how far off the middle he may be.
+   */
+  view(maude: Spot, from: number, within = 0.22): number | null {
+    if (this.state !== 'hood' || !this.talking || Math.hypot(maude.x - this.spot.x, maude.z - this.spot.z) > SEEN_WITHIN) return null;
+    const off = turnBetween(from, Math.atan2(maude.x - this.spot.x, maude.z - this.spot.z));
+    return from + Math.sign(off) * Math.max(0, Math.abs(off) - within);
   }
 
   /** Where his card hangs. */

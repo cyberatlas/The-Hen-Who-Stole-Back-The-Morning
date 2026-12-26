@@ -31,7 +31,7 @@ A third, `owl.html`, is a rough try of Chapter 2's Owl crossing (`src/rooms/stub
 
 `src/core/` loop, input, saving · `src/puppet/` joints, poses, stepped animation ·
 `src/light/` lantern, warmth, fog · `src/rooms/<place>/` one folder per place ·
-`src/story/` dialogue and events · `src/music/` tunes and instruments · `src/footsteps/` what her feet sound like · `public/` sounds and textures · `tests/`
+`src/story/` dialogue and events · `src/music/` tunes and instruments · `src/footsteps/` what her feet sound like · `src/foley/` every other small noise · `public/` sounds and textures · `tests/`
 
 Levels and dialogue are data, separate from code. Keep dependencies few and
 pinned, and commit the lockfile. No secrets in the repository.

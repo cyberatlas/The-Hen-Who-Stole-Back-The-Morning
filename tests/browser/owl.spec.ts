@@ -6,7 +6,7 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await page.setViewportSize({ width, height });
     const problems: string[] = [];
     page.on('pageerror', (error) => problems.push(error.message));
-    await page.goto('/?test=1&field=1');
+    await page.goto('/?test=1&field=1&compare=1');
     await page.waitForFunction(() => (window.__game?.state().frame ?? 0) > 3, undefined, { timeout: 60_000 });
     await page.evaluate(() => window.__game!.pause(true));
     const state = () => page.evaluate(() => window.__game!.field()!);
@@ -55,6 +55,8 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     expect(await until('diving')).toBe(true);
     await skip(0.4);
     await photograph('diving');
+    await skip(0.8);
+    await photograph('beside');
     await page.keyboard.up('ArrowUp');
     await skip(2.5);
     await photograph('sorry');
@@ -87,6 +89,12 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await skip(4);
     expect((await state()).across).toBe(true);
     await photograph('across');
+    for (const look of ['The Gentleman', 'The Pale One', 'The Dinner Guest']) {
+      await page.getByRole('button', { name: /^Look: / }).click();
+      await expect(page.getByRole('button', { name: `Look: ${look}` })).toBeVisible();
+      await skip(0.5);
+      await photograph(look.replace(/ /g, '-').toLowerCase());
+    }
     await page.getByRole('button', { name: 'Cross again' }).click();
     await skip(1);
     expect(await state()).toMatchObject({ across: false, caught: 0, maude: { holding: 'lantern', x: field.start.x, z: field.start.z } });

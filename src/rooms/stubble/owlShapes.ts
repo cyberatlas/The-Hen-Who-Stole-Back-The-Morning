@@ -1,8 +1,9 @@
 import * as THREE from 'three/webgpu';
 import type { Spot } from '../../core/collide';
-import { palette } from '../../light/palette';
+import { OwlBird } from '../../puppet/owlBird';
+import type { OwlDesign } from '../../puppet/owlDesigns';
 import { Stepper } from '../../puppet/stepper';
-import { card } from '../craft';
+import { field } from './layout';
 import { DIVE, type Owl } from './owl';
 
 type Point = [x: number, y: number];
@@ -54,54 +55,54 @@ export class OwlShadow {
   }
 }
 
-/** The Owl itself, in plain shapes. Its real puppet is a task of its own. */
-export class PlainOwl {
-  readonly group = new THREE.Group();
-  private readonly wings: THREE.Group[];
-  private readonly stepper = new Stepper();
+/** Where a dive begins, above and beyond the light, and where its feet end up, just in front of her. */
+const FROM = new THREE.Vector3(0, 5.2, -4.6);
+const TO = new THREE.Vector3(0, 0.25, -1.25);
 
-  constructor(private readonly perch: { x: number; y: number; z: number }) {
-    const add = (shape: THREE.BufferGeometry, color: number, [x, y, z]: number[], parent: THREE.Object3D = this.group) => {
-      const mesh = new THREE.Mesh(shape, card(color));
-      mesh.position.set(x, y, z);
-      parent.add(mesh);
-      return mesh;
-    };
-    add(new THREE.SphereGeometry(0.42, 14, 10), palette.farRoof, [0, 0.55, 0]).scale.set(1, 1.35, 0.85);
-    add(new THREE.SphereGeometry(0.33, 12, 9), palette.farWall, [0, 0.46, 0.13]).scale.set(1, 1.2, 0.8);
-    for (const side of [-1, 1]) {
-      add(new THREE.ConeGeometry(0.1, 0.26, 4), palette.farRoof, [side * 0.26, 1.13, 0]).rotation.z = -side * 0.35;
-      add(new THREE.CylinderGeometry(0.185, 0.185, 0.04, 18).rotateX(Math.PI / 2), palette.farSnow, [side * 0.17, 0.83, 0.32]);
-      add(new THREE.CylinderGeometry(0.085, 0.085, 0.04, 14).rotateX(Math.PI / 2), palette.inkBlue, [side * 0.16, 0.83, 0.345]);
-    }
-    add(new THREE.ConeGeometry(0.06, 0.18, 4).rotateX(Math.PI), palette.shade, [0, 0.7, 0.38]);
-    this.wings = [-1, 1].map((side) => {
-      const wing = new THREE.Group();
-      wing.position.set(side * 0.34, 0.75, 0);
-      const shape = new THREE.ExtrudeGeometry(cut(WING.map(([x, y]): Point => [x * side * 0.62, y * 0.75])), { depth: 0.03, bevelEnabled: false });
-      const feathers = add(shape, palette.farRoof, [0, 0, 0], wing);
-      (feathers.material as THREE.Material).side = THREE.DoubleSide;
-      this.group.add(wing);
-      return wing;
-    });
+/** Puts the Owl's puppet wherever its rule says it is. */
+export class OwlInTheField {
+  readonly group = new THREE.Group();
+  private bird!: OwlBird;
+  private doing: 'perched' | 'out' | 'diving' | 'sorry' = 'perched';
+
+  constructor(design: OwlDesign, private readonly perch: THREE.Vector3) {
+    this.dress(design);
   }
 
-  /** On its perch while it waits, out of sight while only its shadow shows, and coming down with its wings out. */
-  update({ state, into }: Owl, light: Spot, seconds: number): void {
-    this.group.visible = state === 'away' || state === 'diving';
-    if (!this.stepper.tick(seconds)) return;
-    const { pose } = this.stepper;
+  /** Changes how it looks. */
+  dress(design: OwlDesign): void {
+    this.bird = new OwlBird(design);
+    this.group.clear();
+    this.group.add(this.bird.group);
+    this.settle();
+  }
+
+  /** Back on its perch, as if nothing had happened. */
+  settle(): void {
+    this.doing = 'perched';
+    this.bird.place(this.perch, 0);
+    this.bird.do('perched');
+  }
+
+  /** On its perch while it waits, out of sight while only its shadow shows, and coming down on her feet first. */
+  update({ state }: Owl, light: Spot, talking: boolean, seconds: number): void {
+    const at = new THREE.Vector3(light.x, this.perch.y - field.perch.height, light.z);
+    const { bird } = this;
     if (state === 'diving') {
-      const through = Math.min(1, into / DIVE);
-      this.group.position.set(light.x, THREE.MathUtils.lerp(5.5, 0.8, through ** 0.6), light.z - THREE.MathUtils.lerp(4.5, 1.1, through));
-      this.group.rotation.set(0.35, 0, 0);
-      this.wings.forEach((wing, i) => wing.rotation.set(0, 0, (i ? 1 : -1) * (pose % 2 ? 0.5 : 0.28)));
-      return;
-    }
-    const { x, y, z } = this.perch;
-    this.group.position.set(x, y, z);
-    this.group.rotation.set(0, Math.atan2(light.x - x, light.z - z), pose % 40 < 4 ? 0.09 : 0);
-    // Folded down its sides.
-    this.wings.forEach((wing, i) => wing.rotation.set(0, (i ? 1 : -1) * 0.5, (i ? -1 : 1) * 1.45));
+      if (this.doing !== 'diving') {
+        bird.place(at.clone().add(FROM), 0);
+        bird.swoop(at.clone().add(TO), DIVE);
+        this.doing = 'diving';
+      }
+    } else if (state !== 'away') this.doing = 'out';
+    else if (this.doing === 'diving') {
+      // It stays beside her until the picture has closed.
+      bird.do('sorry');
+      this.doing = 'sorry';
+    } else if (this.doing === 'out') this.settle();
+    if (this.doing === 'perched') bird.do(talking ? 'talking' : 'perched');
+    this.group.visible = this.doing !== 'out';
+    bird.watch(this.doing === 'diving' ? null : at);
+    bird.update(seconds);
   }
 }

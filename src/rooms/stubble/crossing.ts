@@ -21,7 +21,8 @@ import { buildLantern, LANTERN_HEIGHT } from '../../light/lantern';
 import { palette } from '../../light/palette';
 import { Warmth } from '../../light/warmth';
 import { Hen } from '../../puppet/hen';
-import { owlHoot } from '../../puppet/owlVoice';
+import { owlCall, owlCallNames, type OwlCall } from '../../puppet/owlCalls';
+import { owlDesigns } from '../../puppet/owlDesigns';
 import { Puff } from '../../puppet/puff';
 import { PaperCard } from '../../story/card';
 import { owlLines } from '../../story/owlLines';
@@ -32,7 +33,7 @@ import { Tracks } from '../yard/tracks';
 import { buildField, isAcross, isHidden, SNOW, stubbleGround } from './field';
 import { field } from './layout';
 import { moods, Owl } from './owl';
-import { OwlShadow, PlainOwl } from './owlShapes';
+import { OwlInTheField, OwlShadow } from './owlShapes';
 
 const FOV = 34;
 /** From behind her and above, low enough to see the shadow a long way off. It never turns. */
@@ -44,6 +45,8 @@ const AHEAD = 2.1;
 const STILL = 0.3;
 /** How long the Owl's card hangs in the air. */
 const READ = 2.7;
+/** Which of the three Owls lives here, until the person has chosen. */
+const OWL_LOOK = 2;
 /** The moon while the Owl is near. A second warning, for whoever plays without sound. */
 const DIM = 0.35;
 
@@ -103,13 +106,14 @@ export class Crossing {
   private readonly beckon: Beckon;
   private readonly owl = new Owl(moods[0], seeded(271_828_182));
   private readonly shadow = new OwlShadow(SNOW);
-  private readonly bird: PlainOwl;
+  private readonly bird: OwlInTheField;
   private readonly feathers = new Feathers();
   private readonly voice: PaperCard;
   private readonly caught: Rescue;
   private readonly frozen: Rescue;
   private readonly end: End;
-  private readonly moodTag: HTMLElement | null;
+  /** Only in previews. */
+  private readonly choices: HTMLElement[];
   private readonly follow = new Follow(field.start, 0.5, { minX: -3, maxX: 3, minZ: field.goal.z + 1, maxZ: 0 });
   /** Where she wakes: the last place that hid her. */
   private safe: Spot = field.start;
@@ -127,7 +131,7 @@ export class Crossing {
     this.scene = scene;
     this.moon = moon;
     this.moonlight = moon.intensity;
-    sound.prepare('owlHoot', owlHoot);
+    for (const name of owlCallNames) sound.prepare(`owl ${name}`, (rate) => owlCall(name, rate));
 
     const { lantern } = this;
     const { light: lamp } = lantern.flame;
@@ -154,27 +158,30 @@ export class Crossing {
     this.footfall = new Footfall(this.maude.travelled);
     this.beckon = new Beckon(this.ui, lantern);
     const { x, height, z } = field.perch;
-    this.bird = new PlainOwl({ x, y: SNOW + height, z });
+    this.bird = new OwlInTheField(owlDesigns[OWL_LOOK], new THREE.Vector3(x, SNOW + height, z));
     scene.add(lantern.group, lantern.glow, this.maude.puppet.root, this.maude.bounce, this.tracks.group, this.shadow.group, this.bird.group, this.feathers.mesh);
 
     this.voice = new PaperCard(this.ui);
     this.caught = new Rescue(this.ui, () => this.wake(), owlLines.caught);
     this.frozen = new Rescue(this.ui, () => this.wake(), owlLines.cold);
     this.end = new End(this.ui, () => this.restart(), () => this.leave());
-    this.moodTag = shared.moods ? addMoodTag(corner, this.owl) : null;
+    this.choices = !shared.moods ? [] : [
+      addChoice(corner, moods.map(({ name }) => `Owl: ${name}`), 0, (i) => (this.owl.mood = moods[i])),
+      addChoice(corner, owlDesigns.map(({ name }) => `Look: ${name}`), OWL_LOOK, (i) => this.bird.dress(owlDesigns[i])),
+    ];
   }
 
   /** From the first step again, with the lantern in her beak. */
   enter(): void {
     this.restart();
     this.ui.hidden = false;
-    if (this.moodTag) this.moodTag.hidden = false;
+    for (const tag of this.choices) tag.hidden = false;
   }
 
   exit(): void {
     this.said = null;
     this.ui.hidden = true;
-    if (this.moodTag) this.moodTag.hidden = true;
+    for (const tag of this.choices) tag.hidden = true;
   }
 
   /** Draws everything once, seen or not. Otherwise the game stops to build the Owl as it strikes. */
@@ -229,7 +236,7 @@ export class Crossing {
     shared.band.update(busy, owl.near ? 0 : warmth.value);
     this.moon.intensity = THREE.MathUtils.damp(this.moon.intensity, owl.near ? moonlight * DIM : moonlight, 4, step);
     this.shadow.update(owl, step);
-    this.bird.update(owl, spot, step);
+    this.bird.update(owl, spot, this.said !== null, step);
     this.puff.update(warmth.chill, step);
     shared.frost.update(warmth.chill);
     this.follow.update(spot, velocity, step);
@@ -274,14 +281,14 @@ export class Crossing {
   private hunt(spot: Spot, moving: boolean, hidden: boolean, step: number): void {
     const { owl, maude, lantern } = this;
     const event = owl.update({ spot, moving, hidden }, spot.z < field.bundles[0].z, step);
-    if (event === 'sets off' && owl.visits === 1) this.say(owlLines.hello);
-    if (event === 'looks again') this.say(owlLines.again);
+    if (event === 'sets off' && owl.visits === 1) this.say(owlLines.hello, 'hello');
+    if (event === 'looks again') this.say(owlLines.again, 'ask');
     if (event === 'passes') this.say(hidden ? owlLines.lost : owlLines.star[this.passes++ % owlLines.star.length]);
     if (event === 'caught') {
       this.said = null;
       this.feathers.drop(spot);
       this.caught.start();
-      this.shared.sound.play('owlHoot', owlHoot);
+      this.call('sorry');
       return;
     }
     if (!isAcross(spot) || maude.holding !== lantern.prop.name || owl.state === 'diving') return;
@@ -290,9 +297,13 @@ export class Crossing {
     this.say(owlLines.across);
   }
 
-  private say(text: CardText): void {
+  private say(text: CardText, call: OwlCall = 'hoot'): void {
     this.said = { text, left: READ };
-    this.shared.sound.play('owlHoot', owlHoot);
+    this.call(call);
+  }
+
+  private call(name: OwlCall): void {
+    this.shared.sound.play(`owl ${name}`, (rate) => owlCall(name, rate));
   }
 
   private wake(): void {
@@ -302,6 +313,7 @@ export class Crossing {
     // It comes too, so nobody gets stuck.
     if (maude.holding === null) maude.bring(lantern.prop);
     this.warmth.value = 1;
+    this.bird.settle();
     this.owl.reset();
   }
 
@@ -414,20 +426,21 @@ function choice(words: string, chosen: () => void): HTMLButtonElement {
   return button;
 }
 
-/** Three tempers to compare. Each tap takes the next. */
-function addMoodTag(parent: HTMLElement, owl: Owl): HTMLElement {
+/** Things to compare on one tag. Each tap takes the next. */
+function addChoice(parent: HTMLElement, names: string[], first: number, choose: (i: number) => void): HTMLElement {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'tag';
   button.hidden = true;
-  const label = () => (button.textContent = `Owl: ${owl.mood.name}`);
+  button.textContent = names[first];
+  let chosen = first;
   button.addEventListener('click', () => {
-    owl.mood = moods[(moods.indexOf(owl.mood) + 1) % moods.length];
-    label();
+    chosen = (chosen + 1) % names.length;
+    button.textContent = names[chosen];
+    choose(chosen);
     // Otherwise Enter would press it again.
     button.blur();
   });
-  label();
   parent.append(button);
   paperBehind(button, 'slip');
   return button;

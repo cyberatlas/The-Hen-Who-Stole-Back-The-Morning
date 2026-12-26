@@ -16,5 +16,5 @@ export const field = {
   fence: { x: 0, z: 1.95 },
   /** Stretches of the thief's handprints. Between them the wind has covered the trail. */
   prints: [[[0.2, 1.2], [-0.6, -5], [-1.2, -10]], [[-0.4, -13], [1.2, -20]], [[1, -23.5], [-1.4, -31]], [[-1, -34.5], [0.6, -42]], [[0.4, -45], [-1.5, -50.6]]],
-  perch: { x: 1.8, z: -53.6, height: 1.7 },
+  perch: { x: 1.8, z: -53.6, height: 0.85 },
 } as const;

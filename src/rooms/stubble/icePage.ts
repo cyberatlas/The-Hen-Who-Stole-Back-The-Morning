@@ -36,6 +36,7 @@ import { NoiseCard } from '../../story/noiseCard';
 import { Rescue } from '../../story/rescue';
 import { card, rod } from '../craft';
 import { buildScarecrow } from '../scarecrow';
+import { Spray } from '../digging/spray';
 import { cottonSnow, layCotton } from '../yard/cotton';
 import { softShadow, Tracks } from '../yard/tracks';
 import { Ditch } from './ditch';
@@ -236,6 +237,8 @@ async function start(): Promise<void> {
   };
   const tracks = new Tracks((spot) => ditch.height(spot), (spot) => !onIce(spot));
   scene.add(tracks.group);
+  const spray = new Spray((spot) => ditch.height(spot));
+  scene.add(spray.group);
   const puff = new Puff(maude.puppet);
   const warmth = new Warmth();
   const steps = new Steps(sound, chosenSteps);
@@ -315,8 +318,11 @@ async function start(): Promise<void> {
 
     const kick = maude.takeKick();
     if (kick) {
-      foley.play('peckSnow');
-      if (ditch.kick(kick.spot)) scratchHint.learned = true;
+      const snowy = ditch.kick(kick.spot);
+      if (snowy) scratchHint.learned = true;
+      const bare = !snowy && onIce(kick.spot);
+      foley.play(bare ? 'scratchBoards' : 'scratchSnow');
+      if (!bare) spray.throw(kick, 'snow');
     }
     const pulled = ditch.solids.length > 0;
     const level = params.test ? 1 : flicker(seconds * 1.3 + 40);
@@ -339,6 +345,7 @@ async function start(): Promise<void> {
 
     band.update(busy, seen > 0.2 ? 0 : warmth.value);
     moon.intensity = THREE.MathUtils.damp(moon.intensity, seen > 0.2 ? moonlight * 0.35 : moonlight, 4, step);
+    spray.update(step);
     puff.update(warmth.chill, step);
     frost.update(warmth.chill);
     // Near the scarecrow it stands still, like a camera at a stage.

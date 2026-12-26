@@ -117,12 +117,20 @@ What worked, what didn't, and prompts worth reusing.
 - Reach is measured from the edge of a thing, not from its middle, or she can't peck at a truck she is standing against.
 - Small noises follow from the state of the game, not from calls all over the code: one place compares now with a moment ago (`src/foley/ear.ts`).
 - Play the chapter once at every size of screen. On an upright one, Soot gave his most useful line from outside the picture, and no test had noticed.
+- Tests that jump from place to place prove each step, not the way between them. `tests/browser/on-foot.spec.ts` walks the whole chapter with the keys, from the title to the gate, and reads every card on the way. A second one plays a careless player, which found the biggest gap: she could walk out without her lantern, and nobody said a word until she froze.
+- The rule that sends a player out with an empty beak (put the lantern down to open the door) is also the moment they forget it. Look at what each lesson leaves behind.
+- A line that matters must wait for the player. Soot told an empty yard where the oil was, if Maude had wandered off while the hood warmed.
+- After anything that puts Maude somewhere else, check that she is in the picture. Carried home, she used to land where the camera looked out of the door and past her.
+- Optional things get done in any order. For each one ask what its characters would say if it came last: Wick asked for a lamp that was already burning.
 - A hint that is only charming is not a hint. The person freed Wick, heard "that truck looks chilly", and still had no idea what to do. Our first fix gave instructions at every step, and that was too much. What works is in between: point the way, say what is wanted, and hint at the how only after the player has tried.
 - A hint said once is a hint missed. Repeat the one that matters after a couple of minutes, on a clock of its own, so that jokes in between don't put it off.
 - "Nobody could call it pointing" was written in the code as a virtue. If a character promises to point, he has to point.
 - Light in a puzzle can be painted and still follow rules. The rules (`ditchLight.ts`, `tinsBeam.ts`) know nothing about drawing, so a test can try every way the pie tins can face. That found a shortcut that skipped the high tin.
 - Let the thing that is stuck give the hint. Light seeps a little way under the snow that stops it, and the tin that sends it astray stirs in the wind. Nobody has to say a word.
 - The goal of a puzzle has to be in the picture while the player works on it. Held upright, the Owl's branch was off screen until the camera stood still for the pie tins.
+- The camera out of doors stands behind her, so whatever flies out behind her flies out of the picture. What the player should notice has to land beside her.
+- Dig by pushing the snow's own points down, with a scrap of brown felt lying ready underneath. Where the snow sinks below the felt, the edge of the hole draws itself.
+- One button can do two things if the first is never late. A tap on Peck still acts at once; only putting something down waits for the button to come up.
 
 ## Prompts: before and after
 

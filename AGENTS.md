@@ -30,7 +30,7 @@ Two pages beside the game are for choosing: `maude.html` (her look) and `steps.h
 ## Layout
 
 `src/core/` loop, input, saving · `src/puppet/` joints, poses, stepped animation ·
-`src/light/` lantern, warmth, fog · `src/rooms/<place>/` one folder per place ·
+`src/light/` lantern, warmth, fog · `src/rooms/<place>/` one folder per place, and `digging/` for snow that can be dug anywhere ·
 `src/story/` dialogue and events · `src/music/` tunes and instruments · `src/footsteps/` what her feet sound like · `src/foley/` every other small noise · `public/` sounds and textures · `tests/`
 
 Levels and dialogue are data, separate from code. Keep dependencies few and

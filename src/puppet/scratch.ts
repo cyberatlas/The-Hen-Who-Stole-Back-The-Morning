@@ -56,15 +56,17 @@ export function scratchFrame(step: number, carrying: boolean): ScratchFrame {
     // She rocks onto the other foot, and leans in with her head up.
     const roll = foot === 'right' ? 0.13 : -0.13;
     const thrown = at % KICK.length >= SWEEPS;
+    // What she carries has to clear the edge of the hollow she stands in.
+    const [lean, up] = carrying ? [0.5, 0.34] : [1, 0];
     return {
       right: foot === 'right' ? kick : null,
       left: foot === 'left' ? kick : null,
-      posture: { body: thrown ? 0.26 : 0.14, neck: thrown ? -0.02 : -0.1, head: thrown ? -0.16 : -0.04, roll, wings: 0.12, tail: thrown ? 0.12 : 0 },
+      posture: { body: (thrown ? 0.26 : 0.14) * lean, neck: (thrown ? -0.02 : -0.1) - up, head: (thrown ? -0.16 : -0.04) + up * 0.7, roll, wings: 0.12, tail: thrown ? 0.12 : 0 },
       yaw: 0,
     };
   }
   const { neck, head, yaw, roll } = LOOK[at - KICKING];
   // With something in her beak she can't put her head down, so she only peers past it.
-  const bend = carrying ? 0.25 : 1;
-  return { right: null, left: null, posture: { body: 0.3 * bend, neck: neck * bend, head: head * bend, roll }, yaw: yaw * (carrying ? 0.6 : 1) };
+  const posture = carrying ? { body: 0.04, neck: -0.24, head: 0.2, roll } : { body: 0.3, neck, head, roll };
+  return { right: null, left: null, posture, yaw: yaw * (carrying ? 0.6 : 1) };
 }

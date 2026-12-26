@@ -14,6 +14,8 @@ export interface News {
   /** What she has just pecked at, for no good reason. */
   pecked?: string | null;
   outside: boolean;
+  /** The lantern is in here with them, and not in her beak. */
+  lanternIn?: boolean;
   /** From 0, frozen, to 1. */
   warmth: number;
   lampLit: boolean;
@@ -39,6 +41,8 @@ const STALE = 6;
 const DRAWS_BREATH = 0.9;
 /** Seconds of flapping before anyone answers a poke. */
 const RUFFLED = 0.6;
+/** Seconds out of doors without her light before one of them calls after her. */
+const CALLS = 0.5;
 /** They come back to the hint after this many bits of gossip. */
 const REMINDS = 3;
 const COLD = 0.5;
@@ -55,6 +59,8 @@ export class Gossip {
   private readonly noticed = new Set<Remark>();
   private waiting: { remark: Remark; age: number } | null = null;
   private wasOutside = false;
+  /** Seconds she has been outside, this time. */
+  private gone = 0;
   private wasRescued = false;
   private hinted: Hint | null = null;
   private sinceHint = 0;
@@ -62,6 +68,8 @@ export class Gossip {
   private quiet = 0;
   /** Maude sits in her old nest box, and nobody knows what to say. */
   hushed = false;
+  /** True while one of them calls after her, out of the door. */
+  calling = false;
   /** True while they say, or are about to say, something she has to hear, rather than remarks about her. */
   addressing = false;
   private readonly talk: Talk<AuntieCard>;
@@ -115,7 +123,8 @@ export class Gossip {
   }
 
   update(news: News, seconds: number): void {
-    if (news.busy || news.outside) {
+    this.callAfter(news, seconds);
+    if (news.busy || (news.outside && !this.calling)) {
       this.talk.hush();
       this.waiting = this.answer = null;
     }
@@ -161,6 +170,17 @@ export class Gossip {
       this.talk.say(auntieLines[this.waiting.remark]);
       this.waiting = null;
     }
+  }
+
+  /** Going out into the dark without her lantern is the one thing worth shouting about, once each time. */
+  private callAfter({ outside, busy, lanternIn, lampLit }: News, seconds: number): void {
+    const before = this.gone;
+    this.gone = outside ? before + seconds : 0;
+    if (!outside || busy || !this.talking) this.calling = false;
+    if (!this.met || busy || !lanternIn || lampLit || before >= CALLS || this.gone < CALLS) return;
+    this.talk.hush();
+    this.talk.say(auntieLines.forgot);
+    this.calling = true;
   }
 
   private reply(chat: readonly AuntieCard[], left = RUFFLED): void {

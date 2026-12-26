@@ -53,7 +53,7 @@ pinned, and commit the lockfile. No secrets in the repository.
 ## How we work
 
 - Claude writes all the code. The person directs, plays and merges. No coding lessons or quizzes.
-- One task, one visible change, one pull request.
+- One playable piece, one pull request: something the person can play and judge in one go. Its tasks are commits in it. A fix or note goes into the open pull request it belongs to.
 - Small, undoable changes: make them and say so. Story, look, tools, scope or process: propose first.
 - When a decision changes, update the docs, and note what was learned in `docs/LEARNINGS.md`.
 - New ideas go in `docs/PARKING.md` until the current stage has passed.
@@ -63,6 +63,7 @@ pinned, and commit the lockfile. No secrets in the repository.
 
 1. Checks pass.
 2. You have looked at the screenshot and fixed what is wrong with it.
-3. The pull request says what you verified and what you could not.
+3. If it changes play, you have walked the piece from start to end like a player, together with what comes before it.
+4. The pull request says what you verified and what you could not.
 
 Test machines have no graphics card: judge beauty and speed on the iPad.

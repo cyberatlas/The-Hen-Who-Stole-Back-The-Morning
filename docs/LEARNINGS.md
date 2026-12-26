@@ -125,6 +125,7 @@ What worked, what didn't, and prompts worth reusing.
 - A hint that is only charming is not a hint. The person freed Wick, heard "that truck looks chilly", and still had no idea what to do. Our first fix gave instructions at every step, and that was too much. What works is in between: point the way, say what is wanted, and hint at the how only after the player has tried.
 - A hint said once is a hint missed. Repeat the one that matters after a couple of minutes, on a clock of its own, so that jokes in between don't put it off.
 - "Nobody could call it pointing" was written in the code as a virtue. If a character promises to point, he has to point.
+- "One task, one pull request" fitted Stage 1, when every task was new ground. In Stage 2 it left the person a stack of pull requests to merge in order, and the gaps between pieces showed only once they were together. Now one playable piece is one pull request, walked through before the person gets it.
 
 ## Prompts: before and after
 

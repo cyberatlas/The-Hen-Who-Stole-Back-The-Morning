@@ -120,6 +120,10 @@ What worked, what didn't, and prompts worth reusing.
 - A hint that is only charming is not a hint. The person freed Wick, heard "that truck looks chilly", and still had no idea what to do. Our first fix gave instructions at every step, and that was too much. What works is in between: point the way, say what is wanted, and hint at the how only after the player has tried.
 - A hint said once is a hint missed. Repeat the one that matters after a couple of minutes, on a clock of its own, so that jokes in between don't put it off.
 - "Nobody could call it pointing" was written in the code as a virtue. If a character promises to point, he has to point.
+- Doing nothing needs an answer too. On the hill the wind drops and the snow slows down within seconds of letting go, and the egg dims at the first touch. The player feels that keeping still is something they do.
+- Put the rule of a scene in a file with no pictures (`src/rooms/hill/vigil.ts`). A minute and a half of waiting is then tested in a blink.
+- A test that stops the clock should also stop the drawing, and draw only when it wants a picture. A run that took over nine minutes here now takes nine seconds.
+- To lift a hen's wing over somebody, swing it out first and then tip it up. Only rolling it outwards hides it behind her back.
 
 ## Prompts: before and after
 

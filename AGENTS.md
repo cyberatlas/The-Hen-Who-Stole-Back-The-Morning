@@ -25,6 +25,7 @@ Address options: `?test=1` exposes `window.__game` and holds the flame still,
 `?compare=1` adds a button for movement (always on in previews).
 
 Two pages beside the game are for choosing: `maude.html` (her look) and `steps.html` (her footsteps).
+`hill.html` is a rough try of the ending, holding still on the egg (`src/rooms/hill/`). The game does not use it.
 
 ## Layout
 

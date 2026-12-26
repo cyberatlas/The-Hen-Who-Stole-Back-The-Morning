@@ -296,6 +296,21 @@ body {
   inset: -7px;
 }
 
+/* A row of slips along the bottom, on the page for choosing the Owl. */
+.acts {
+  position: fixed;
+  inset: auto 0 max(22px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  pointer-events: none;
+}
+
+.acts .tag {
+  font-size: 17px;
+}
+
 /* The controls reminder: a paper tag that unfolds. */
 .controls {
   position: fixed;

@@ -25,6 +25,7 @@ Address options: `?test=1` exposes `window.__game` and holds the flame still,
 `?compare=1` adds a button for movement (always on in previews).
 
 Two pages beside the game are for choosing: `maude.html` (her look) and `steps.html` (her footsteps).
+`ice.html` tries Chapter 2's ice ditch and pie tins (`src/rooms/stubble/`) until the field has room for them. The game does not use it.
 
 ## Layout
 

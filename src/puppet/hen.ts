@@ -52,6 +52,10 @@ export class Hen {
   private readonly standing = new Map<Prop, Solid>();
   private readonly grip = new THREE.Vector3();
   private hop = 0;
+  private pecked: Peck['kind'] | null = null;
+  /** What her last peck worked, and what she put down or used up last. */
+  lastUsed: Fixture | null = null;
+  lastHeld: string | null = null;
   private readonly hopper: Hopper;
   /** While she sits on something, and until she has got up from it. */
   private broody: Broody | null = null;
@@ -197,6 +201,13 @@ export class Hen {
     return this.hopper.takeLanding();
   }
 
+  /** What a peck has just done, once for each peck. */
+  takePeck(): Peck['kind'] | null {
+    const { pecked } = this;
+    this.pecked = null;
+    return pecked;
+  }
+
   get holding(): string | null {
     return this.beak.holding?.name ?? null;
   }
@@ -262,6 +273,9 @@ export class Hen {
       this.pecking = null;
     }
     this.beak.finish(peck);
+    this.pecked = peck.kind;
+    if (peck.kind === 'use') this.lastUsed = peck.fixture;
+    if (before && !this.beak.holding) this.lastHeld = before.name;
     const after = this.beak.holding;
     const taken = this.props.find((prop) => prop === after && after !== before);
     if (taken) {
@@ -334,6 +348,11 @@ export class Hen {
 
   /** Sits side on or better, turning as little as she can. With her back to the player, the joke is lost. */
   private faceThePlayer(seconds: number): void {
+    const out = this.hopper.facesOut;
+    if (out !== undefined) {
+      this.walker.turnTo(out, seconds);
+      return;
+    }
     const camera = Math.atan2(-this.up.x, -this.up.z);
     const turned = turnBetween(camera, this.walker.heading);
     if (Math.abs(turned) > SIDE_ON) this.walker.turnTo(camera + Math.sign(turned) * SIDE_ON, seconds);

@@ -49,6 +49,8 @@ test('the whole opening: a tap, his crows, her getting up, a hint, and she walks
 
   await page.mouse.click(340, 230);
   await expect(page.locator('.invitation')).toHaveCount(0, { timeout: 30_000 });
+  // The camera comes in from outside first.
+  await skip(4);
   await page.waitForFunction(() => window.__game!.state().reginald.beat !== null, undefined, { timeout: 60_000 });
   const beats: (string | null)[] = [];
   for (let i = 0; i < 60 && (await rising(page)) === 'sitting'; i++) {
@@ -59,7 +61,8 @@ test('the whole opening: a tap, his crows, her getting up, a hint, and she walks
   expect(beats).toContain('crowLouder');
   expect(beats).toContain('mutter');
   expect(await reginald()).toBeNull();
-  await skip(8);
+  // Then the Aunties have their say.
+  await skip(24);
   expect(await rising(page)).toBeNull();
   await expect(hint).toHaveText('WASD or arrow keys to walk');
 
@@ -111,7 +114,11 @@ for (const [name, width, height] of [
   test(`the walking hint lies under the left thumb, ${name}`, async ({ page }) => {
     const problems = await open(page, width, height);
     await page.locator('#game').dispatchEvent('pointerdown', { pointerType: 'touch', pointerId: 7, clientX: width - 5, clientY: 5 });
-    await page.evaluate(() => window.__game!.holdRise(4.5));
+    await page.evaluate(() => {
+      window.__game!.holdRise(4.5);
+      // The Aunties have their say first.
+      window.__game!.skip(24);
+    });
     const hint = page.locator('.walk-hint');
     await expect(hint).toHaveText('Drag here to walk', { timeout: 30_000 });
     await expect(hint).toBeVisible({ timeout: 30_000 });

@@ -110,7 +110,11 @@ function strength(hertz: number, beak: number): number {
  * Returns samples from -1 to 1.
  */
 export function voice(name: ReginaldSound, rate: number): Float32Array<ArrayBuffer> {
-  const { notes, volume } = reginaldSounds[name];
+  return sing(reginaldSounds[name], rate);
+}
+
+/** Any bird of the coop: the same throat, with notes of its own. */
+export function sing({ notes, volume }: { notes: Note[]; volume: number }, rate: number): Float32Array<ArrayBuffer> {
   const last = notes[notes.length - 1];
   const samples = new Float32Array(Math.ceil((last.at + last.seconds + 0.13) * rate));
   const rand = seeded(311);

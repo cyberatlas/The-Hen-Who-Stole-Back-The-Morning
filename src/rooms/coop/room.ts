@@ -3,10 +3,11 @@ import type { Sound } from '../../core/sound';
 import { Flame, halo, litPaper } from '../../light/glow';
 import { buildLantern, type Lantern } from '../../light/lantern';
 import { palette } from '../../light/palette';
-import { box, card, layGrain, random, rod, uneven } from '../craft';
+import { box, card, cutBlock, layGrain, random, rod, uneven } from '../craft';
 import { cottonSnow, layCotton } from '../yard/cotton';
 import { buildFarmView, type Farm } from '../yard/farmView';
 import { SNOW } from '../yard/ground';
+import { Aunties } from './aunties';
 import { buildDoor, type Door } from './door';
 import { buildCrate, buildDoorknob, buildNest, buildNestBoxes, buildPail, buildRoosts, type Wobble } from './furniture';
 import { layout } from './layout';
@@ -25,6 +26,7 @@ export interface Room {
   /** The light of the night. It casts no shadows. */
   moon: THREE.DirectionalLight;
   reginald: Reginald;
+  aunties: Aunties;
   /** The round things that rock when she leaves them, by name. */
   wobbles: Record<string, Wobble>;
   /** Corners of everything that must stay on screen. */
@@ -146,16 +148,23 @@ export function buildRoom(sound: Sound): Room {
   scene.add(farm.group);
 
   scene.add(boards(14, FLOOR, palette.balsa, rand), straw(rand), looseStraw());
+  // Dark card under the floor, or lamplit snow shines up between the boards.
+  const under = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR - 0.2, FLOOR - 0.2).rotateX(-Math.PI / 2), card(palette.shade));
+  under.position.y = -0.055;
+  under.receiveShadow = true;
+  scene.add(under);
 
   const back = boards(11, 0.18, palette.barnRed, rand);
   const side = boards(11, 0.18, palette.barnRed, rand);
   for (const wall of [back, side]) {
     for (const [i, board] of wall.children.entries()) {
       const height = 1.9 + rand() * 0.25;
-      board.scale.y = height / 0.13;
       board.position.y = height / 2;
-      // Stretching the board stretched its grain too.
-      layGrain((board as THREE.Mesh).geometry, [FLOOR / 11 - 0.04, height, 0.18], i * 0.37);
+      // Cut again at its own height: stretching it would stretch its sanded edges too.
+      const size: [number, number, number] = [FLOOR / 11 - 0.04, height, 0.18];
+      const shape = cutBlock(...size);
+      layGrain(shape, size, i * 0.37);
+      (board as THREE.Mesh).geometry = shape;
     }
   }
   // Leave a gap in the back wall for the door.
@@ -209,6 +218,8 @@ export function buildRoom(sound: Sound): Room {
 
   const reginald = new Reginald(layout.reginald, sound);
   scene.add(reginald.group);
+  const aunties = new Aunties(layout.aunties, layout.roosts, { x: layout.reginald.position[0], z: layout.reginald.position[2] }, sound);
+  scene.add(aunties.group);
 
   const edge = FLOOR / 2 + 0.2;
   const corners = [
@@ -219,5 +230,5 @@ export function buildRoom(sound: Sound): Room {
     new THREE.Vector3(-edge, 2.5, edge),
     new THREE.Vector3(-edge, -0.1, edge),
   ];
-  return { scene, lamp, lampString: shade.getObjectByName('string')!, lantern, door, farm, moon, reginald, wobbles: { potato: nest.potato, doorknob: knob }, corners };
+  return { scene, lamp, lampString: shade.getObjectByName('string')!, lantern, door, farm, moon, reginald, aunties, wobbles: { potato: nest.potato, doorknob: knob }, corners };
 }

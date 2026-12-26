@@ -50,7 +50,7 @@ Five threads run through the chapters. The player should be able to work each on
 
 **2. Maude’s one real egg.** She sat on it all spring, and it never hatched.
 
-- Her old nest box in the coop is empty, with a round dent in the straw. If she sits there, the music stops and the Aunties go quiet. Then one of them changes the subject, badly.
+- Her old nest box in the coop, the one nearest the Aunties, is empty, with a round dent in the straw. If she sits there, the music stops and the Aunties go quiet. Then one of them changes the subject, badly. That happens once; after that they only leave her be.
 - Nobody says what happened. The most the game ever shows is the dent, the silence and Maude not looking at it.
 - The sadness is never the joke. The joke is always the Aunties being hopeless at kindness.
 - On the hill, nobody mentions it either. An Auntie tucks a little straw from that box around the egg.
@@ -88,11 +88,13 @@ Every friend Maude makes joins the heist, so each one needs a skill, a flaw and 
 
 **Reginald** is tall where Maude is low, and silver, slate and bottle green where she is russet, with a comb a size too big. He crows from an old cotton reel, which he considers a stage.
 
+**The Aunties** are Dot, Fern and Pearl. Dot is round, speckled and certain. Fern is long, thin and wide-eyed, and has always just seen something. Pearl is white and fluffy, and vague. Dot and Fern are cut from the two designs that Maude did not become.
+
 | Character | Who they are | What they bring | Running joke |
 | --- | --- | --- | --- |
 | Maude | A red hen, broody and impossible to argue with | The player | Sits on every round object |
 | Reginald | The rooster, sure that he makes the sun rise | Keeps the coop going; crows on cue in the heist | Is having a professional crisis |
-| Wick | A small moth who lives by the lantern | Hints, by drifting toward what matters | Flies into the glass mid-sentence |
+| Wick | A small moth from the porch lamp, homeless since it went out, and afraid of the dark | Hints, by drifting toward what matters | Flies into the glass mid-sentence |
 | The Aunties | Three hens on the top roost | Advice and gossip in the coop | Agree with each other about different things, and improve every story |
 | Soot | A retired barn cat | Knows every way in and out | Insists it isn’t dinnertime until morning |
 | Colonel Brant | A goose who guards the frozen creek | Noise, and a lot of it | Asks for paperwork |
@@ -141,6 +143,7 @@ A paper tag in the top left corner, labelled Controls, unfolds into a reminder a
 **Peck it, hop on it, sit on it.** The world should answer whatever a curious hen tries.
 
 - **Peck.** With an empty beak, anything within reach answers: a wobble, a tap, sometimes a line. Things that matter to the story always win over things that are only funny.
+- **Who answers.** In the coop it is mostly the Aunties, once for each thing. In the yard it is Wick, once he has come out of his sock. Reginald takes a peck at his stage as interest in Reginald: three remarks about himself, and then he lets himself be talked into crowing again.
 - **Hop.** From Chapter 1, Space takes her onto anything that looks as if it would hold a hen and is no higher than she is: crates, logs, buckets, the potato. She can do it with the lantern in her beak. With nothing to land on it is a small hop on the spot, or on the run. On top she can walk as far as the edge; pushing on for a moment takes her down, and so does another hop. Flutter, from Chapter 3, adds the high places: roosts, fence posts, the truck’s roof. She can go back for the ones she couldn’t reach.
 - **Sit.** On something round, she settles by herself after about a second of keeping still, shuffling round until the player can see her face. Left alone she nods off, unless she is holding the lantern. Moving gets her up at once. It has no button, and it never happens just because she stopped next to something.
 - **What a hop never does** is skip a puzzle. The levels say what can be stood on, and walls, Soot’s steps and closed doors stay closed.
@@ -204,13 +207,19 @@ Maude can always return to the coop. Each finished chapter opens a shortcut to i
 
 This is the first full chapter to build, so it needs to teach everything without a tutorial screen.
 
-1. **The coop.** Reginald crows at the dark. Maude dozes on her potato through all of it, looks at him, at the dark and at the potato, and gets up. The player takes over the moment she lands; a slip of paper says how to walk until they do. Pushing her early only makes her settle deeper, but a player who insists for a second or so gets her up before he has finished. The player learns to walk and peck.
-2. **The lantern.** It hangs by the door. Picking it up shows the main idea: the light follows her, and her beak is full.
-3. **The door.** The latch needs a beak. She has to put the lantern down to open it. The camera comes down to hen height and looks out: the farmhouse with its porch lamp out, the truck, the woodpile, cut corn and a scarecrow, the old barn, the bare hill. One small window is still lit, high in the grain elevator.
-4. **The yard.** The camera follows Maude at hen height, looking towards the farm, and rises to see over things she goes behind. When she turns back it drifts round behind her, no faster than a hand could carry it, and a held push keeps taking her the same way meanwhile. A single step back doesn't turn it. Right by the door it backs into the coop instead, so she is never out of the picture. It never goes through a house. From the yard the coop has a snowy roof and a lit window shaped like an egg; the roof lifts off like a dollhouse lid as she goes in. Her footprints and the light from the open door show the way home. The gate to the field is shut and snowed in. Cold for the first time. Warm spots lead across: the water heater, the porch and, once Maude has warmed it, the truck hood.
-5. **The woodpile.** The jar of oil for the porch lamp is behind it, too dark to see. This is the basic lantern puzzle.
-6. **Soot.** The cat blocks the porch steps. He wants a warm spot on the truck, but the hood is cold. Maude leaves the lantern there to warm it, and it stays warm after she takes the lantern back.
-7. **The porch lamp.** She fills it and lights it from the lantern. The yard glows, and gold-flecked handprints appear, leading out to the field. A dropped candle stub lies beside the first one, with the same gold in it. Nobody remarks on it. For a moment the camera looks down on the prints, then gives the view back. When Maude has followed them to the shut gate, a paper slip says the chapter is over; she can go on walking about.
+1. **The title.** The coop from outside at night, one egg-shaped window lit, and the game’s name pegged to red yarn across the sky. The letters are cut from paper, except MORNING: there only the cards are left, with holes where the letters were. The first tap pulls the yarn up, the roof lifts, and the camera glides in to Reginald.
+2. **The coop.** Reginald crows at the dark. Maude dozes on her potato through all of it, looks at him, at the dark and at the potato, and gets up. The player takes over the moment she lands; a slip of paper says how to walk until they do. Pushing her early only makes her settle deeper, but a player who insists for a second or so gets her up before he has finished. The player learns to walk and peck. Then the Aunties give the reason to go outside: the porch lamp has gone out, it never goes out, and somebody ought to go and look. All three look at Maude. They know nothing about why, and never mention the hill, candles or oil. Pecking the roost gets the next thing she needs to know, and then gossip, such as something that went by outside on its hands. They also remark, once each, on what she carries, climbs on and sits on. When she comes home with the lamp lit, they take the credit.
+3. **The lantern.** It hangs by the door. Picking it up shows the main idea: the light follows her, and her beak is full.
+4. **The door.** The latch needs a beak. She has to put the lantern down to open it. The camera comes down to hen height and looks out: the farmhouse with its porch lamp out, the truck, the woodpile, cut corn and a scarecrow, the old barn, the bare hill. One small window is still lit, high in the grain elevator.
+5. **The yard.** The camera follows Maude at hen height, looking towards the farm, and rises to see over things she goes behind. When she turns back it drifts round behind her, no faster than a hand could carry it, and a held push keeps taking her the same way meanwhile. A single step back doesn't turn it. Right by the door it backs into the coop instead, so she is never out of the picture. It never goes through a house. From the yard the coop has a snowy roof and a lit window shaped like an egg; the roof lifts off like a dollhouse lid as she goes in. Her footprints and the light from the open door show the way home. The gate to the field is shut and snowed in. Cold for the first time. Warm spots lead across: the water heater, the porch and, once Maude has warmed it, the truck hood.
+6. **The monster and Wick.** A bedsheet has frozen on the washing line, out in the open to the right, and as Maude comes near with her lantern a clawed shadow rises on it. The closer the light, the bigger the monster, and she won't touch it while it is big. Left further back, the same light shows two gloves and a feed sack on a rake, and one peck lays it flat. That is half of it. Wick, in a sock on the same line, still won't come out: the dark is big, and he isn't. Has she got anything bigger on their side? She has: her own shadow. Standing close to the lantern, Maude fills the sheet, and what was frightening is now a friend. This is the first lantern puzzle, and it teaches both ways that light and shadow work before Puff up needs them. Wick comes to sit beside her and says who he is: a moth who lives at the porch lamp. Tonight it went out, and he flew until he hit a sock. He can't light it without hands or matches, but she has a lantern. From then on he lives by it and drifts toward the next thing to do. If the player is stuck for a while he says so in a line. Nothing is locked behind the monster, so a player can walk past it. While she is in front of the sheet the camera keeps looking at it, because the puzzle goes back and forth.
+7. **Soot.** The cat blocks the porch steps. He wants a warm spot on the truck, but the hood is cold. Maude leaves the lantern there to warm it, and it stays warm after she takes the lantern back.
+8. **The woodpile.** The jar of oil for the porch lamp is behind it, too dark to see. The jar belongs in the lamp, so somebody has hidden it. This is the lantern puzzle again, the other way round: here the light has to go close.
+9. **The porch lamp.** She fills it and lights it from the lantern. The yard glows, and gold-flecked handprints appear, leading out to the field. A dropped candle stub lies beside the first one, with the same gold in it. Nobody remarks on it. For a moment the camera looks down on the prints, then gives the view back. When Maude has followed them to the shut gate, a paper slip says the chapter is over and the next one is still on the craft table; she can go on walking about.
+
+**Wick hints, and never instructs.** Once he is free he flies a little ahead of the lantern, towards what comes next. After a while he says what is wanted, and leaves the how to Maude: a warm truck, not “put the lantern down”. Only when she has stood at the truck with the lantern in her beak for some twenty seconds does he say that a quick visit won’t thaw it. He repeats a hint only after two minutes. When she carries the oil away, he stays with the light.
+
+**Three clues to Pockets**, for a player who wonders who did it: the second sock is missing from the washing line, the oil jar has been taken out of the lamp and hidden, and the prints are real hands. Wick remarks on each, and never works it out. Pockets gives the sock back in Chapter 5.
 
 ## Look and sound
 
@@ -247,7 +256,7 @@ Rule 3 is also practical. Paper joints avoid the bending and stretching problems
 - A paper slip in the top right corner names the song that is playing. It starts on automatic, where each place plays its own. Each tap picks the next song, which then plays everywhere, and after the last it is automatic again.
 - Drums are things from the coop: a feed sack, a seed scoop and a broom. In Barn groove, players drop out and come back from section to section, so it takes three times through the tune to repeat.
 - Music thins out as Maude gets cold, and returns near warmth. The drums leave first, then the strings, then the bass. The music box never stops.
-- Handmade effects: paper rustles, felt taps, a cork for footsteps, softly in tune with the farm’s music.
+- Handmade effects: paper rustles, felt taps, a cork for footsteps, softly in tune with the farm’s music. Everything she pecks at sounds like what it would be on a craft table: a tin, a hollow box, a pumpkin. All of them sit under the music.
 - After the egg hatches, the first sound is ordinary birdsong.
 
 **Things to make yourself.** These would make the game unmistakably yours, and a phone is enough:

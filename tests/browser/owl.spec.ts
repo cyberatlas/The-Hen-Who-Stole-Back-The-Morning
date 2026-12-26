@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { field } from '../../src/rooms/stubble/layout';
 
 for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820, 1180]] as const) {
-  test(`the Owl crossing plays from the fence to the scarecrow, ${name}`, async ({ page }) => {
+  test(`the Owl crossing plays: passed over, caught, frozen, and caught in the open, ${name}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     const problems: string[] = [];
     page.on('pageerror', (error) => problems.push(error.message));
@@ -84,21 +84,15 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await skip(1);
     expect((await state()).maude.holding).toBe('lantern');
 
-    // To the scarecrow, and back for another go.
-    await page.evaluate(([x, z]) => window.__game!.standInField(x, z), [field.goal.x + 1.4, field.goal.z + 1.2]);
-    await skip(4);
-    expect((await state()).across).toBe(true);
-    await photograph('across');
-    for (const look of ['The Gentleman', 'The Pale One', 'The Dinner Guest']) {
-      await page.getByRole('button', { name: /^Look: / }).click();
-      await expect(page.getByRole('button', { name: `Look: ${look}` })).toBeVisible();
-      await skip(0.5);
-      await photograph(look.replace(/ /g, '-').toLowerCase());
-    }
-    await page.getByRole('button', { name: 'Cross again' }).click();
-    await skip(1);
-    expect(await state()).toMatchObject({ across: false, caught: 0, maude: { holding: 'lantern', x: field.start.x, z: field.start.z } });
-    await expect(page.getByText('Across!')).toBeHidden();
+    // Beyond the first ice, standing still is not enough while the light hangs from her beak.
+    await page.evaluate((z) => window.__game!.standInField(3.4, z), field.open - 1);
+    await page.keyboard.down('ArrowUp');
+    expect(await until('near')).toBe(true);
+    await page.keyboard.up('ArrowUp');
+    expect((await state()).words[0]).toBe('Oh, a light. And it’s coming');
+    await skip(4.6);
+    expect((await state()).caught).toBe(2);
+    await expect(page.getByText('hangs from a beak.')).toBeVisible();
     expect(problems).toEqual([]);
   });
 }

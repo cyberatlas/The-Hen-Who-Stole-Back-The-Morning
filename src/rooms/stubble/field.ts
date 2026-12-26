@@ -9,21 +9,26 @@ import { buildScarecrow } from '../scarecrow';
 import { cottonSnow, layCotton } from '../yard/cotton';
 import { hand } from '../yard/handprints';
 import { softShadow } from '../yard/tracks';
+import { ditchPlan, scarecrowAt } from './ditchLayout';
+import { Course } from './ditchLight';
 import { field } from './layout';
 
 /** The top of the snow. */
 export const SNOW = 0;
+/** How far above its branch the middle of the Owl is, which is where the light has to land. */
+export const OWL_SITS = 0.75;
 
 const away = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export const isHidden = (spot: Spot) => field.bundles.some((bundle) => away(spot, bundle) < field.bundle.hides);
-export const isAcross = (spot: Spot) => away(spot, field.goal) < field.goal.radius;
+/** She has come as far as the ice. */
+export const isAcross = (spot: Spot) => spot.z < field.ice.z + 0.6;
 
 export function stubbleGround(): Ground {
-  const { halfWidth, from, to, bundles, bundle, goal } = field;
+  const { halfWidth, from, to, bundles, bundle } = field;
   return {
     bounds: { minX: -halfWidth, maxX: halfWidth, minZ: to, maxZ: from },
-    solids: [...bundles.map((spot) => ({ kind: 'circle' as const, ...spot, radius: bundle.radius })), { kind: 'circle', x: goal.x, z: goal.z, radius: 0.3 }],
+    solids: [...bundles.map((spot) => ({ kind: 'circle' as const, ...spot, radius: bundle.radius })), { kind: 'circle', ...scarecrowAt, radius: 0.3 }],
     height: () => SNOW,
     outdoors: () => 1,
   };
@@ -118,21 +123,25 @@ function handprints(): THREE.Group {
   return group;
 }
 
-/** A dead tree with one branch fit for an owl. */
-function perch(): THREE.Group {
-  const { x, z, height } = field.perch;
+/** A dead tree with one branch fit for an Owl, whose middle is at `perch`. */
+function perchTree(perch: THREE.Vector3): THREE.Group {
   const tree = new THREE.Group();
-  tree.position.set(x, SNOW, z);
-  const bark = card(palette.bark);
+  tree.position.set(perch.x, SNOW, perch.z);
+  const bark = card(palette.farWood);
   const limb = (long: number, thick: number, at: [number, number, number], lean: number) => {
     const piece = rod(long, thick, bark);
     piece.position.set(...at);
     piece.rotation.z = lean;
     tree.add(piece);
   };
-  limb(height, 0.16, [0.6, height / 2, 0], 0.06);
-  limb(1.5, 0.09, [0, height - 0.12, 0], Math.PI / 2 - 0.06);
-  limb(1.7, 0.09, [0.95, height + 0.6, 0], -0.4);
+  const branch = perch.y - OWL_SITS;
+  limb(perch.y + 0.5, 0.13, [0.85, perch.y / 2 + 0.1, 0], 0.07);
+  limb(1.5, 0.07, [0.1, branch - 0.06, 0], Math.PI / 2 - 0.08);
+  limb(1.2, 0.07, [1.2, perch.y + 0.55, 0], -0.5);
+  const shadow = softShadow();
+  shadow.position.set(0.93, 0.02, 0);
+  shadow.scale.setScalar(0.5);
+  tree.add(shadow);
   return tree;
 }
 
@@ -141,8 +150,9 @@ export interface Field {
   moon: THREE.DirectionalLight;
 }
 
-/** The rough Stubble: snow, rows of cut corn, three bundles and the scarecrow at the far side. */
-export function buildField(): Field {
+/** The Stubble: snow, rows of cut corn, bundles, the scarecrow at the far side and the Owl's tree. */
+export function buildField(perch: THREE.Vector3): Field {
+  const course = new Course(ditchPlan.course);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(palette.nightHaze);
   scene.fog = new THREE.Fog(palette.nightHaze, 12, 40);
@@ -151,7 +161,8 @@ export function buildField(): Field {
   moon.position.set(5, 8, 8);
   scene.add(moon);
 
-  const { halfWidth, from, to, bundles, goal } = field;
+  const { halfWidth, from, to, bundles } = field;
+  const foot = scarecrowAt;
   const shape = new THREE.PlaneGeometry(130, 150).rotateX(-Math.PI / 2).translate(0, SNOW, -50);
   layCotton(shape);
   shape.setAttribute('color', new THREE.BufferAttribute(new Float32Array(shape.getAttribute('position').count * 3).fill(0.8), 3));
@@ -165,7 +176,7 @@ export function buildField(): Field {
   for (let z = -2.6; z > to; z -= 1.5) {
     for (let x = -halfWidth; x < halfWidth; x += 0.42) {
       const spot = { x: x + (rand() - 0.5) * 0.2, z: z + (rand() - 0.5) * 0.25 };
-      if (rand() < 0.2 || away(spot, goal) < goal.radius || bundles.some((one) => away(spot, one) < field.bundle.hides)) continue;
+      if (rand() < 0.2 || course.nearest(spot).away < 1.5 || away(spot, { x: foot.x + 0.6, z: foot.z + 0.8 }) < 3.4 || bundles.some((one) => away(spot, one) < field.bundle.hides)) continue;
       stubs.push({ ...spot, tall: 0.16 + rand() * 0.22, ...lean() });
     }
   }
@@ -187,15 +198,18 @@ export function buildField(): Field {
   }
 
   bundles.forEach((spot, i) => scene.add(bundle(spot, 901 + i * 31)));
-  const scarecrow = buildScarecrow();
-  scarecrow.position.set(goal.x, SNOW, goal.z);
+  const scarecrow = buildScarecrow(1.7);
+  scarecrow.position.set(foot.x, SNOW, foot.z);
+  const under = softShadow();
+  under.position.set(foot.x, SNOW + 0.02, foot.z);
+  under.scale.setScalar(0.6);
   // A painted glow at his feet: the lantern stays the only lamp.
   const glow = halo(1.9, 0.4);
-  glow.position.set(goal.x, 1, goal.z + 0.4);
+  glow.position.set(foot.x, 1, foot.z + 0.4);
   // The same patch of light, lying on the snow.
   const { map, color, blending } = glow.material;
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 6.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map, color, blending, transparent: true, opacity: 0.7, depthWrite: false, fog: false }));
-  pool.position.set(goal.x, SNOW + 0.03, goal.z + 0.3);
-  scene.add(scarecrow, glow, pool, perch(), handprints());
+  pool.position.set(foot.x, SNOW + 0.03, foot.z + 0.3);
+  scene.add(scarecrow, under, glow, pool, perchTree(perch), handprints());
   return { scene, moon };
 }

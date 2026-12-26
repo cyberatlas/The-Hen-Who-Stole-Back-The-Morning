@@ -23,7 +23,7 @@ Address options: `?test=1` exposes `window.__game` and holds the flame still,
 `?test=1&opening=1` plays the opening too,
 `?debug=1` shows the graphics path and the sound's state, `?webgl=1` forces WebGL 2,
 `?field=1` starts in Chapter 2's field (`src/rooms/stubble/`),
-`?compare=1` adds buttons for movement and, in the field, for the Owl's temper (always on in previews).
+`?compare=1` adds buttons for movement and, in the field, for the Owl's temper and look (always on in previews).
 
 Three pages beside the game are for choosing: `maude.html` (her look), `steps.html` (her footsteps) and `owl-looks.html` (the Owl's look, flight and voice).
 

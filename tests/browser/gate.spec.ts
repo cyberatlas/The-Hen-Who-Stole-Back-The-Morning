@@ -63,7 +63,7 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
 
     // Without her lantern she stays here, and the slip says why.
     await stand(-1, -19.2, Math.PI);
-    await expect(page.getByText('There’s room under the gate.')).toHaveCount(1);
+    await expect(page.getByText('It’s only snow under the gate.')).toHaveCount(1);
     await stand(0.6, -17.4, 0);
     await peck();
     expect((await farmState()).maude.holding).toBeNull();
@@ -77,11 +77,17 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await peck();
     expect((await farmState()).maude.holding).toBe('lantern');
 
-    // With it, one peck. Pushing and pecking in the dark does nothing.
+    // With it, she digs. Pushing and pecking in the dark does nothing.
     await stand(0, -19.5, Math.PI);
     await skip(2);
+    await expect(page.getByText('It’s only snow under the gate.')).toBeVisible();
     await photograph('slip');
-    await peck();
+    await page.keyboard.down('e');
+    await skip(2.5);
+    await photograph('digging');
+    for (let i = 0; i < 60 && await page.locator('.passage .iris').first().isHidden(); i++) await skip(0.1);
+    await page.keyboard.up('e');
+    await skip(1);
     await page.keyboard.down('ArrowUp');
     await skip(1.5);
     await page.keyboard.press('e');
@@ -114,7 +120,7 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await page.keyboard.up('ArrowUp');
 
     // Across by thumb, from bundle to bundle, keeping still whenever the Owl is near.
-    const way = [...field.bundles.map(({ x, z }) => [x - Math.sign(x) * 1.1, z]), [field.goal.x + 0.8, field.goal.z + 0.8]];
+    const way = [...field.bundles.map(({ x, z }) => [x - Math.sign(x) * 1.1, z]), [field.ice.x, field.ice.z]];
     const crossed = await page.evaluate(([places]) => {
       const game = window.__game!;
       const canvas = document.querySelector('#game')!;
@@ -122,7 +128,7 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
       // Made-up fingers can't be captured.
       canvas.setPointerCapture = () => {};
       let [next, down, warned, time] = [0, false, 0, 0];
-      for (; time < 150 && !game.field()!.across; time += 1 / 15) {
+      for (; time < 150 && Math.hypot(places.at(-1)![0] - game.field()!.maude.x, places.at(-1)![1] - game.field()!.maude.z) > 0.5; time += 1 / 15) {
         const { maude, owl } = game.field()!;
         warned = owl.near ? warned + 1 / 15 : 0;
         const [dx, dz] = [places[next][0] - maude.x, places[next][1] - maude.z];
@@ -142,27 +148,26 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
       if (down) thumb('pointerup', 100, 300);
       return { time, ...game.field()! };
     }, [way]);
-    expect(crossed).toMatchObject({ across: true, caught: 0, frozen: 0 });
+    expect(crossed).toMatchObject({ caught: 0, frozen: 0, maude: { holding: 'lantern' } });
     expect(crossed.time).toBeLessThan(100);
-    await skip(4);
-    await photograph('across');
+    await photograph('ice');
 
-    // Home by the slip, to where she left, with everything as it was.
-    await page.getByRole('button', { name: 'Back to the farm' }).click();
-    await skip(7);
+    // Home by the fence, to where she left, with everything as it was.
+    await page.evaluate(() => window.__game!.standInField(0, 1.2));
+    await peck();
+    await skip(6);
     expect(await fieldState()).toBeNull();
     const home = await farmState();
     expect(home).toMatchObject({ room: 'yard', maude: { holding: 'lantern' }, yard: { lamp: 'lit' }, rescues: 0 });
     expect(Math.hypot(home.maude.x - DOOR.x, home.maude.z - DOOR.z + 19.5)).toBeLessThan(0.8);
     expect(Math.max(Math.abs(home.maudeOnScreen.x), Math.abs(home.maudeOnScreen.y))).toBeLessThan(0.9);
     expect(home.music.place).toBe('porch');
-    await expect(page.getByText('Across!')).toBeHidden();
     await photograph('home');
 
     // And under once more: a fresh start, and back by a peck at the fence behind her.
     await peck();
     await skip(6);
-    expect(await fieldState()).toMatchObject({ across: false, caught: 0, maude: { z: field.start.z, holding: 'lantern' } });
+    expect(await fieldState()).toMatchObject({ asleep: false, maude: { z: field.start.z, holding: 'lantern' } });
     await page.keyboard.down('ArrowDown');
     await skip(1);
     await page.keyboard.up('ArrowDown');

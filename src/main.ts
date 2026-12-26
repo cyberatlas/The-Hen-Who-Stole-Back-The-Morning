@@ -41,6 +41,7 @@ import { flicker } from './light/flicker';
 import { Warmth } from './light/warmth';
 import { FLOOR_HEIGHT, Hen } from './puppet/hen';
 import { Puff } from './puppet/puff';
+import { voice } from './puppet/reginaldVoice';
 import { sootMumble } from './puppet/sootVoice';
 import { wickMumble } from './puppet/wickVoice';
 import { coopGround } from './rooms/coop/ground';
@@ -76,6 +77,9 @@ const CLOSE = { halfWidth: 2.7, halfHeight: 2.3 };
  * that they and she are both in the picture from most of the room.
  */
 const ROOST = { lift: 0.75, back: 0.3, reach: { near: 5.8, far: 7.2 } };
+
+/** Reginald, heard from the far end of the field. */
+const farCrow = (rate: number) => voice('crow', rate).map((value) => value * 0.35);
 
 /**
  * Test machines draw in software, about a second a picture. If every tick drew
@@ -219,7 +223,11 @@ async function start(): Promise<void> {
   passage.className = 'passage';
   document.body.append(passage);
   function enterField(): void {
-    field ??= new Crossing({ sound, input, foley, steps, frost, peckButton, band, programme, musicTag, corner, aspect: () => camera.aspect, test: params.test, moods: params.compare, leave: () => comingBack.start(yard.wick.state === 'free' ? null : { lines: ['And back again,', 'tail last.'] }) });
+    if (field?.over) {
+      field.remove();
+      field = null;
+    }
+    field ??= new Crossing({ sound, input, foley, steps, frost, peckButton, hopButton, band, programme, musicTag, corner, aspect: () => camera.aspect, test: params.test, moods: params.compare, wick: () => params.field || yard.wick.state === 'free', crow: () => sound.play('farCrow', farCrow), again: () => oncemore.start(), leave: () => comingBack.start(yard.wick.state === 'free' ? null : { lines: ['And back again,', 'tail last.'] }) });
     field.enter();
     field.warmUp(renderer);
     inField = true;
@@ -232,7 +240,8 @@ async function start(): Promise<void> {
     document.body.classList.remove('in-field');
     settleAt(maude.motion.spot, 0);
   }, wickLines.back);
-  const between = () => goingUnder.busy || comingBack.busy;
+  const oncemore = new Rescue(passage, enterField, [{ lines: ['Once more,', 'from the fence.'] }]);
+  const between = () => goingUnder.busy || comingBack.busy || oncemore.busy;
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
 
   if (params.opening) {
@@ -519,6 +528,7 @@ async function start(): Promise<void> {
     else play(step);
     goingUnder.update(step);
     comingBack.update(step);
+    oncemore.update(step);
   }
   if (params.field) enterField();
   let paused = false;

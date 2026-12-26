@@ -3,7 +3,6 @@ import type { Spot } from '../../core/collide';
 import { OwlBird } from '../../puppet/owlBird';
 import type { OwlDesign } from '../../puppet/owlDesigns';
 import { Stepper } from '../../puppet/stepper';
-import { field } from './layout';
 import { DIVE, type Owl } from './owl';
 
 type Point = [x: number, y: number];
@@ -24,7 +23,8 @@ export class OwlShadow {
   private readonly ink = new THREE.MeshBasicMaterial({ color: 0x070b1c, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
   private readonly stepper = new Stepper();
 
-  constructor(private readonly ground: number) {
+  /** `ground` is the highest snow near a spot, so that no bank sticks out through it. */
+  constructor(private readonly ground: (spot: Spot) => number) {
     // Lying flat, with its beak towards +z.
     const flat = (points: Point[]) => new THREE.Mesh(new THREE.ShapeGeometry(cut(points)).rotateX(Math.PI / 2), this.ink);
     // The wings begin at the shoulders, so that nothing is painted twice.
@@ -43,7 +43,7 @@ export class OwlShadow {
       return;
     }
     // It glides: like Maude's, its place moves smoothly and only its pose steps.
-    this.group.position.set(at.x, this.ground + 0.05, at.z);
+    this.group.position.set(at.x, this.ground(at) + 0.05, at.z);
     this.group.rotation.y = heading;
     this.ink.opacity = Math.min(0.82, this.ink.opacity + seconds * 1.6);
     // The closer to the ground, the smaller and darker.
@@ -63,7 +63,7 @@ const TO = new THREE.Vector3(0, 0.25, -1.25);
 export class OwlInTheField {
   readonly group = new THREE.Group();
   private bird!: OwlBird;
-  private doing: 'perched' | 'out' | 'diving' | 'sorry' = 'perched';
+  private doing: 'perched' | 'out' | 'diving' | 'sorry' | 'bed' = 'perched';
 
   constructor(design: OwlDesign, private readonly perch: THREE.Vector3) {
     this.dress(design);
@@ -84,11 +84,24 @@ export class OwlInTheField {
     this.bird.do('perched');
   }
 
+  /** Light on its branch at last. Nothing else will happen tonight. */
+  goToBed(act: 'talking' | 'dozing' | 'asleep'): void {
+    if (this.doing !== 'bed') this.settle();
+    this.doing = 'bed';
+    this.bird.do(act);
+  }
+
+  get speech(): THREE.Vector3 {
+    return this.bird.speech;
+  }
+
   /** On its perch while it waits, out of sight while only its shadow shows, and coming down on her feet first. */
   update({ state }: Owl, light: Spot, talking: boolean, seconds: number): void {
-    const at = new THREE.Vector3(light.x, this.perch.y - field.perch.height, light.z);
+    const at = new THREE.Vector3(light.x, 0, light.z);
     const { bird } = this;
-    if (state === 'diving') {
+    if (this.doing === 'bed') {
+      // It has other things on its mind.
+    } else if (state === 'diving') {
       if (this.doing !== 'diving') {
         bird.place(at.clone().add(FROM), 0);
         bird.swoop(at.clone().add(TO), DIVE);
@@ -102,7 +115,7 @@ export class OwlInTheField {
     } else if (this.doing === 'out') this.settle();
     if (this.doing === 'perched') bird.do(talking ? 'talking' : 'perched');
     this.group.visible = this.doing !== 'out';
-    bird.watch(this.doing === 'diving' ? null : at);
+    bird.watch(this.doing === 'diving' || this.doing === 'bed' ? null : at);
     bird.update(seconds);
   }
 }

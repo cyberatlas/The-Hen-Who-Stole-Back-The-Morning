@@ -47,8 +47,8 @@ export const wickLines = {
   sock: [{ lines: ['There were two socks up there.', 'Somebody took the good one.'] }],
   /** One nudge for each errand. They say what is wanted, and leave the how to her. */
   /** In the dark, as Maude goes under the gate, and as she comes back. */
-  under: [{ lines: ['Under the gate? You first.', 'I’ll mind the yard.'] }],
-  back: [{ lines: ['Back already?', 'I minded everything.'] }],
+  under: [{ lines: ['Under the gate? You first.', 'I’ll stay close to the lamp.'] }],
+  back: [{ lines: ['Back already?', 'I’d only just got brave.'] }],
   nudgePorch: [{ lines: ['Over there, by the front door.', 'That’s the good lamp.'] }],
   nudgeSoot: [{ lines: ['He won’t budge for us.', 'He might for a warm truck.'] }],
   /** She stands by the truck with the lantern in her beak, and nothing happens. */

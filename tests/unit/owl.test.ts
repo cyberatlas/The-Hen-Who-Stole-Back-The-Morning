@@ -22,7 +22,7 @@ function run(owl: Owl, light: Light | ((time: number) => Light), seconds: number
 function cross(mood: Mood, reaction: number | null, seed: number, step = STEP) {
   const owl = new Owl(mood, seeded(seed));
   const walker = new Walker({ x: 0, z: 0 }, Math.PI, stubbleGround(), { x: 0, z: -1 });
-  const way = [...field.bundles.map(({ x, z }) => ({ x: x + Math.sign(-x) * 1.1, z })), field.goal];
+  const way = [...field.bundles.map(({ x, z }) => ({ x: x + Math.sign(-x) * 1.1, z })), field.ice];
   let [time, caught, warned, next, longestHold, hold] = [0, 0, 0, 0, 0, 0];
   while (!isAcross(walker.spot) && time < 400) {
     time += step;
@@ -70,6 +70,14 @@ describe('the Owl', () => {
     run(patient, () => ((clear ||= !patient.near) ? moving : still), 4);
     expect(patient.state).not.toBe('diving');
     expect(patient.near).toBe(false);
+  });
+  it('takes a light that hangs from a beak in the open, however still, but not one on the ground', () => {
+    const owl = new Owl(moods[0], seeded(3));
+    let stopped = false;
+    expect(run(owl, () => ({ ...((stopped ||= owl.near) ? still : moving), exposed: true }), 12)).toEqual(['sets off', 'caught']);
+    let down = false;
+    const other = new Owl(moods[0], seeded(3));
+    expect(run(other, () => ((down ||= other.near) ? still : { ...moving, exposed: true }), 12)).toEqual(['sets off', 'passes']);
   });
   it('always leaves in the end, whatever a busy thumb does', () => {
     for (let seed = 1; seed < 60; seed++) {

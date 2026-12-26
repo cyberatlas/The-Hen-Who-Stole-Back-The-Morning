@@ -683,7 +683,6 @@ body {
 
 /* Out in the field, the farm keeps quiet. */
 .in-field > :is(.card, .noise, .key-slip, .chapter-end, .walk-hint, .iris),
-.in-field > .round.hop,
 .in-field .farm-only {
   display: none;
 }

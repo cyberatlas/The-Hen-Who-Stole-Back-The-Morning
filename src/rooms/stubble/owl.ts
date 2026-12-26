@@ -40,6 +40,8 @@ export interface Light {
   moving: boolean;
   /** Behind a bundle, where nothing shows. */
   hidden: boolean;
+  /** It hangs from a beak out in the open. The Owl takes it then, moving or not. */
+  exposed?: boolean;
 }
 
 export type OwlState = 'away' | 'coming' | 'leaving' | 'diving';
@@ -112,7 +114,7 @@ export class Owl {
     };
 
     const toLight = Math.hypot(this.at.x - light.spot.x, this.at.z - light.spot.z);
-    if (seen && toLight < STRIKE && this.noticed > this.mood.grace) {
+    if (toLight < STRIKE && (light.exposed || (seen && this.noticed > this.mood.grace))) {
       this.turnTo('diving');
       this.target = { ...light.spot };
       return null;

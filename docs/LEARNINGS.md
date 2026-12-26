@@ -81,6 +81,7 @@ What worked, what didn't, and prompts worth reusing.
 - A rounded lip that hangs unevenly over the edge does more for snow on a roof than the lumps on top. Keep the board underneath a little smaller, or it cuts through.
 - Whether a rule is fun is a question for a rough page of its own, not for the game. The Owl's rule is a small file without any drawing (`src/rooms/stubble/owl.ts`), so a test can walk the field hundreds of times with a quick, slow or careless player before anybody plays it.
 - Two chapters need not share a scene. The field has its own Maude, camera and lantern, and the farm stands still while she is out there, so coming home needs no rebuilding. What they share (sound, music, buttons, the thumb) is handed over in one list (`Shared` in `src/rooms/stubble/crossing.ts`).
+- A rule the player has learned may get one harder version, if somebody says why. In the open field the Owl also takes a light that hangs still from a beak, so standing still no longer works and putting the lantern down does. That is what the ice puzzle needs, and without it a patient player could carry the lamp past the whole puzzle.
 - A dark moment between two places hides the building of the next one. Put a line of the story in it, or it looks like a fault.
 - A hunter that flies at the last place where it saw the light needs no list of cases. Stopping early, stopping late and walking off too soon each turn out as you would expect.
 - Danger behind the camera can't be seen, so the all-clear has to be: the moon and the music come back at the moment when it is safe to walk, and not before.
@@ -134,6 +135,9 @@ What worked, what didn't, and prompts worth reusing.
 - Build an open wing hanging from a body that stands upright. Tip the body forward and the same wing is flying; leave it upright and it is braking or pouncing.
 - Compare looks doing what the character will do, in the light it will be met in. Three Owls that only sat under a lamp would have been a choice about hats.
 - Count a new puppet's triangles before calling it done. The Owl's hundreds of small feathers needed only half as many folds as Maude's, and nobody can see the difference.
+- Light in a puzzle can be painted and still follow rules. The rules (`ditchLight.ts`, `tinsBeam.ts`) know nothing about drawing, so a test can try every way the pie tins can face. That found a shortcut that skipped the high tin.
+- Let the thing that is stuck give the hint. Light seeps a little way under the snow that stops it, and the tin that sends it astray stirs in the wind. Nobody has to say a word.
+- The goal of a puzzle has to be in the picture while the player works on it. Held upright, the Owl's branch was off screen until the camera stood still for the pie tins.
 - The camera out of doors stands behind her, so whatever flies out behind her flies out of the picture. What the player should notice has to land beside her.
 - Dig by pushing the snow's own points down, with a scrap of brown felt lying ready underneath. Where the snow sinks below the felt, the edge of the hole draws itself.
 - One button can do two things if the first is never late. A tap on Peck still acts at once; only putting something down waits for the button to come up.

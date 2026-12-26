@@ -176,17 +176,18 @@ test('the whole chapter can be walked, from the title to the gate and home', asy
   await walk(porch[0], yard(-2, -19), yard(0, -19.3));
   await wait(2);
   expect((await state()).yard.ended).toBe(true);
-  // A look at the field, and back under the fence.
-  await peck();
-  await wait(6);
-  expect(seen).toContain('Under the gate? You first. I’ll mind the yard.');
+  // Under it by foot, a look at the field, and back under the fence.
+  await page.keyboard.down('e');
+  await wait(12);
+  await page.keyboard.up('e');
+  expect(seen).toContain('Under the gate? You first. I’ll stay close to the lamp.');
   expect(await page.evaluate(() => window.__game!.field()?.maude.holding)).toBe('lantern');
   await page.keyboard.down('ArrowDown');
   await wait(1);
   await page.keyboard.up('ArrowDown');
   await peck();
   await wait(6);
-  expect(seen).toContain('Back already? I minded everything.');
+  expect(seen).toContain('Back already? I’d only just got brave.');
   expect(await page.evaluate(() => window.__game!.field())).toBeNull();
   await walk(yard(0.8, -10), yard(0, -4.4), yard(0, -1), [1.2, -2.4]);
   await wait(6);

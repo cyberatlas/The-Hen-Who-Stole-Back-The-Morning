@@ -1,6 +1,7 @@
 # Roadmap
 
-Each task changes one visible thing and is one pull request. Tasks in the same
+Each task changes one visible thing. Tasks that make one playable piece go into
+one pull request, with a commit or more for each. Tasks in the same
 **wave** can be built at the same time; a wave starts when the one before it is
 merged, unless a task says it needs less.
 

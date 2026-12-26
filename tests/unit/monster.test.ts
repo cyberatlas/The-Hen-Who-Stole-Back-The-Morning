@@ -209,23 +209,24 @@ describe('Wick', () => {
     expect(yard.soot.met).toBe(true);
     expect(leansTo({ x: yard.hood.top.x, z: yard.hood.top.z })).toBeGreaterThan(0.15);
   });
-  it('talks her all the way from the sock to the truck, and says it again if she is still looking', () => {
+  it('hints at each step from the sock to the truck, and again later if she is still looking', () => {
     const { yard, maude, said, run, peck, go } = freed();
     const inYard = (x: number, z: number): Spot => ({ x: door.x + x, z: door.z + z });
     const heard = (topic: keyof typeof wickLines) => said.has(wickLines[topic][0].lines[0]);
     go(byTheLine(washing.rake.x, 4.2));
     run(32);
-    expect(said).toContain(wickLines.wants[1].lines[0]);
     peck();
     go(inYard(-2, -13), Math.PI);
-    run(60);
+    run(30);
     expect(heard('nudgePorch')).toBe(true);
     said.clear();
-    run(45);
+    run(30);
+    expect(heard('nudgePorch')).toBe(false);
+    run(60);
     expect(heard('nudgePorch')).toBe(true);
     const onHouse = placedAt({ x: 0.3, z: 3 }, { x: farm.house.at[0], z: farm.house.at[1] }, farm.house.turn);
     go(inYard(onHouse.x, onHouse.z), Math.PI);
-    run(18);
+    run(24);
     expect(heard('nudgeSoot')).toBe(true);
     // Beside the truck, but not quite.
     go(inYard(0.6, -14.2), Math.PI / 2);
@@ -236,14 +237,17 @@ describe('Wick', () => {
     expect(heard('closer')).toBe(true);
     peck();
     go(inYard(2.3, -14.2), 1.9);
-    run(1);
-    expect(heard('leaveItHere')).toBe(true);
+    run(4);
+    // She gets a chance to think of it herself.
+    expect(heard('stay')).toBe(false);
+    run(9);
+    expect(heard('stay')).toBe(true);
     peck();
     run(5);
     expect(heard('melting')).toBe(true);
     run(12);
     expect(yard.soot.state).toBe('hood');
-    run(20);
+    run(30);
     expect(heard('nudgeOil')).toBe(true);
   });
   it('never says more than two short lines at once', () => {

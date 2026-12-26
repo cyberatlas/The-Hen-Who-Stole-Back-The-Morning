@@ -17,14 +17,14 @@ const HEARS = 5;
 const STUCK = 16;
 const IDEA = 15;
 /** Seconds before he says the same thing again to a player who is still looking. */
-const AGAIN = 40;
-/** How near the truck she is when he says to leave the lantern there, or that it stands a little too far off. */
-const BY_THE_TRUCK = { here: 3, almost: 4.5 };
+const AGAIN = 75;
+/** How near the truck she is, or the lantern she left a little too far off, before he hints. And after how many seconds there. */
+const BY_THE_TRUCK = { here: 3, almost: 4.5, hintsAfter: { stay: 11, closer: 6, melting: 0 } };
 /** How far from the lantern he flies, and how far he leans towards what matters. */
 const CIRCLE = 0.27;
-const LEANS = 1.05;
+const LEANS = 0.9;
 /** And while he says where to go. */
-const POINTS = 1.25;
+const POINTS = 1.15;
 /** Seconds of being stunned by the glass. */
 const TINK = 0.8;
 
@@ -59,15 +59,14 @@ const remarks: Record<Errand['id'], [topic: WickTopic, after: number][]> = {
   prints: [['prints', 4]],
 };
 
-/** Where to go next, and how many seconds into the errand he first says so. He repeats it until she has got there. */
+/** A hint at what comes next, and how many seconds into the errand he first gives it. He says what is wanted, never how to do it. */
 const nudges: Partial<Record<Errand['id'], [topic: WickTopic, after: number]>> = {
-  porch: ['nudgePorch', 28],
-  soot: ['nudgeSoot', 3],
-  oil: ['nudgeOil', 10],
-  lamp: ['nudgeLamp', 25],
-  light: ['nudgeLight', 3],
+  porch: ['nudgePorch', 20],
+  soot: ['nudgeSoot', 9],
+  oil: ['nudgeOil', 20],
+  light: ['nudgeLight', 9],
 };
-const pointing = new Set<CardText>([...Object.values(nudges).flatMap(([topic]) => [...wickLines[topic]]), wickLines.wants[1]]);
+const pointing = new Set<CardText>([...Object.values(nudges).flatMap(([topic]) => [...wickLines[topic]]), wickLines.wants[0]]);
 
 /** And about what she gets up to on the way, once each. */
 const asides: Record<string, WickTopic> = {
@@ -98,6 +97,9 @@ export class Wick {
   private waited = 0;
   /** Since this errand began, or since he last said where to go. */
   private lost = 0;
+  /** What he could say at the truck, and for how long that has been so. */
+  private atTruck: keyof typeof BY_THE_TRUCK.hintsAfter | null = null;
+  private lingers = 0;
   private scares = 0;
   private errand: Errand['id'] | null = null;
   private sinceTink = 100;
@@ -207,6 +209,9 @@ export class Wick {
 
   private help(around: Surroundings, seconds: number): void {
     const { maude, errand, quiet, outdoors, pecked, seat } = around;
+    const atTruck = errand.id === 'soot' ? this.byTheTruck(around) : null;
+    this.lingers = atTruck === this.atTruck ? this.lingers + seconds : 0;
+    this.atTruck = atTruck;
     if (errand.id !== this.errand) {
       this.errand = errand.id;
       this.waited = this.lost = 0;
@@ -219,9 +224,8 @@ export class Wick {
       this.say(aside);
       return;
     }
-    const byTheTruck = errand.id === 'soot' ? this.atTheTruck(around) : null;
-    if (byTheTruck) {
-      if (!this.told.has(byTheTruck) || this.lost > AGAIN) this.point(byTheTruck);
+    if (atTruck) {
+      if (this.told.has(atTruck) ? this.lost > AGAIN : this.lingers >= BY_THE_TRUCK.hintsAfter[atTruck]) this.point(atTruck);
       return;
     }
     const nudge = nudges[errand.id];
@@ -238,10 +242,10 @@ export class Wick {
     this.lost = 0;
   }
 
-  /** The one errand where the light has to stay behind, so he talks her through it. */
-  private atTheTruck({ maude, lantern, errand, hood = 0 }: Surroundings): WickTopic | null {
+  /** The one errand where the light has to stay behind. Nobody would guess, so he drops a hint once she has tried. */
+  private byTheTruck({ maude, lantern, errand, hood = 0 }: Surroundings): typeof this.atTruck {
     const from = ({ x, z }: Spot) => Math.hypot(x - errand.spot.x, z - errand.spot.z);
-    if (!lantern.left) return from(maude) < BY_THE_TRUCK.here ? 'leaveItHere' : null;
+    if (!lantern.left) return from(maude) < BY_THE_TRUCK.here ? 'stay' : null;
     if (from(lantern.spot) < places.hood.warmedWithin) return hood > 0.12 ? 'melting' : null;
     return from(lantern.spot) < BY_THE_TRUCK.almost ? 'closer' : null;
   }

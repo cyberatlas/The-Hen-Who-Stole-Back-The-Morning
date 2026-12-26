@@ -117,6 +117,9 @@ What worked, what didn't, and prompts worth reusing.
 - Reach is measured from the edge of a thing, not from its middle, or she can't peck at a truck she is standing against.
 - Small noises follow from the state of the game, not from calls all over the code: one place compares now with a moment ago (`src/foley/ear.ts`).
 - Play the chapter once at every size of screen. On an upright one, Soot gave his most useful line from outside the picture, and no test had noticed.
+- A hint that is only charming is not a hint. The person freed Wick, heard "that truck looks chilly", and still had no idea what to do. Somebody has to say the plain thing once: put the lantern down here, and wait.
+- A hint said once is a hint missed. Repeat the one that matters, on a clock of its own, so that jokes in between don't put it off.
+- "Nobody could call it pointing" was written in the code as a virtue. If a character promises to point, he has to point.
 
 ## Prompts: before and after
 

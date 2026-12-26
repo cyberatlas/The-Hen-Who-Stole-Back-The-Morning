@@ -79,7 +79,7 @@ export class YardStory {
     this.atTheGate = this.lamp.lit && Math.abs(x - (left[0] + right[0]) / 2) < 1.8 && z < left[1] + 1.7;
     this.waterer.update(flicker);
     this.washing.update(maude, heading, lantern, seconds, flicker, this.wick.settled);
-    this.wick.update({ maude, lantern, washing: this.washing, errand: this.next(), quiet: this.soot.talking, outdoors: maude.z < this.doorway.z, pecked, seat }, seconds);
+    this.wick.update({ maude, lantern, washing: this.washing, errand: this.next(), quiet: this.soot.talking, outdoors: maude.z < this.doorway.z, pecked, seat, hood: this.hood.warmth }, seconds);
     this.feel(maude, lantern);
   }
 

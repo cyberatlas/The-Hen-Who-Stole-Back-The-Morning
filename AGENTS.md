@@ -22,10 +22,10 @@ The browser test needs `CHROME_PATH` to point at an installed Chrome. Do not run
 Address options: `?test=1` exposes `window.__game` and holds the flame still,
 `?test=1&opening=1` plays the opening too,
 `?debug=1` shows the graphics path and the sound's state, `?webgl=1` forces WebGL 2,
-`?compare=1` adds a button for movement (always on in previews).
+`?field=1` starts in Chapter 2's field (`src/rooms/stubble/`),
+`?compare=1` adds buttons for movement and, in the field, for the Owl's temper (always on in previews).
 
 Two pages beside the game are for choosing: `maude.html` (her look) and `steps.html` (her footsteps).
-A third, `owl.html`, is a rough try of Chapter 2's Owl crossing (`src/rooms/stubble/`). The game does not use it.
 
 ## Layout
 

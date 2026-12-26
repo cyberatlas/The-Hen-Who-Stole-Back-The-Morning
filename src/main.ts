@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import type { Fixture } from './core/beak';
 import type { Spot } from './core/collide';
 import { Attention } from './core/attention';
 import { Band } from './core/band';
@@ -46,6 +47,7 @@ import { Latch } from './rooms/coop/latch';
 import { layout } from './rooms/coop/layout';
 import { buildRoom } from './rooms/coop/room';
 import { CoopOutside } from './rooms/yard/coopOutside';
+import { Crossing } from './rooms/stubble/crossing';
 import { surfaceAt } from './rooms/surface';
 import { coopTrifles, yardTrifles } from './rooms/trifles';
 import { errand, farm } from './rooms/yard/layout';
@@ -55,6 +57,7 @@ import { PaperCard } from './story/card';
 import { ChapterEnd } from './story/chapterEnd';
 import type { CardText } from './story/performance';
 import { Rescue } from './story/rescue';
+import { wickLines } from './story/wickLines';
 
 const FOV = 30;
 /** Three-quarter view: turned to one side and looking down. */
@@ -142,7 +145,20 @@ async function start(): Promise<void> {
     foley.play(toPeck.find((one) => one.name === name)?.noise ?? 'peck');
   };
   const trifles = toPeck.map((one) => new Trifle(one, knockOn));
-  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop, ...yard.props], [latch, aunties, ...yard.fixtures, reginald, ...trifles], ({ name }) => wobbles[name]?.rock());
+  // The way under the gate, once the prints have led there. She needs her light on the other side.
+  const { from: gateLeft, to: gateRight } = farm.fence.gate;
+  const gate: Fixture = {
+    spot: { x: doorway.x + (gateLeft[0] + gateRight[0]) / 2, z: doorway.z + gateLeft[1] },
+    gripHeight: 0.3,
+    reach: 1.6,
+    answers: (holding) => yard.atTheGate && holding === room.lantern.prop,
+    peck: () => {
+      // Wick may still be up in his sock. Then the book says it.
+      goingUnder.start(yard.wick.state === 'free' ? null : { lines: ['Under the gate she went,', 'light first.'] });
+      return false;
+    },
+  };
+  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop, ...yard.props], [latch, aunties, ...yard.fixtures, reginald, gate, ...trifles], ({ name }) => wobbles[name]?.rock());
   room.scene.add(maude.puppet.root, maude.bounce);
   const warmth = new Warmth();
   const puff = new Puff(maude.puppet);
@@ -173,6 +189,28 @@ async function start(): Promise<void> {
   const steps = new Steps(sound, chosenSteps);
   const footfall = new Footfall(maude.travelled);
   if (params.compare) addCompareButton(corner, maude);
+
+  // Chapter 2's field. It is built the first time she goes there, while the picture is dark.
+  let field: Crossing | null = null;
+  let inField = false;
+  const passage = document.createElement('div');
+  passage.className = 'passage';
+  document.body.append(passage);
+  function enterField(): void {
+    field ??= new Crossing({ sound, input, foley, steps, frost, peckButton, band, programme, musicTag, corner, aspect: () => camera.aspect, test: params.test, moods: params.compare, leave: () => comingBack.start(yard.wick.state === 'free' ? null : { lines: ['And back again,', 'tail last.'] }) });
+    field.enter();
+    field.warmUp(renderer);
+    inField = true;
+    document.body.classList.add('in-field');
+  }
+  const goingUnder = new Rescue(passage, enterField, wickLines.under);
+  const comingBack = new Rescue(passage, () => {
+    field!.exit();
+    inField = false;
+    document.body.classList.remove('in-field');
+    settleAt(maude.motion.spot, 0);
+  }, wickLines.back);
+  const between = () => goingUnder.busy || comingBack.busy;
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
 
   if (params.opening) {
@@ -352,11 +390,12 @@ async function start(): Promise<void> {
     maude.watch(reginald.performing ? { spot: stage, loud: reginald.words?.loud ?? false } : null);
     const peck = input.takePeck();
     const hop = input.takeHop();
-    const stick = rescue.busy ? { x: 0, y: 0 } : input.push();
+    const still = rescue.busy || between();
+    const stick = still ? { x: 0, y: 0 } : input.push();
     const push = steer.read(stick, up);
     for (const trifle of trifles) trifle.update(maude.motion.spot);
     pecked = null;
-    maude.update(push, step, peck && !rescue.busy, hop && !rescue.busy);
+    maude.update(push, step, peck && !still, hop && !still);
     makeNoises();
     if (title && !title.shot.over) {
       invitation?.update();
@@ -385,7 +424,7 @@ async function start(): Promise<void> {
     room.farm.openDoor(latch.gap);
     yard.update({ maude: maude.motion.spot, heading: maude.motion.heading, holding: maude.holding, lantern: room.lantern.prop, pecked, seat: sitting ? on : null, away: rescue.busy }, step, params.test ? 1 : flicker(seconds * 1.1 + 80));
     if (!rescue.busy) warmth.update(yard.air, step);
-    if (warmth.frozen) rescue.start(!lanternIn ? null : room.lantern.prop.left ? 'left' : 'hanging');
+    if (warmth.frozen && !between()) rescue.start(!lanternIn ? null : room.lantern.prop.left ? 'left' : 'hanging');
     rescue.update(step);
     if (params.opening && maude.free && !showing) aunties.greet();
     aunties.update(maude.motion.spot, {
@@ -398,7 +437,7 @@ async function start(): Promise<void> {
     frost.update(warmth.chill);
     if (yard.lamp.lit) glance.start();
     glance.update(step);
-    chapterEnd.update(yard.atTheGate, step);
+    chapterEnd.update(yard.atTheGate && !between(), maude.holding === 'lantern', step);
     outlook.update(maude.motion.spot, step, trail.looksHome);
     // Held upright, the picture is too narrow to have the cat on the truck in it by itself.
     const cat = camera.aspect < 1 ? yard.soot.view(maude.motion.spot, trail.turn) : null;
@@ -432,12 +471,22 @@ async function start(): Promise<void> {
     creak.update(yard.lamp.creaking, yard.lamp.above, camera);
     tink.update(yard.wick.tinking, yard.wick.speech, camera);
   }
+  /** The field and the farm take turns: whichever she is not in stands still. */
+  function advance(step: number): void {
+    if (inField) field!.play(step, between());
+    else play(step);
+    goingUnder.update(step);
+    comingBack.update(step);
+  }
+  if (params.field) enterField();
+  let paused = false;
   renderer.setAnimationLoop((now: number) => {
-    play(frameSeconds(now, previous));
+    if (!paused) advance(frameSeconds(now, previous));
     previous = now;
     tick += 1;
     if (params.test && frame > 6 && tick % TEST_DRAW_EVERY !== 0) return;
-    renderer.render(room.scene, camera);
+    if (inField) renderer.render(field!.scene, field!.camera);
+    else renderer.render(room.scene, camera);
     frame += 1;
   });
 
@@ -500,7 +549,7 @@ async function start(): Promise<void> {
       settleAt({ x, z }, heading);
     };
     const skip = (time: number): void => {
-      for (let left = time; left > 0; left -= 1 / 60) play(1 / 60);
+      for (let left = time; left > 0; left -= 1 / 60) advance(1 / 60);
     };
     const holdRise = (at: number): void => {
       enterNow();
@@ -508,14 +557,15 @@ async function start(): Promise<void> {
       attention.turn(false, 60);
       follow.update(maude.motion.spot, maude.motion.velocity, 60);
     };
-    exposeGame({ state, greet: () => aunties.greet(), crow: () => reginald.crow(() => maude.getUp()), holdCrow, holdRise, skip, stand });
+    exposeGame({ state, greet: () => aunties.greet(), crow: () => reginald.crow(() => maude.getUp()), holdCrow, holdRise, skip, stand,
+      field: () => (inField ? field!.state() : null), standInField: (x, z) => field!.stand({ x, z }), pause: (on) => (paused = on) });
   }
 }
 
 /** For choosing between the two versions of art rule 2 on a real device. */
 function addCompareButton(parent: HTMLElement, maude: Hen): void {
   const button = document.createElement('button');
-  button.className = 'tag';
+  button.className = 'tag farm-only';
   const label = () => (button.textContent = maude.stepsPosition ? 'Movement: stepped' : 'Movement: smooth');
   button.addEventListener('click', () => {
     maude.stepsPosition = !maude.stepsPosition;

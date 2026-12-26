@@ -1,11 +1,13 @@
 import * as THREE from 'three/webgpu';
 import type { Ground, Spot } from '../../core/collide';
 import { halo } from '../../light/glow';
+import { MORNING_GOLD } from '../../light/morning';
 import { palette } from '../../light/palette';
 import { seeded } from '../../core/random';
 import { box, card, rod } from '../craft';
 import { buildScarecrow } from '../scarecrow';
 import { cottonSnow, layCotton } from '../yard/cotton';
+import { hand } from '../yard/handprints';
 import { softShadow } from '../yard/tracks';
 import { field } from './layout';
 
@@ -79,6 +81,43 @@ function bundle({ x, z }: Spot, seed: number): THREE.Group {
   return group;
 }
 
+/** The same small handprints as in the yard, with the same gold in them, wherever the wind has left some. */
+function handprints(): THREE.Group {
+  const rand = seeded(877);
+  const [hands, flecks]: THREE.Matrix4[][] = [[], []];
+  const piece = new THREE.Object3D();
+  const press = (into: THREE.Matrix4[], x: number, y: number, z: number, turn: number, size: number) => {
+    piece.position.set(x, SNOW + y, z);
+    piece.rotation.y = turn;
+    piece.scale.setScalar(size);
+    piece.updateMatrix();
+    into.push(piece.matrix.clone());
+  };
+  let side = 1;
+  for (const path of field.prints) for (let i = 1; i < path.length; i++) {
+    const [[x0, z0], [x1, z1]] = [path[i - 1], path[i]];
+    const long = Math.hypot(x1 - x0, z1 - z0);
+    for (let on = 0; on < long; on += 0.42) {
+      side = -side;
+      const [x, z] = [x0 + ((x1 - x0) * on) / long + side * 0.1, z0 + ((z1 - z0) * on) / long];
+      press(hands, x, 0.03, z, Math.atan2(x0 - x1, z0 - z1) - side * 0.12, 1.25);
+      for (let fleck = 0; fleck < 4; fleck++) press(flecks, x + (rand() - 0.5) * 0.22, 0.045, z + (rand() - 0.5) * 0.22, rand() * 6, 0.008 + rand() * 0.012);
+    }
+  }
+  const lay = (shape: THREE.BufferGeometry, material: THREE.Material, places: THREE.Matrix4[]) => {
+    const mesh = new THREE.InstancedMesh(shape, material, places.length);
+    places.forEach((place, i) => mesh.setMatrixAt(i, place));
+    mesh.frustumCulled = false;
+    return mesh;
+  };
+  const group = new THREE.Group();
+  group.add(
+    lay(hand(), new THREE.MeshBasicMaterial({ color: palette.inkBlue, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide }), hands),
+    lay(new THREE.CircleGeometry(1, 5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: MORNING_GOLD, fog: false }), flecks),
+  );
+  return group;
+}
+
 /** A dead tree with one branch fit for an owl. */
 function perch(): THREE.Group {
   const { x, z, height } = field.perch;
@@ -143,7 +182,7 @@ export function buildField(): Field {
   // The way she came: two rails, low enough to see over.
   for (const y of [0.35, 0.7]) {
     const rail = box(halfWidth * 2 + 1, 0.09, 0.06, card(palette.farWood));
-    rail.position.set(0, y, from + 0.35);
+    rail.position.set(0, y, field.fence.z);
     scene.add(rail);
   }
 
@@ -157,6 +196,6 @@ export function buildField(): Field {
   const { map, color, blending } = glow.material;
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 6.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map, color, blending, transparent: true, opacity: 0.7, depthWrite: false, fog: false }));
   pool.position.set(goal.x, SNOW + 0.03, goal.z + 0.3);
-  scene.add(scarecrow, glow, pool, perch());
+  scene.add(scarecrow, glow, pool, perch(), handprints());
   return { scene, moon };
 }

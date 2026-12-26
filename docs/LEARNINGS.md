@@ -80,6 +80,8 @@ What worked, what didn't, and prompts worth reusing.
 - Something that should be made of the ground must be the ground. Drifts laid on top looked like stones, even in the right colour. Pushing up the sheet of snow itself leaves no seam.
 - A rounded lip that hangs unevenly over the edge does more for snow on a roof than the lumps on top. Keep the board underneath a little smaller, or it cuts through.
 - Whether a rule is fun is a question for a rough page of its own, not for the game. The Owl's rule is a small file without any drawing (`src/rooms/stubble/owl.ts`), so a test can walk the field hundreds of times with a quick, slow or careless player before anybody plays it.
+- Two chapters need not share a scene. The field has its own Maude, camera and lantern, and the farm stands still while she is out there, so coming home needs no rebuilding. What they share (sound, music, buttons, the thumb) is handed over in one list (`Shared` in `src/rooms/stubble/crossing.ts`).
+- A dark moment between two places hides the building of the next one. Put a line of the story in it, or it looks like a fault.
 - A hunter that flies at the last place where it saw the light needs no list of cases. Stopping early, stopping late and walking off too soon each turn out as you would expect.
 - Danger behind the camera can't be seen, so the all-clear has to be: the moon and the music come back at the moment when it is safe to walk, and not before.
 - Compare from fixed spots with the same test tools each time: `window.__game.stand` puts Maude and the camera back exactly.

@@ -649,9 +649,38 @@ body {
   }
 }
 
-/* The rough Owl crossing's own button, on its last slip. */
-.chapter-end .again {
-  display: block;
-  margin: 12px auto 0;
-  font-size: 20px;
+/* What belongs to the field lies over everything of the farm's. Going under the gate covers both. */
+.field-ui,
+.passage {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.field-ui[hidden] {
+  display: none;
+}
+
+.passage {
+  z-index: 3;
+}
+
+/* Out in the field, the farm keeps quiet. */
+.in-field > :is(.card, .noise, .key-slip, .chapter-end, .walk-hint, .iris),
+.in-field > .round.hop,
+.in-field .farm-only {
+  display: none;
+}
+
+/* The buttons on the field's last slip. */
+.choices {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 12px;
+}
+
+.choices .tag {
+  font-size: 18px;
 }

@@ -1,3 +1,5 @@
+import type { CrossingState } from '../rooms/stubble/crossing';
+
 export interface GameState {
   ready: boolean;
   /** Where Maude is: `coop` or `yard`. */
@@ -111,6 +113,12 @@ export interface TestTools {
   stand(x: number, z: number, heading: number): void;
   /** With `?opening=1`: freezes Maude at a number of seconds into getting up. Below zero she sits. */
   holdRise(seconds: number): void;
+  /** Where things are in Chapter 2's field, or null on the farm. */
+  field(): CrossingState | null;
+  /** Stands Maude somewhere in the field. */
+  standInField(x: number, z: number): void;
+  /** Stops the clock, to photograph a moment. `skip` still works. */
+  pause(on: boolean): void;
   /** Plays this many seconds at once, without drawing them. Everything happens in its usual order. */
   skip(seconds: number): void;
 }

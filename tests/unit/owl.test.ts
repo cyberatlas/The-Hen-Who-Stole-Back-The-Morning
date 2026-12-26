@@ -19,22 +19,22 @@ function run(owl: Owl, light: Light | ((time: number) => Light), seconds: number
 }
 
 /** Walks the field from bundle to bundle, and stops `reaction` seconds after the warning. Null never stops. */
-function cross(mood: Mood, reaction: number | null, seed: number) {
+function cross(mood: Mood, reaction: number | null, seed: number, step = STEP) {
   const owl = new Owl(mood, seeded(seed));
   const walker = new Walker({ x: 0, z: 0 }, Math.PI, stubbleGround(), { x: 0, z: -1 });
   const way = [...field.bundles.map(({ x, z }) => ({ x: x + Math.sign(-x) * 1.1, z })), field.goal];
   let [time, caught, warned, next, longestHold, hold] = [0, 0, 0, 0, 0, 0];
   while (!isAcross(walker.spot) && time < 400) {
-    time += STEP;
-    warned = owl.near ? warned + STEP : 0;
+    time += step;
+    warned = owl.near ? warned + step : 0;
     const stop = reaction !== null && warned > reaction;
-    hold = stop ? hold + STEP : 0;
+    hold = stop ? hold + step : 0;
     longestHold = Math.max(longestHold, hold);
     const [dx, dz] = [way[next].x - walker.spot.x, way[next].z - walker.spot.z];
     const far = Math.hypot(dx, dz);
     if (far < 0.4) next += 1;
-    walker.move(stop ? { x: 0, y: 0 } : { x: dx / far, y: -dz / far }, STEP);
-    const event = owl.update({ spot: walker.spot, moving: walker.speed > 0.3, hidden: isHidden(walker.spot) }, walker.spot.z < field.bundles[0].z, STEP);
+    walker.move(stop ? { x: 0, y: 0 } : { x: dx / far, y: -dz / far }, step);
+    const event = owl.update({ spot: walker.spot, moving: walker.speed > 0.3, hidden: isHidden(walker.spot) }, walker.spot.z < field.bundles[0].z, step);
     if (event === 'caught') caught += 1;
   }
   return { time, caught, visits: owl.visits, longestHold };
@@ -93,12 +93,18 @@ describe('crossing the field', () => {
     it(`can be done without a scratch when the Owl is ${mood.name}, and not by just walking`, () => {
       for (let seed = 1; seed <= 12; seed++) {
         const careful = cross(mood, 0.8, seed);
-        if (seed < 4) console.log(mood.name, JSON.stringify(careful), JSON.stringify(cross(mood, null, seed)));
         expect(careful.caught).toBe(0);
         expect(careful.visits).toBeGreaterThanOrEqual(2);
         expect(careful.time).toBeLessThan(100);
         expect(careful.longestHold).toBeLessThan(10);
         expect(cross(mood, null, seed).caught).toBeGreaterThan(0);
+      }
+    });
+    it(`is as fair on a slow device when the Owl is ${mood.name}`, () => {
+      // Ten pictures a second, the slowest the game goes before time itself slows down.
+      for (const step of [1 / 30, 1 / 10]) for (let seed = 1; seed <= 12; seed++) {
+        expect(cross(mood, 0.8, seed, step).caught).toBe(0);
+        expect(cross(mood, null, seed, step).caught).toBeGreaterThan(0);
       }
     });
   }

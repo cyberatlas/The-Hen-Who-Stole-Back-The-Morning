@@ -294,6 +294,14 @@ export class Hen {
     this.walker.front = holding && !this.hopper.perch && !this.hopper.carried ? { ahead: AHEAD, radius: holding.radius } : null;
   }
 
+  /** Puts a thing straight into her beak, wherever it was. */
+  give(prop: Prop): void {
+    this.clear(prop);
+    this.beak.holding = prop;
+    prop.pickUp(this.walker.spot);
+    this.holdOut();
+  }
+
   /** Somebody else brings a thing she has left behind, and stands it in front of her. */
   bring(prop: Prop): void {
     this.clear(prop);

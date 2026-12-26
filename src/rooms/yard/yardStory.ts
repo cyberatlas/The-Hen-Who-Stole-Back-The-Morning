@@ -23,6 +23,8 @@ export interface Visit {
   /** What she has just pecked at for no good reason, and what she sits on. */
   pecked?: string | null;
   seat?: string | null;
+  /** She is being carried home, and nobody else should talk. */
+  away?: boolean;
 }
 
 /** Everything that happens in the yard in Chapter 1. */
@@ -43,6 +45,8 @@ export class YardStory {
   /** What the air is like where she is, and the last place that was properly warm. */
   air: Air = { heated: true, lantern: false, sheltered: true };
   lastWarm: { spot: Spot; heading: number };
+  /** Inside the coop, near the lantern's peg. Any closer to the door the camera would look out of it, and past her. */
+  readonly home: { spot: Spot; heading: number };
   readonly props: Prop[];
   readonly fixtures: Fixture[];
   private oilFound = false;
@@ -57,14 +61,14 @@ export class YardStory {
     this.washing = new Washing(doorway, ground);
     this.wick = new Wick(this.washing.sock, errand.washing.turn, squeak);
     this.oddments = new Oddments(doorway, ground);
-    this.lastWarm = { spot: { x: doorway.x, z: doorway.z + 1.3 }, heading: Math.PI };
+    this.lastWarm = this.home = { spot: { x: doorway.x, z: doorway.z + 1.75 }, heading: Math.PI };
     this.group.add(this.waterer.group, this.jar.group, this.jar.scenery, this.hood.group, this.soot.group, this.lamp.group, this.prints.group, this.washing.group, this.wick.group, this.oddments.group);
     this.props = [this.jar.prop];
     this.fixtures = [this.soot, this.lamp, this.washing];
   }
 
   /** `flicker` is how bright a flame is at this moment. */
-  update({ maude, heading = 0, holding, lantern, pecked, seat }: Visit, seconds: number, flicker = 1): void {
+  update({ maude, heading = 0, holding, lantern, pecked, seat, away = false }: Visit, seconds: number, flicker = 1): void {
     const hasJar = holding === this.jar.prop.name;
     this.oilFound ||= hasJar;
     this.jar.update(lantern.spot, hasJar, seconds);
@@ -79,7 +83,7 @@ export class YardStory {
     this.atTheGate = this.lamp.lit && Math.abs(x - (left[0] + right[0]) / 2) < 1.8 && z < left[1] + 1.7;
     this.waterer.update(flicker);
     this.washing.update(maude, heading, lantern, seconds, flicker, this.wick.settled);
-    this.wick.update({ maude, lantern, washing: this.washing, errand: this.next(), quiet: this.soot.talking, outdoors: maude.z < this.doorway.z, pecked, seat, hood: this.hood.warmth }, seconds);
+    this.wick.update({ maude, lantern, washing: this.washing, errand: this.next(), quiet: this.soot.talking || away, outdoors: maude.z < this.doorway.z, pecked, seat, hood: this.hood.warmth }, seconds);
     this.feel(maude, lantern);
   }
 
@@ -112,7 +116,7 @@ export class YardStory {
       || (this.lamp.lit && from(this.lamp.spot) < warmWithin.lamp)
     );
     this.air = { heated: inside || outdoors, lantern: from(lantern.spot) < warmWithin.lantern, sheltered: onPorch || this.washing.shelters(she) };
-    if (inside) this.lastWarm = { spot: { x: doorway.x, z: doorway.z + 1.3 }, heading: Math.PI };
+    if (inside) this.lastWarm = this.home;
     // Where she stood, so it is certainly a place where she can.
     else if (outdoors) this.lastWarm = { spot: { ...she }, heading: Math.PI };
   }

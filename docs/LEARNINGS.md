@@ -118,7 +118,7 @@ What worked, what didn't, and prompts worth reusing.
 - Small noises follow from the state of the game, not from calls all over the code: one place compares now with a moment ago (`src/foley/ear.ts`).
 - Play the chapter once at every size of screen. On an upright one, Soot gave his most useful line from outside the picture, and no test had noticed.
 - A hint that is only charming is not a hint. The person freed Wick, heard "that truck looks chilly", and still had no idea what to do. Our first fix gave instructions at every step, and that was too much. What works is in between: point the way, say what is wanted, and hint at the how only after the player has tried.
-- A hint said once is a hint missed. Repeat the one that matters after a minute or so, on a clock of its own, so that jokes in between don't put it off.
+- A hint said once is a hint missed. Repeat the one that matters after a couple of minutes, on a clock of its own, so that jokes in between don't put it off.
 - "Nobody could call it pointing" was written in the code as a virtue. If a character promises to point, he has to point.
 
 ## Prompts: before and after

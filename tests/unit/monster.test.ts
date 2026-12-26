@@ -217,37 +217,37 @@ describe('Wick', () => {
     run(32);
     peck();
     go(inYard(-2, -13), Math.PI);
-    run(30);
+    run(40);
     expect(heard('nudgePorch')).toBe(true);
     said.clear();
-    run(30);
+    run(70);
     expect(heard('nudgePorch')).toBe(false);
     run(60);
     expect(heard('nudgePorch')).toBe(true);
     const onHouse = placedAt({ x: 0.3, z: 3 }, { x: farm.house.at[0], z: farm.house.at[1] }, farm.house.turn);
     go(inYard(onHouse.x, onHouse.z), Math.PI);
-    run(24);
+    run(30);
     expect(heard('nudgeSoot')).toBe(true);
     // Beside the truck, but not quite.
     go(inYard(0.6, -14.2), Math.PI / 2);
     peck();
-    run(9);
+    run(13);
     expect(maude.holding).toBeNull();
     expect(yard.hood.warmth).toBe(0);
     expect(heard('closer')).toBe(true);
     peck();
     go(inYard(2.3, -14.2), 1.9);
-    run(4);
+    run(10);
     // She gets a chance to think of it herself.
     expect(heard('stay')).toBe(false);
-    run(9);
+    run(11);
     expect(heard('stay')).toBe(true);
     peck();
     run(5);
     expect(heard('melting')).toBe(true);
     run(12);
     expect(yard.soot.state).toBe('hood');
-    run(30);
+    run(40);
     expect(heard('nudgeOil')).toBe(true);
   });
   it('never says more than two short lines at once', () => {

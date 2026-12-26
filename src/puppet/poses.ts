@@ -1,6 +1,7 @@
 import { seeded } from '../core/random';
 import type { Posture } from './broody';
 import type { JointName, Puppet } from './maude';
+import type { Kick, ScratchFrame } from './scratch';
 import { WALK_SPEED } from './walk';
 
 /** Turns added to a joint's resting pose: [pitch, yaw, roll]. Forward pitch tips a piece towards the beak. */
@@ -39,6 +40,8 @@ export interface Doing {
   balk?: number | null;
   /** What hopping or sitting adds. */
   posture?: Partial<Posture> | null;
+  /** What scratching adds, while she is at it. */
+  scratch?: ScratchFrame | null;
 }
 
 /** At the floorboards, at something standing on them, or up at a peg. */
@@ -118,7 +121,7 @@ const IDLE: Doing = { carrying: false, noticing: null, peck: null };
  * One pose of Maude's walk. `travelled` places her feet, `effort` is 0 standing
  * to 1 at full speed. The same inputs always give the same pose.
  */
-export function maudePose(pose: number, travelled: number, effort: number, { carrying, noticing, peck, balk, posture }: Doing = IDLE): Pose {
+export function maudePose(pose: number, travelled: number, effort: number, { carrying, noticing, peck, balk, posture, scratch }: Doing = IDLE): Pose {
   const touch = seeded(pose * 7919 + 101);
   // The first numbers from neighbouring seeds are alike.
   for (let i = 0; i < 3; i++) touch();
@@ -139,22 +142,26 @@ export function maudePose(pose: number, travelled: number, effort: number, { car
     const ankle = Math.max(0, lift) * 1.1 * effort;
     return { hip, ankle, foot: -(hip + ankle) * (lift > 0 ? 0.45 : 1) };
   };
-  const rightLeg = leg(right, -passing);
-  const leftLeg = leg(-right, passing);
+  /** A kick folds the foot as she tells it to, and not to keep it flat. */
+  const kicked = ({ hip, ankle, foot }: ReturnType<typeof leg>, kick?: Kick | null) => (
+    kick ? { hip: hip + kick.hip, ankle: ankle + kick.ankle, foot: foot - (kick.hip + kick.ankle) * 0.45 + kick.toes } : { hip, ankle, foot }
+  );
+  const [rightStep, leftStep] = [leg(right, -passing), leg(-right, passing)];
+  const [rightLeg, leftLeg] = [kicked(rightStep, scratch?.right), kicked(leftStep, scratch?.left)];
 
   const frame = peck && PECKS[peck.aim][peck.step];
   const puzzled = frame || balk == null ? undefined : balkAt(balk);
   const [balkNeck, balkHead, balkYaw, balkTilt] = puzzled?.look ?? [0, 0, 0, 0];
   // Looking about would fling the lantern around, so with a full beak she mostly looks ahead.
   const idleGlance = standingGlance(pose) * (1 - effort) * (carrying ? 0.3 : 1);
-  const glance = frame || puzzled ? 0 : (noticing ?? idleGlance);
+  const glance = frame || puzzled ? 0 : scratch ? scratch.yaw : (noticing ?? idleGlance);
   const carry = carrying ? (frame?.carry ?? 1) : 0;
   /** Her neck pumps less with something swinging from it. */
   const pump = bob * (1 - 0.5 * carry);
-  const { fold = 0, body = 0, roll = 0, neck = 0, head = 0, wings: spreadWings = 0, raise = 0, tail = 0, shut = false } = posture ?? {};
+  const { fold = 0, body = 0, roll = 0, neck = 0, head = 0, wings: spreadWings = 0, raise = 0, tail = 0, shut = false } = scratch?.posture ?? posture ?? {};
   const wings = (frame?.wings ?? puzzled?.wings ?? 0) + spreadWings;
   return {
-    spread: Math.abs(rightLeg.hip),
+    spread: Math.abs(rightStep.hip),
     fold,
     lift: (0.02 * Math.abs(passing) * effort) + nudge(0.004),
     hop: frame?.hop ?? puzzled?.hop ?? 0,

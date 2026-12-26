@@ -153,7 +153,7 @@ async function start(): Promise<void> {
     if (room.lantern.prop.left) maude.bring(room.lantern.prop);
     warmth.value = 1;
   });
-  const peckButton = new RoundButton(document.body, 'Peck', () => input.peck());
+  const peckButton = new RoundButton(document.body, 'Peck', () => input.pressPeck(true), () => input.pressPeck(false));
   const hopButton = new RoundButton(document.body, 'Hop', () => input.hop());
   const beckon = new Beckon(document.body, room.lantern);
   const clonk = new NoiseCard(document.body, 'clonk');
@@ -348,7 +348,7 @@ async function start(): Promise<void> {
     const push = steer.read(stick, up);
     for (const trifle of trifles) trifle.update(maude.motion.spot);
     pecked = null;
-    maude.update(push, step, peck && !rescue.busy, hop && !rescue.busy);
+    maude.update(push, step, peck && !rescue.busy, hop && !rescue.busy, input.peckHeld && !rescue.busy);
     makeNoises();
     if (title && !title.shot.over) {
       invitation?.update();

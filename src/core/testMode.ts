@@ -22,6 +22,8 @@ export interface GameState {
     /** The name of what she could pick up from here. */
     inReach: string | null;
     pecking: boolean;
+    /** True while she scratches at the ground. */
+    scratching: boolean;
     /** The step of getting up off her potato, or null once she is up. */
     rising: string | null;
     /** True while she works out why something refused her. */

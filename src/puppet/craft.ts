@@ -40,6 +40,34 @@ export function shiftGrain(rand: Random): void {
   for (const texture of [feltTexture, paperTexture]) texture.offset.set(rand() * 0.05, rand() * 0.05);
 }
 
+/** Gives a puppet its own copy of each shared texture, so shifting it moves nobody else's. */
+export function ownGrain(root: THREE.Object3D): THREE.Texture[] {
+  const textures = new Map<THREE.Texture, THREE.Texture>();
+  const materials = new Map<THREE.Material, THREE.Material>();
+  const copy = (texture: THREE.Texture | null): THREE.Texture | null => {
+    if (!texture) return null;
+    let own = textures.get(texture);
+    if (!own) {
+      own = texture.clone();
+      own.needsUpdate = true;
+      textures.set(texture, own);
+    }
+    return own;
+  };
+  root.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    const shared = object.material as THREE.MeshStandardMaterial;
+    if (!materials.has(shared)) {
+      const own = shared.clone();
+      own.map = copy(shared.map);
+      own.bumpMap = copy(shared.bumpMap);
+      materials.set(shared, own);
+    }
+    object.material = materials.get(shared)!;
+  });
+  return [...textures.values()];
+}
+
 export function felt(color: number): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({ color, map: feltTexture, bumpMap: feltTexture, bumpScale: 0.5, roughness: 1 });
 }
@@ -152,10 +180,10 @@ export class Form {
 
 /**
  * One paper feather, root at the origin, tip at y = 1, facing +z. It is creased
- * down the middle and paler at the rim. `tip` recolours the last part.
+ * down the middle and paler at the rim. `tip` recolours the last part. Fewer `rows`
+ * are lighter to draw, for somebody with a great many feathers.
  */
-export function featherGeometry(tip?: { color: THREE.Color; from: number }): THREE.BufferGeometry {
-  const rows = 10;
+export function featherGeometry(tip?: { color: THREE.Color; from: number }, rows = 10): THREE.BufferGeometry {
   const columns = 4;
   const positions: number[] = [];
   const colors: number[] = [];
@@ -200,6 +228,8 @@ export interface Shingles {
   /** How far tips stand off the surface, as a slope. */
   lift: number;
   color(along: number, around: number, rand: Random): THREE.Color;
+  /** The shape of each feather, if it isn't the usual one. */
+  feather?: THREE.BufferGeometry;
 }
 
 const plainFeather = featherGeometry();
@@ -238,7 +268,7 @@ export function shingle(form: Form, options: Shingles, rand: Random): THREE.Inst
       colors.push(options.color(t, angle, rand));
     }
   }
-  const mesh = new THREE.InstancedMesh(plainFeather, feathers, matrices.length);
+  const mesh = new THREE.InstancedMesh(options.feather ?? plainFeather, feathers, matrices.length);
   matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix));
   colors.forEach((color, i) => mesh.setColorAt(i, color));
   mesh.castShadow = true;

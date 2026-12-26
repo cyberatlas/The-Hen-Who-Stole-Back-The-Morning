@@ -130,6 +130,10 @@ What worked, what didn't, and prompts worth reusing.
 - A hint that is only charming is not a hint. The person freed Wick, heard "that truck looks chilly", and still had no idea what to do. Our first fix gave instructions at every step, and that was too much. What works is in between: point the way, say what is wanted, and hint at the how only after the player has tried.
 - A hint said once is a hint missed. Repeat the one that matters after a couple of minutes, on a clock of its own, so that jokes in between don't put it off.
 - "Nobody could call it pointing" was written in the code as a virtue. If a character promises to point, he has to point.
+- A bird's folded wing and its open wing are two different pieces, swapped between poses, as Soot's bodies are. One wing that did both would have to bend like cloth.
+- Build an open wing hanging from a body that stands upright. Tip the body forward and the same wing is flying; leave it upright and it is braking or pouncing.
+- Compare looks doing what the character will do, in the light it will be met in. Three Owls that only sat under a lamp would have been a choice about hats.
+- Count a new puppet's triangles before calling it done. The Owl's hundreds of small feathers needed only half as many folds as Maude's, and nobody can see the difference.
 
 ## Prompts: before and after
 

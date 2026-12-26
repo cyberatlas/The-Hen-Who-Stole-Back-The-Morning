@@ -607,14 +607,14 @@ body {
   }
 
   .controls dl > div {
-    padding-top: 6px;
+    padding-top: 4px;
     display: grid;
     grid-template-columns: 1fr auto;
     column-gap: 10px;
   }
 
   .controls dl > div + div {
-    margin-top: 6px;
+    margin-top: 4px;
   }
 
   .controls dt,

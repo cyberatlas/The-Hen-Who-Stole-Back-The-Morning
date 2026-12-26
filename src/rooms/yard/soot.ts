@@ -19,8 +19,10 @@ const LEAP = 0.55;
 /** Seconds between noticing the hood and getting up for it. */
 const THINKS = 1.3;
 /** How near she comes before he says something first, and how far she goes before he will repeat himself. */
-const SPEAKS_WITHIN = 3;
+const SPEAKS_WITHIN = 3.6;
 const FORGETS = 2.8;
+/** How near she must be to hear the news from the truck. He saves it until then. */
+const HEARS_WITHIN = 4.5;
 /** From further away than this the camera doesn't turn to him. */
 const SEEN_WITHIN = 5;
 
@@ -52,6 +54,8 @@ export class Soot implements Fixture {
   /** True once he has spoken to her. */
   met = false;
   private toldPrints = false;
+  /** He is comfortable, and has yet to say so. */
+  private news = false;
   /** What he has already answered to since she came near, so a full beak can be put down beside him. */
   private readonly told = new Set<string>();
   private evening: Evening = { hoodWarm: false, oilFound: false, lampLit: false };
@@ -153,12 +157,20 @@ export class Soot implements Fixture {
     } else if (this.state === 'thinking' && this.since > THINKS) this.setOff();
     else if (this.state === 'trotting') this.trot(seconds);
     else if (this.state === 'leaping') this.leap();
+    else if (this.state === 'hood' && this.news && away < HEARS_WITHIN) this.tell();
     else if (this.state === 'hood' && evening.lampLit && !this.toldPrints && away < SPEAKS_WITHIN && !this.talking) {
       this.toldPrints = true;
       this.talk.say(sootLines.prints);
     }
     if (this.stepper.tick(seconds)) this.strike();
     this.place();
+  }
+
+  /** The steps are free, and where the oil is. She always comes back for her lantern, so she always hears it. */
+  private tell(): void {
+    this.news = false;
+    this.talk.say(sootLines.settled);
+    if (!this.evening.oilFound) this.talk.say(sootLines.oil);
   }
 
   private topic(holding: Thing | null): SootTopic {
@@ -223,8 +235,7 @@ export class Soot implements Fixture {
     this.heading = farm.truck.turn - 0.45;
     this.height = this.hood.y + 0.03;
     this.go('hood');
-    this.talk.say(sootLines.settled);
-    if (!this.evening.oilFound) this.talk.say(sootLines.oil);
+    this.news = true;
   }
 
   private strike(): void {

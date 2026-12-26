@@ -184,6 +184,32 @@ describe('Wick', () => {
     const { x, z } = yard.wick.group.position;
     expect(Math.hypot(x - lantern.prop.spot.x, z - lantern.prop.spot.z)).toBeLessThan(1.6);
   });
+  it('says again that she may poke it, to a player who has not', () => {
+    const { said, run, go, peck } = visit();
+    go(wellBack);
+    peck();
+    run(12);
+    expect(said).toContain(wickLines.ready[0].lines[0]);
+    said.clear();
+    go(atTheRake);
+    run(17);
+    expect(said).toContain(wickLines.ready[0].lines[0]);
+  });
+  it('has something else to say if she has lit the lamp without him', () => {
+    const { yard, said, run, go, peck } = visit();
+    go(wellBack);
+    peck();
+    go(atTheRake);
+    peck();
+    yard.lamp.lit = true;
+    go(atTheLight, SIDE_ON);
+    run(24);
+    expect(yard.wick.state).toBe('free');
+    expect(said).toContain(wickLines.helloLit[2].lines[0]);
+    expect(said).toContain(wickLines.tinkLit[0].lines[0]);
+    expect(said).not.toContain(wickLines.hello[2].lines[0]);
+    expect(said).not.toContain(wickLines.wants[0].lines[0]);
+  });
   it('leans towards the porch first, and towards the truck once she has met Soot', () => {
     const { yard, lantern, run, peck, go } = freed();
     go(byTheLine(washing.rake.x, 4.2));

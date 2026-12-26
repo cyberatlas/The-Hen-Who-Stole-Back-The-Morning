@@ -32,6 +32,8 @@ export const auntieLines = {
     { by: 'fern', lines: ['Well? The porch lamp', 'won’t look at itself.'] },
     { by: 'pearl', lines: ['Take the light with you, dear.'] },
   ],
+  /** Called after her through the open door, when she goes out without the lantern. */
+  forgot: [{ by: 'pearl', lines: ['You’ve forgotten your light,', 'dear. It’s dark out there.'] }],
   lampLit: [
     { by: 'dot', lines: ['The porch lamp’s lit.', 'You’re welcome.'] },
     { by: 'fern', lines: ['We sat very hard for that.'] },

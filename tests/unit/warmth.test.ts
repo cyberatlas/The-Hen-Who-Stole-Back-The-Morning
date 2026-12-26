@@ -55,9 +55,9 @@ describe('the warm places', () => {
   it('are the coop and the waterer, and she wakes up at the last one', () => {
     const { yard, at } = visit();
     expect(at(0, 1.5).heated).toBe(true);
-    expect(yard.lastWarm.spot.z).toBeCloseTo(door.z + 1.3);
+    expect(yard.lastWarm).toBe(yard.home);
     expect(at(0, -6).heated).toBe(false);
-    expect(yard.lastWarm.spot.z).toBeCloseTo(door.z + 1.3);
+    expect(yard.lastWarm).toBe(yard.home);
     const [x, z] = errand.waterer.at;
     expect(at(x + 1, z).heated).toBe(true);
     at(3, -8);

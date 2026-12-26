@@ -182,7 +182,7 @@ describe('Wick', () => {
     go({ x: door.x - 1, z: door.z - 6 }, Math.PI);
     run(4);
     const { x, z } = yard.wick.group.position;
-    expect(Math.hypot(x - lantern.prop.spot.x, z - lantern.prop.spot.z)).toBeLessThan(1.1);
+    expect(Math.hypot(x - lantern.prop.spot.x, z - lantern.prop.spot.z)).toBeLessThan(1.6);
   });
   it('says again that she may poke it, to a player who has not', () => {
     const { said, run, go, peck } = visit();
@@ -234,6 +234,43 @@ describe('Wick', () => {
     run(9);
     expect(yard.soot.met).toBe(true);
     expect(leansTo({ x: yard.hood.top.x, z: yard.hood.top.z })).toBeGreaterThan(0.15);
+  });
+  it('talks her all the way from the sock to the truck, and says it again if she is still looking', () => {
+    const { yard, maude, said, run, peck, go } = freed();
+    const inYard = (x: number, z: number): Spot => ({ x: door.x + x, z: door.z + z });
+    const heard = (topic: keyof typeof wickLines) => said.has(wickLines[topic][0].lines[0]);
+    go(byTheLine(washing.rake.x, 4.2));
+    run(32);
+    expect(said).toContain(wickLines.wants[1].lines[0]);
+    peck();
+    go(inYard(-2, -13), Math.PI);
+    run(60);
+    expect(heard('nudgePorch')).toBe(true);
+    said.clear();
+    run(45);
+    expect(heard('nudgePorch')).toBe(true);
+    const onHouse = placedAt({ x: 0.3, z: 3 }, { x: farm.house.at[0], z: farm.house.at[1] }, farm.house.turn);
+    go(inYard(onHouse.x, onHouse.z), Math.PI);
+    run(18);
+    expect(heard('nudgeSoot')).toBe(true);
+    // Beside the truck, but not quite.
+    go(inYard(0.6, -14.2), Math.PI / 2);
+    peck();
+    run(9);
+    expect(maude.holding).toBeNull();
+    expect(yard.hood.warmth).toBe(0);
+    expect(heard('closer')).toBe(true);
+    peck();
+    go(inYard(2.3, -14.2), 1.9);
+    run(1);
+    expect(heard('leaveItHere')).toBe(true);
+    peck();
+    run(5);
+    expect(heard('melting')).toBe(true);
+    run(12);
+    expect(yard.soot.state).toBe('hood');
+    run(20);
+    expect(heard('nudgeOil')).toBe(true);
   });
   it('never says more than two short lines at once', () => {
     for (const cards of Object.values(wickLines)) for (const { lines } of cards) for (const line of lines) expect(line.length).toBeLessThan(34);

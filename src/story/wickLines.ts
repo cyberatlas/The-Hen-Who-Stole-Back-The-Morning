@@ -40,18 +40,29 @@ export const wickLines = {
   tink: [{ lines: ['...lantern.'] }],
   wants: [
     { lines: ['The lamp wants oil, and a flame.', 'You bring them. I’ll point.'] },
+    { lines: ['First, the farmhouse porch.', 'It’s this way. Bring the light.'] },
   ],
   /** He never could keep a secret. */
   holes: [{ lines: ['The eye holes were me.', 'I get peckish.'] }],
   /** The first of three clues to Pockets, who will give it back in Chapter 5. */
   sock: [{ lines: ['There were two socks up there.', 'Somebody took the good one.'] }],
-  /** One nudge for each errand, for a player who has been wondering for a while. */
-  nudgePorch: [{ lines: ['Over there, by the front door.', 'That’s the good lamp.'] }],
-  nudgeSoot: [{ lines: ['Cats like it warm. So do I.', 'That truck looks chilly.'] }],
-  nudgeOil: [{ lines: ['It’s darkest behind the logs.', 'I don’t like it. Let’s look.'] }],
-  /** The second clue: the lamp did not go out by itself. */
-  hidden: [{ lines: ['But that jar lives in the lamp.', 'Somebody hid it back here.'] }],
-  nudgeLight: [{ lines: ['It’s had its oil.', 'Now it wants the flame.'] }],
+  /** One nudge for each errand. They say plainly where to go, and what to do there. */
+  nudgePorch: [{ lines: ['The house, with the porch.', 'That’s where my lamp is.'] }],
+  nudgeSoot: [
+    { lines: ['He won’t budge for us.', 'He might for a warm truck.'] },
+    { lines: ['The lantern’s warm.', 'Let’s take it to the truck.'] },
+  ],
+  leaveItHere: [{ lines: ['Put the lantern down here,', 'by the front. Then we wait.'] }],
+  closer: [{ lines: ['A bit closer to the truck.', 'It can’t feel a thing.'] }],
+  melting: [{ lines: ['It’s melting! Leave it there.', 'He’ll never resist.'] }],
+  nudgeOil: [{ lines: ['It’s darkest behind the logs.', 'Let’s put the light there.'] }],
+  /** The second clue: the lamp did not go out by itself. He stays with the light, so he says all of it now. */
+  hidden: [
+    { lines: ['But that jar lives in the lamp.', 'Somebody hid it back here.'] },
+    { lines: ['Take it to the porch lamp.', 'Then come back for the light.'] },
+  ],
+  nudgeLamp: [{ lines: ['The oil goes in the porch lamp.', 'I’ll mind the light.'] }],
+  nudgeLight: [{ lines: ['The lamp’s had its oil.', 'Now take it the flame.'] }],
   /** Things she tries on the way that have nothing to do with anything. */
   pumpkinPecked: [{ lines: ['Don’t wake it.', 'It’s got teeth.'] }],
   pumpkinSat: [{ lines: ['It looks better in a hat.'] }],

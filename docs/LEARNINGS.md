@@ -122,6 +122,9 @@ What worked, what didn't, and prompts worth reusing.
 - A line that matters must wait for the player. Soot told an empty yard where the oil was, if Maude had wandered off while the hood warmed.
 - After anything that puts Maude somewhere else, check that she is in the picture. Carried home, she used to land where the camera looked out of the door and past her.
 - Optional things get done in any order. For each one ask what its characters would say if it came last: Wick asked for a lamp that was already burning.
+- A hint that is only charming is not a hint. The person freed Wick, heard "that truck looks chilly", and still had no idea what to do. Somebody has to say the plain thing once: put the lantern down here, and wait.
+- A hint said once is a hint missed. Repeat the one that matters, on a clock of its own, so that jokes in between don't put it off.
+- "Nobody could call it pointing" was written in the code as a virtue. If a character promises to point, he has to point.
 
 ## Prompts: before and after
 

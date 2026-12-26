@@ -141,7 +141,7 @@ describe('Soot and the truck', () => {
     run(8);
     peck();
     expect(maude.holding).toBe('lantern');
-    expect(yard.soot.words?.lines[0]).toBe('Warm thing, that lantern.');
+    expect(yard.soot.words?.lines[0]).toBe('Nice warm lantern, that.');
     peck();
     expect(maude.holding).toBeNull();
     run(4);

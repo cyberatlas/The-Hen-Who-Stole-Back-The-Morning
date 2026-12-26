@@ -214,6 +214,34 @@ export const noises = {
   rubber: { volume: 0.045, stray: 0.03, layers: [{ kind: 'knock', at: 0, soft: 5, notes: [[220, 0.14, 0.9], [440, 0.1, 0.7]] }, { kind: 'knock', at: 0.11, soft: 5, notes: [[247, 0.08, 0.4], [494, 0.06, 0.3]] }] },
   /** Two knocks at somebody's front door. */
   door: { volume: 0.055, stray: 0.02, layers: [0, 0.2].map((at) => ({ kind: 'knock' as const, at, soft: 1.5, notes: [[262, 0.13, 1], [560, 0.08, 0.6]] as [number, number, number][] })) },
+
+  // Her claws at work, one sound to a kick.
+  /** Through cotton snow: a scoop, and then the scoop landing behind her. */
+  scratchSnow: {
+    volume: 0.034, stray: 0.09,
+    layers: [
+      { kind: 'brush', at: 0, seconds: 0.13, band: [600, 2400], strength: 0.8, swell: 0.7 },
+      { kind: 'crumbs', at: 0.03, seconds: 0.11, count: 30, band: [800, 3000], strength: 0.8 },
+      { kind: 'crumbs', at: 0.26, seconds: 0.14, count: 14, band: [600, 2000], strength: 0.4 },
+    ],
+  },
+  /** Felt earth: lower, with a claw in it. */
+  scratchEarth: {
+    volume: 0.036, stray: 0.08,
+    layers: [
+      { kind: 'brush', at: 0, seconds: 0.12, band: [350, 1500], strength: 0.9, swell: 0.6 },
+      { kind: 'knock', at: 0.02, soft: 4, notes: [[262, 0.05, 0.5], [523, 0.03, 0.3]] },
+      { kind: 'crumbs', at: 0.2, seconds: 0.12, count: 9, band: [700, 2000], strength: 0.4 },
+    ],
+  },
+  /** Boards: three claws, dragged. */
+  scratchBoards: {
+    volume: 0.034, stray: 0.06,
+    layers: [
+      { kind: 'brush', at: 0, seconds: 0.12, band: [900, 3600], strength: 0.7, swell: 0.6 },
+      ...[0, 0.03, 0.062, 0.095].map((at, i) => ({ kind: 'knock' as const, at, soft: 0.9, notes: [[587 + i * 40, 0.03, 0.5], [1480 + i * 90, 0.02, 0.3]] as [number, number, number][] })),
+    ],
+  },
 } as const satisfies Record<string, Noise>;
 
 export type NoiseName = keyof typeof noises;

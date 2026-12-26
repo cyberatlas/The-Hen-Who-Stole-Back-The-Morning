@@ -8,7 +8,7 @@ import { buildScarecrow } from '../scarecrow';
 import { blanket, type Blanket, type Line } from './blanket';
 import { contactShadows } from './contact';
 import { cottonSnow, layCotton } from './cotton';
-import { snowHeight, snowTop } from './ground';
+import { LIES_OVER, snowHeight, snowTop } from './ground';
 import { farm, type FarPlace } from './layout';
 
 /** How high up the grain elevator somebody is still awake. */
@@ -360,7 +360,7 @@ function doorlight(): THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> 
     const [across, along] = [points.getX(i) * 2, 0.5 - points.getY(i)];
     const x = across * THREE.MathUtils.lerp(near, far, along);
     const z = -farm.step.depth - along * reach;
-    points.setXYZ(i, x, snowTop(x, z) + 0.02, z);
+    points.setXYZ(i, x, snowTop(x, z) + LIES_OVER, z);
     const strength = (1 - along) ** 1.5 * (1 - THREE.MathUtils.smoothstep(Math.abs(across), 0.35, 1));
     colors.set([amber.r, amber.g, amber.b, strength], i * 4);
   }
@@ -456,6 +456,8 @@ function sky(rand: () => number): THREE.Group {
 export interface Farm {
   /** Its origin is the middle of the doorway. */
   group: THREE.Group;
+  /** The sheet of snow, for whoever digs in it. */
+  snow: THREE.Mesh;
   /** Lets the coop's light out over the snow. 0 is a shut door, 1 a wide open one. */
   openDoor(amount: number): void;
 }
@@ -472,7 +474,8 @@ export function buildFarmView(): Farm {
   barn(pile.at(farm.barn.at, farm.barn.turn, 0.35));
   elevator(pile.at(farm.elevator.at, farm.elevator.turn, 0.6));
   for (const { at, height, seed } of farm.trees) tree(pile, at, height, random(seed));
-  group.add(pile.build(), snowfield(), contactShadows(), stubble(rand), sparkle(rand), step(rand), sky(rand));
+  const snow = snowfield();
+  group.add(pile.build(), snow, contactShadows(), stubble(rand), sparkle(rand), step(rand), sky(rand));
   const scarecrow = buildScarecrow(2);
   const [strawX, strawZ] = farm.scarecrow.at;
   scarecrow.position.set(strawX, snowHeight(strawX, strawZ), strawZ);
@@ -488,5 +491,5 @@ export function buildFarmView(): Farm {
   haze.position.copy(lit.position);
   haze.position.z += 0.3;
   group.add(lit, haze);
-  return { group, openDoor: (amount) => (spill.material.opacity = 0.42 * amount) };
+  return { group, snow, openDoor: (amount) => (spill.material.opacity = 0.42 * amount) };
 }

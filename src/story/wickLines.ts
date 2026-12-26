@@ -61,6 +61,11 @@ export const wickLines = {
   gatePecked: [{ lines: ['It’s snowed shut.', 'Good. It’s dark back there.'] }],
   sheetPecked: [{ lines: ['Frozen stiff.', 'I’d have been a stiff moth.'] }],
   doorPecked: [{ lines: ['They won’t get up', 'until it’s morning.'] }],
+  /** What comes out of the snow when she digs. */
+  wormFound: [{ lines: ['Shh. He’s in bed.', 'Put him back. Gently.'] }],
+  clockFound: [{ lines: ['It says nearly five.', 'It’s said that for ages.'] }],
+  noseFound: [{ lines: ['That’s somebody’s nose.', 'I won’t ask whose.'] }],
+  buttonFound: [{ lines: ['A button! Keep it.', 'It could be a sledge.'] }],
   /** The third is on the ground. */
   prints: [{ lines: ['Those are hands.', 'Real ones, this time.'] }, { lines: ['I bet they’ve got', 'my other sock.'] }],
 } as const satisfies Record<string, readonly CardText[]>;

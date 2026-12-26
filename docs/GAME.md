@@ -121,6 +121,7 @@ The whole game grows out of one problem: Maude needs light to go anywhere, and c
 | Peck: pick up, put down, talk, use | E or Enter | Right button |
 | Hop onto low things (flutter from Chapter 3) | Space | Upper right button |
 | Sit | Hop onto something round and keep still | The same |
+| Scratch, from Chapter 2 | Hold E or Enter | Hold the right button |
 | Cluck: call a friend, distract an enemy | Q | Small right button |
 
 A paper tag in the top left corner, labelled Controls, unfolds into a reminder and folds away again. It starts folded and shows only the controls that work so far, for keys or touch, whichever the player used last. Each new control adds its entry in `src/story/controls.ts`.
@@ -155,7 +156,7 @@ A paper tag in the top left corner, labelled Controls, unfolds into a reminder a
 
 | Move | Use on its own | Combined with the lantern |
 | --- | --- | --- |
-| Scratch | Dig up what the snow has covered | Uncover ice that carries light |
+| Scratch (hold Peck) | Dig up what the snow has covered, even with a full beak | Uncover ice that carries light |
 | Flutter | Glide from high places | Cross a gap toward a light left on the far side |
 | Play dead | Predators lose interest | Leave the light as bait, then drop |
 | Puff up | Look twice the size; push things | Throw a huge shadow on the wall |

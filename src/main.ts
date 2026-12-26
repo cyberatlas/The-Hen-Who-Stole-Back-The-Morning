@@ -11,6 +11,8 @@ import { ControlsTag } from './core/controlsTag';
 import { Input } from './core/input';
 import { frameSeconds } from './core/loop';
 import { readParams } from './core/params';
+import { openSave } from './core/save';
+import { addStartAgain } from './core/startAgain';
 import { keepPageStill } from './core/still';
 import { Cue } from './core/cue';
 import { Garland } from './core/garland';
@@ -53,6 +55,7 @@ import { Tracks } from './rooms/yard/tracks';
 import { YardStory } from './rooms/yard/yardStory';
 import { PaperCard } from './story/card';
 import { ChapterEnd } from './story/chapterEnd';
+import { chapterOneFrom, further } from './story/chapterOne';
 import type { CardText } from './story/performance';
 import { Rescue } from './story/rescue';
 
@@ -175,17 +178,29 @@ async function start(): Promise<void> {
   if (params.compare) addCompareButton(corner, maude);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
 
-  if (params.opening) {
+  const save = openSave();
+  let progress = chapterOneFrom(save.read('chapter1'));
+  /** An earlier visit got past the opening, so this one carries on from there. */
+  const resumed = progress.up;
+  // Set once she asks to start again, so that nothing is written after forgetting.
+  let forgotten = false;
+  const opening = params.opening && !resumed;
+  if (opening) {
     const [x, , z] = layout.nest.position;
     maude.sitOn({ ...layout.seat, spot: { x, z } }, () => room.wobbles.potato.rock());
   }
   // The game's name hangs over the coop until the first tap. Then the camera comes in, and Reginald begins.
   const title = params.opening ? { garland: new Garland(document.body), shot: new TitleShot(doorway) } : null;
   document.body.classList.toggle('on-title', title !== null);
-  const walkHint = params.opening ? new WalkHint(document.body) : null;
+  const startAgain = title && resumed ? addStartAgain(document.body, () => {
+    forgotten = true;
+    save.clear();
+    location.reload();
+  }) : null;
+  const walkHint = opening ? new WalkHint(document.body) : null;
 
   // The game opens on both of them, because he is about to crow. Tests start on Maude.
-  const attention = new Attention(params.opening ? 1 : 0);
+  const attention = new Attention(opening ? 1 : 0);
   const stage = { x: layout.reginald.position[0], z: layout.reginald.position[2] };
   const follow = new Follow(attention.between(maude.motion.spot, stage), 0.55, layout.view);
   const gossiping = new Attention(0, ROOST.reach);
@@ -240,8 +255,9 @@ async function start(): Promise<void> {
     title.garland.hoist();
     pulledUp = true;
     title.shot.enter();
+    startAgain?.remove();
     document.body.classList.remove('on-title');
-  });
+  }, resumed);
   // Tap him to see it again. Talking to him with a peck will replace this.
   onTap(canvas, ({ x, y }) => {
     const ray = new THREE.Raycaster();
@@ -292,6 +308,40 @@ async function start(): Promise<void> {
   }
 
   let doorShut = true;
+
+  // Carrying on: she wakes by the lantern's peg, warm, with everything as she left it.
+  if (resumed) {
+    yard.resume(progress);
+    if (progress.told) aunties.resume(progress.noticed);
+    if (progress.lampLit) glance.skip();
+    if (progress.door) {
+      latch.fling();
+      doorShut = false;
+    }
+    settleAt(yard.home.spot, yard.home.heading);
+    if (progress.lantern) maude.bring(room.lantern.prop);
+  }
+
+  let written = '';
+  /** Writes down what has been done, if anything new has. */
+  function keep(): void {
+    if (forgotten) return;
+    progress = further(progress, {
+      ...yard.progress,
+      up: maude.free,
+      told: aunties.told,
+      noticed: aunties.remarked,
+      door: latch.opened,
+      lantern: maude.holding === 'lantern' || room.lantern.prop.left,
+    });
+    // Until she is up there is nothing worth coming back to.
+    const now = JSON.stringify(progress);
+    // Reading storage is too slow to do every frame.
+    if (!progress.up || now === written) return;
+    written = now;
+    save.write('chapter1', progress);
+  }
+
   let tick = 0;
   let frame = 0;
   let seconds = 0;
@@ -362,7 +412,7 @@ async function start(): Promise<void> {
       invitation?.update();
       title.garland.update(step);
       title.shot.update(step);
-      if (title.shot.over) cue.ask();
+      if (title.shot.over && !resumed) cue.ask();
     }
     cue.update(step);
     const outsideStill = title?.shot.amount ?? 0;
@@ -410,6 +460,7 @@ async function start(): Promise<void> {
     // The moon goes round with the camera, or everything would be black when it looks home.
     room.moon.position.copy(moonAt).applyAxisAngle(THREE.Object3D.DEFAULT_UP, outsideStill > 0 ? Math.PI * outsideStill : trail.turn * outlook.amount);
     tracks.update(maude.motion.spot, maude.motion.heading);
+    keep();
     land();
     placeCamera();
     // Test mode holds the flame still, so screenshots can be compared.

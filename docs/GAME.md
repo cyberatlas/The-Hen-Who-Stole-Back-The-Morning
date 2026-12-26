@@ -288,7 +288,7 @@ Every stage ends with something you can send to a friend. If a stage doesn’t p
 
 **The goal for now:** a finished, playable Chapter 1 (Stages 0 to 2) in two days, counted from December 23, 2026. It is a goal, not a limit: quality comes first. If time runs short, cut title screen polish first, then music that changes with the cold. Keep the lantern puzzle, Soot and the handprints.
 
-Minigames, remembered mornings and saving wait for Stage 3, so until then a reload restarts Chapter 1.
+Minigames and remembered mornings wait for Stage 3. Saving has arrived: a reload keeps what has been done for good (the door, the monster and Wick, Soot's move, the porch lamp), and Maude wakes by the lantern's peg. Where she stood and how cold she was are not kept. A tag on the title starts again, after a second tap.
 
 The game is for one player. Two-player lantern mode stays parked.
 

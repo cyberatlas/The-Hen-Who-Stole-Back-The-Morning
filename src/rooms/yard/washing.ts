@@ -164,6 +164,16 @@ export class Washing implements Fixture {
     return false;
   }
 
+  /** The rake lies where it fell on an earlier visit. */
+  resume(giant: boolean): void {
+    this.unmasked = true;
+    this.giant = giant;
+    this.sinceTouched = 100;
+    const { solids } = this.ground;
+    solids.splice(solids.indexOf(this.body), 1);
+    this.show();
+  }
+
   /** Whether anything can be made out by the light there is. */
   get seen(): boolean {
     return this.thrown.light > DIM;

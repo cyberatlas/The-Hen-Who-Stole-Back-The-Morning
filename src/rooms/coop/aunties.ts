@@ -69,6 +69,19 @@ export class Aunties implements Fixture {
     this.gossip.greet();
   }
 
+  get told(): boolean {
+    return this.gossip.told;
+  }
+
+  get remarked(): string[] {
+    return this.gossip.remarked;
+  }
+
+  /** They met her on an earlier visit. */
+  resume(remarked: string[]): void {
+    this.gossip.resume(remarked);
+  }
+
   get words(): AuntieCard | null {
     return this.gossip.words;
   }

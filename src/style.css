@@ -173,6 +173,13 @@ body {
   pointer-events: none;
 }
 
+/* Out of the way of the tap that carries on. */
+.start-again {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+}
+
 /* Below the coop's door. */
 .on-title .invitation {
   bottom: 7%;

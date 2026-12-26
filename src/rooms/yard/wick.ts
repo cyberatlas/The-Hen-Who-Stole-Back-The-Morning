@@ -116,6 +116,20 @@ export class Wick {
     this.strike();
   }
 
+  /** What he has said already, apart from what he has still to get out. */
+  get heard(): WickTopic[] {
+    return [...this.told];
+  }
+
+  /** He came along on an earlier visit, and has said these things. */
+  resume(told: string[]): void {
+    this.state = 'free';
+    this.wasUnmasked = true;
+    this.begun.add('hello');
+    for (const topic of told) if (topic in wickLines) this.told.add(topic as WickTopic);
+    this.strike();
+  }
+
   get words(): CardText | null {
     return this.talk.words;
   }

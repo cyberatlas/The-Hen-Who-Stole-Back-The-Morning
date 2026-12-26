@@ -17,9 +17,9 @@ const HEARS = 5;
 const STUCK = 16;
 const IDEA = 15;
 /** Seconds before he says the same thing again to a player who is still looking. */
-const AGAIN = 75;
+const AGAIN = 120;
 /** How near the truck she is, or the lantern she left a little too far off, before he hints. And after how many seconds there. */
-const BY_THE_TRUCK = { here: 3, almost: 4.5, hintsAfter: { stay: 11, closer: 6, melting: 0 } };
+const BY_THE_TRUCK = { here: 3, almost: 4.5, hintsAfter: { stay: 18, closer: 10, melting: 0 } };
 /** How far from the lantern he flies, and how far he leans towards what matters. */
 const CIRCLE = 0.27;
 const LEANS = 0.9;
@@ -61,10 +61,10 @@ const remarks: Record<Errand['id'], [topic: WickTopic, after: number][]> = {
 
 /** A hint at what comes next, and how many seconds into the errand he first gives it. He says what is wanted, never how to do it. */
 const nudges: Partial<Record<Errand['id'], [topic: WickTopic, after: number]>> = {
-  porch: ['nudgePorch', 20],
-  soot: ['nudgeSoot', 9],
-  oil: ['nudgeOil', 20],
-  light: ['nudgeLight', 9],
+  porch: ['nudgePorch', 30],
+  soot: ['nudgeSoot', 16],
+  oil: ['nudgeOil', 32],
+  light: ['nudgeLight', 16],
 };
 const pointing = new Set<CardText>([...Object.values(nudges).flatMap(([topic]) => [...wickLines[topic]]), wickLines.wants[0]]);
 

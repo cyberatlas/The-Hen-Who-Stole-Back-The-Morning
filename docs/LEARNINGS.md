@@ -123,7 +123,7 @@ What worked, what didn't, and prompts worth reusing.
 - After anything that puts Maude somewhere else, check that she is in the picture. Carried home, she used to land where the camera looked out of the door and past her.
 - Optional things get done in any order. For each one ask what its characters would say if it came last: Wick asked for a lamp that was already burning.
 - A hint that is only charming is not a hint. The person freed Wick, heard "that truck looks chilly", and still had no idea what to do. Our first fix gave instructions at every step, and that was too much. What works is in between: point the way, say what is wanted, and hint at the how only after the player has tried.
-- A hint said once is a hint missed. Repeat the one that matters after a minute or so, on a clock of its own, so that jokes in between don't put it off.
+- A hint said once is a hint missed. Repeat the one that matters after a couple of minutes, on a clock of its own, so that jokes in between don't put it off.
 - "Nobody could call it pointing" was written in the code as a virtue. If a character promises to point, he has to point.
 
 ## Prompts: before and after

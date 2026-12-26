@@ -151,6 +151,22 @@ describe('Soot and the truck', () => {
     peck();
     expect(maude.holding).toBe('lantern');
   });
+  it('saves his news until she is near enough to hear it', () => {
+    const { yard, maude, run, peck, go } = visit();
+    go(byTheHood, 2);
+    peck();
+    run(4);
+    // Off she goes, while he makes himself comfortable.
+    go(out(-4, -7));
+    run(25);
+    expect(yard.soot.state).toBe('hood');
+    expect(yard.soot.words).toBeNull();
+    go(byTheHood, 2);
+    expect(yard.soot.words?.lines[0]).toBe('Oh, that’s the stuff.');
+    run(4);
+    expect(yard.soot.words?.lines[0]).toBe('Oil’s behind the woodpile.');
+    expect(maude.inReach).toBe('lantern');
+  });
   it('goes round her on his way, wherever she stands', () => {
     for (const where of [out(-2.8, -16.9), out(0.6, -15.7), byTheHood]) {
       const { yard, run, peck, go } = visit();

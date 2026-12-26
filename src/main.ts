@@ -147,9 +147,9 @@ async function start(): Promise<void> {
   const warmth = new Warmth();
   const puff = new Puff(maude.puppet);
   const rescue = new Rescue(document.body, () => {
-    const { spot, heading } = yard.lastWarm;
+    // It comes back too, so nobody gets stuck. If she has never taken it, she comes back to it instead.
+    const { spot, heading } = room.lantern.prop.left ? yard.lastWarm : yard.home;
     settleAt(spot, heading);
-    // It comes back too, so nobody gets stuck.
     if (room.lantern.prop.left) maude.bring(room.lantern.prop);
     warmth.value = 1;
   });
@@ -251,7 +251,15 @@ async function start(): Promise<void> {
 
   const speech = new THREE.Vector3();
   /** Hangs what somebody says above them. */
-  function placeCard(paper: PaperCard, { words, speech: mouth, pose }: { words: CardText | null; speech: THREE.Vector3; pose: number }): void {
+  function placeCard(paper: PaperCard, { words, speech: mouth, pose }: { words: CardText | null; speech: THREE.Vector3; pose: number }, calls = false): void {
+    // In the dark only Reginald talks.
+    if (rescue.busy) words = null;
+    if (calls && words) {
+      // Whoever calls after her is in the coop, behind the camera: the card comes in from the bottom, and points back there.
+      paper.show(words);
+      paper.place(canvas.clientWidth * 0.52, canvas.clientHeight - 14, -0.012);
+      return;
+    }
     speech.copy(mouth).project(camera);
     // Out of doors, the coop is behind the camera.
     const behind = speech.z > 1;
@@ -369,18 +377,19 @@ async function start(): Promise<void> {
     latch.update(step, maude.motion.spot);
     const { on, sitting } = maude.state();
     const outside = maude.motion.spot.z < layout.door.position[2];
+    const lanternIn = maude.holding !== 'lantern' && room.lantern.prop.spot.z > layout.door.position[2];
     programme.update(outside ? (yard.lamp.lit ? 'porch' : 'yard') : 'coop', step);
     musicTag.update();
     if (doorShut && latch.opened) outlook.reveal();
     doorShut = !latch.opened;
     room.farm.openDoor(latch.gap);
-    yard.update({ maude: maude.motion.spot, heading: maude.motion.heading, holding: maude.holding, lantern: room.lantern.prop, pecked, seat: sitting ? on : null }, step, params.test ? 1 : flicker(seconds * 1.1 + 80));
+    yard.update({ maude: maude.motion.spot, heading: maude.motion.heading, holding: maude.holding, lantern: room.lantern.prop, pecked, seat: sitting ? on : null, away: rescue.busy }, step, params.test ? 1 : flicker(seconds * 1.1 + 80));
     if (!rescue.busy) warmth.update(yard.air, step);
-    if (warmth.frozen) rescue.start();
+    if (warmth.frozen) rescue.start(!lanternIn ? null : room.lantern.prop.left ? 'left' : 'hanging');
     rescue.update(step);
     if (params.opening && maude.free && !showing) aunties.greet();
     aunties.update(maude.motion.spot, {
-      holding: maude.holding, clonk: latch.clonking, doorOpen: latch.opened, on, sitting, outside, pecked, chatter: reginald.talking,
+      holding: maude.holding, clonk: latch.clonking, doorOpen: latch.opened, on, sitting, outside, lanternIn, pecked, chatter: reginald.talking,
       warmth: warmth.value, lampLit: yard.lamp.lit, moth: yard.wick.state === 'free' && maude.holding === 'lantern', busy: showing || rescue.busy, loud: reginald.words?.loud, rescued: rescue.busy,
     }, step);
     // Out of doors with the camera down there, nobody sees them.
@@ -415,7 +424,7 @@ async function start(): Promise<void> {
     placeCard(card, reginald);
     placeCard(sootCard, yard.soot);
     placeCard(wickCard, yard.wick);
-    placeCard(auntieCard, aunties);
+    placeCard(auntieCard, aunties, aunties.calling);
     peckButton.invite(maude.inReach !== null || maude.atFixture);
     hopButton.invite(maude.hopInReach(push) !== null);
     beckon.update(maude, camera, step);

@@ -58,8 +58,8 @@ const BANKS = 0.24;
 const STILL = 0.3;
 /** How long the Owl's card hangs in the air. */
 const READ = 2.7;
-/** Which of the three Owls lives here, until the person has chosen. */
-const OWL_LOOK = 2;
+/** The Owl who lives here: the Gentleman, chosen from three. */
+const [GENTLEMAN] = owlDesigns;
 /** Seconds between the Owl's two last remarks, and until the slip comes. */
 const BEDTIME = { yawns: 3, sleeps: 6.2, slip: 8 };
 /** Seconds beside buried ice before a slip says how to scratch. */
@@ -223,7 +223,7 @@ export class Crossing {
     this.puff = new Puff(this.maude.puppet);
     this.footfall = new Footfall(this.maude.travelled);
     this.beckon = new Beckon(this.ui, lantern);
-    this.bird = new OwlInTheField(owlDesigns[OWL_LOOK], tins.perch.clone().add(new THREE.Vector3(0, -OWL_SITS, 0)));
+    this.bird = new OwlInTheField(GENTLEMAN, tins.perch.clone().add(new THREE.Vector3(0, -OWL_SITS, 0)));
     scene.add(lantern.group, lantern.glow, this.maude.puppet.root, this.maude.bounce, this.tracks.group, this.shadow.group, this.bird.group, this.feathers.mesh,
       ditch.group, ditch.strawGroup, tins.group, this.wick.group, this.spray.group);
 
@@ -236,7 +236,6 @@ export class Crossing {
     this.end = new End(this.ui, () => this.shared.again(), () => this.leave());
     this.choices = !shared.moods ? [] : [
       addChoice(corner, moods.map(({ name }) => `Owl: ${name}`), 0, (i) => (this.owl.mood = moods[i])),
-      addChoice(corner, owlDesigns.map(({ name }) => `Look: ${name}`), OWL_LOOK, (i) => this.bird.dress(owlDesigns[i])),
     ];
   }
 

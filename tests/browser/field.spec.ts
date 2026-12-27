@@ -132,17 +132,13 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await skip(5);
     await expect(page.getByText('Fast asleep.')).toBeVisible();
     await photograph('asleep');
-    for (const look of ['The Gentleman', 'The Pale One', 'The Dinner Guest']) {
-      await page.getByRole('button', { name: /^Look: / }).click();
-      await expect(page.getByRole('button', { name: `Look: ${look}` })).toBeVisible();
-    }
 
     // Another go is a new field.
     await page.getByRole('button', { name: 'Cross again' }).click();
     await skip(7);
     expect(await state()).toMatchObject({ asleep: false, caught: 0, tins: { off: [2, 1, 3] }, maude: { holding: 'lantern', x: 0, z: 0 } });
     await expect(page.getByText('Fast asleep.')).toBeHidden();
-    await expect(page.getByRole('button', { name: /^Look: / })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: /^Owl: / })).toHaveCount(1);
     expect(problems).toEqual([]);
   });
 }

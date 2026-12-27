@@ -97,6 +97,23 @@ describe('the Owl, alive', () => {
     expect(bird.group.position.z).toBeCloseTo(1);
   });
 
+  it('can be paler in the moonlight without changing any other Owl, and goes back to its true colours', () => {
+    const [bird, other] = [new OwlBird(owlDesigns[0]), new OwlBird(owlDesigns[0])];
+    const colors = (one: OwlBird) => {
+      const found: number[] = [];
+      one.group.traverse((object) => {
+        if (object instanceof THREE.Mesh) found.push((object.material as THREE.MeshStandardMaterial).color.r);
+      });
+      return found;
+    };
+    const before = colors(bird);
+    bird.pale = 2;
+    colors(bird).forEach((red, i) => expect(red).toBeCloseTo(before[i] * 2));
+    expect(colors(other)).toEqual(before);
+    bird.pale = 1;
+    expect(colors(bird)).toEqual(before);
+  });
+
   it('can start another flight as soon as one is over', () => {
     const bird = new OwlBird(owlDesigns[2]);
     const home = new THREE.Vector3(0, 0, 0);

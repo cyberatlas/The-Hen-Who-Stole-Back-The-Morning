@@ -25,7 +25,7 @@ import { palette } from '../../light/palette';
 import { Warmth } from '../../light/warmth';
 import { Hen } from '../../puppet/hen';
 import { owlCall, owlCallNames, type OwlCall } from '../../puppet/owlCalls';
-import { owlDesigns } from '../../puppet/owlDesigns';
+import { CHOSEN_OWL, owlDesigns } from '../../puppet/owlDesigns';
 import { Puff } from '../../puppet/puff';
 import { wickMumble } from '../../puppet/wickVoice';
 import { PaperCard } from '../../story/card';
@@ -59,7 +59,7 @@ const STILL = 0.3;
 /** How long the Owl's card hangs in the air. */
 const READ = 2.7;
 /** The Owl who lives here: the Gentleman, chosen from three. */
-const [GENTLEMAN] = owlDesigns;
+const GENTLEMAN = owlDesigns.find(({ id }) => id === CHOSEN_OWL)!;
 /** Seconds between the Owl's two last remarks, and until the slip comes. */
 const BEDTIME = { yawns: 3, sleeps: 6.2, slip: 8 };
 /** Seconds beside buried ice before a slip says how to scratch. */
@@ -401,7 +401,8 @@ export class Crossing {
       shared.crow();
     }
     if (past(1.4)) {
-      bird.goToBed('talking');
+      // Wide eyes and ears up: it had no idea.
+      bird.goToBed('waking');
       this.say(bedtime[0], 'startled');
     }
     if (past(1.4 + BEDTIME.yawns)) {

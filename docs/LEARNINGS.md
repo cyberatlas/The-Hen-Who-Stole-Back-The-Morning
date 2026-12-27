@@ -142,6 +142,7 @@ What worked, what didn't, and prompts worth reusing.
 - Dig by pushing the snow's own points down, with a scrap of brown felt lying ready underneath. Where the snow sinks below the felt, the edge of the hole draws itself.
 - One button can do two things if the first is never late. A tap on Peck still acts at once; only putting something down waits for the button to come up.
 - "One task, one pull request" fitted Stage 1, when every task was new ground. In Stage 2 it left the person a stack of pull requests to merge in order, and the gaps between pieces showed only once they were together. Now one playable piece is one pull request, walked through before the person gets it.
+- Judge a night creature in the real field, not only on the choosing page. By the lamp the Gentleman was fine; on his branch he was a black shape until his colours were doubled there (`pale` on `OwlBird`), as the scarecrow's are in the yard.
 
 ## Prompts: before and after
 

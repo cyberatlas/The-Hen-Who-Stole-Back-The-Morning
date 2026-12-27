@@ -41,15 +41,19 @@ export interface OwlDesign {
   wears: 'bow' | 'napkin' | null;
 }
 
-/** Three ways the Owl could look, for the person to choose from. */
+/** The one in the game, chosen from the three on December 27, 2026. */
+export const CHOSEN_OWL = 'gentleman';
+
+/** Three ways the Owl could look. The other two may turn up as somebody else. */
 export const owlDesigns: OwlDesign[] = [
   {
     id: 'gentleman',
     name: 'The Gentleman',
     motto: 'Bows before dinner.',
+    // Paler than he looks by a lamp: he has to show up in a dark field.
     colors: {
-      back: 0x6a4c5c, backDark: 0x3c2c40, chest: 0xb9adc0, mark: 0x54405a, wing: 0x7a5a68, wingBar: 0x3a2b3e,
-      face: 0x9a8398, rim: 0x33263a, eye: 0xe9e4ee, pupil: 0x17121a, beak: 0x4a4354, leg: 0xa597aa, claw: 0x2f2835, cloth: 0xe0dbe6,
+      back: 0x94707f, backDark: 0x5e4660, chest: 0xd6cddd, mark: 0x6b5270, wing: 0xa67e8c, wingBar: 0x5a4560,
+      face: 0xc4afc2, rim: 0x59435f, eye: 0xf3eff7, pupil: 0x17121a, beak: 0x4a4354, leg: 0xa597aa, claw: 0x2f2835, cloth: 0xe0dbe6,
     },
     body: [
       { z: -0.05, y: 0.13, w: 0.17, h: 0.17 },

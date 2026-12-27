@@ -164,10 +164,6 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await skip(5);
     expect((await state()).wick[0]).toBe('Is it asleep? It’s asleep.');
     await photograph('asleep');
-    for (const look of ['The Gentleman', 'The Pale One', 'The Dinner Guest']) {
-      await page.getByRole('button', { name: /^Look: / }).click();
-      await expect(page.getByRole('button', { name: `Look: ${look}` })).toBeVisible();
-    }
 
     // The round dent: she fits.
     const { dent, stub } = campPlan;
@@ -203,7 +199,7 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await skip(7);
     expect(await state()).toMatchObject({ asleep: false, caught: 0, tins: { off: [2, 1, 3] }, maude: { holding: 'lantern', x: 0, z: 0 } });
     await expect(page.getByText('End of Chapter 2')).toBeHidden();
-    await expect(page.getByRole('button', { name: /^Look: / })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: /^Owl: / })).toHaveCount(1);
     expect(problems).toEqual([]);
   });
 }

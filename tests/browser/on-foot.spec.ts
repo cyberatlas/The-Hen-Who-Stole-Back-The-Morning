@@ -189,7 +189,8 @@ test('the whole chapter can be walked, from the title to the gate and home', asy
   await wait(6);
   expect(seen).toContain('Back already? I’d only just got brave.');
   expect(await page.evaluate(() => window.__game!.field())).toBeNull();
-  await walk(yard(0.8, -10), yard(0, -4.4), yard(0, -1), [1.2, -2.4]);
+  // Not too near Reginald, whom she would walk into.
+  await walk(yard(0.8, -10), yard(0, -4.4), yard(0, -1), [1.9, -1.9]);
   await wait(6);
   expect(seen).toContain('The porch lamp’s lit. You’re welcome.');
   expect((await state()).rescues).toBe(0);

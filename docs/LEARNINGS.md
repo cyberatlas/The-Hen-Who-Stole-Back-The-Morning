@@ -124,6 +124,7 @@ What worked, what didn't, and prompts worth reusing.
 - Build an open wing hanging from a body that stands upright. Tip the body forward and the same wing is flying; leave it upright and it is braking or pouncing.
 - Compare looks doing what the character will do, in the light it will be met in. Three Owls that only sat under a lamp would have been a choice about hats.
 - Count a new puppet's triangles before calling it done. The Owl's hundreds of small feathers needed only half as many folds as Maude's, and nobody can see the difference.
+- Judge a night creature in the real field, not only on the choosing page. By the lamp the Gentleman was fine; on his branch he was a black shape until his colours were doubled there (`pale` on `OwlBird`), as the scarecrow's are in the yard.
 
 ## Prompts: before and after
 

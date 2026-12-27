@@ -48,13 +48,35 @@ export class OwlBird {
   private from: OwlPose;
   private shown: OwlPose;
   private readonly stepper = new Stepper();
+  private paleness = 1;
+  /** Its materials, which are nobody else's, and their true colours. */
+  private readonly colors = new Map<THREE.MeshStandardMaterial, THREE.Color>();
 
   constructor(design: OwlDesign, readonly tall = OWL_TALL) {
     this.puppet = buildOwl(design);
     this.puppet.root.scale.setScalar(tall / this.puppet.height);
     this.group.add(this.puppet.root);
+    this.puppet.root.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      const material = object.material as THREE.MeshStandardMaterial;
+      if (!this.colors.has(material)) this.colors.set(material, material.color.clone());
+    });
     this.shown = this.from = owlPose('perched', 0, 0);
     this.show();
+  }
+
+  /**
+   * How pale it is, next to its true colours. About 2 where only the moon reaches it, or it
+   * is a black shape on a branch; 1 beside a lantern. It can change as it flies from one to the other.
+   */
+  set pale(amount: number) {
+    if (amount === this.paleness) return;
+    this.paleness = amount;
+    for (const [material, color] of this.colors) material.color.copy(color).multiplyScalar(amount);
+  }
+
+  get pale(): number {
+    return this.paleness;
   }
 
   get act(): OwlAct {

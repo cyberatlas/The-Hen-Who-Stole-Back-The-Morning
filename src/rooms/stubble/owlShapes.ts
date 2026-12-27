@@ -62,6 +62,9 @@ const TO = new THREE.Vector3(0, 0.25, -1.25);
 /** Seconds of looking about before it remembers its manners. */
 export const WAKES = 1.7;
 
+/** How pale it is on its branch, where only the moon reaches it, and beside a lantern. */
+const PALE = { perched: 2, lit: 1 };
+
 /** Puts the Owl's puppet wherever its rule says it is. */
 export class OwlInTheField {
   readonly group = new THREE.Group();
@@ -86,10 +89,11 @@ export class OwlInTheField {
     this.doing = 'perched';
     this.bird.place(this.perch, 0);
     this.bird.do('perched');
+    this.bird.pale = PALE.perched;
   }
 
   /** Light on its branch at last. Nothing else will happen tonight. */
-  goToBed(act: 'talking' | 'dozing' | 'asleep'): void {
+  goToBed(act: 'waking' | 'dozing' | 'asleep'): void {
     if (this.doing !== 'bed') this.settle();
     this.doing = 'bed';
     this.bird.do(act);
@@ -118,6 +122,7 @@ export class OwlInTheField {
     } else if (state === 'diving') {
       if (this.doing !== 'diving') {
         bird.place(at.clone().add(FROM), 0);
+        bird.pale = PALE.lit;
         bird.swoop(at.clone().add(TO), DIVE);
         this.doing = 'diving';
       }

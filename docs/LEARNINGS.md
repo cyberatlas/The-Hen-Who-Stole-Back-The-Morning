@@ -145,6 +145,7 @@ What worked, what didn't, and prompts worth reusing.
 - One rule can carry a new job. The Owl comes for light that moves, so scratching with a lantern in her beak brings it too, and digging became a game of nerve without a new rule. It also lets a player find out that a lantern on the snow is safe, just before the ice needs it.
 - A quiet moment has to be guarded in the code. In the round dent the music stops, but Wick chatted on about the lamp until he was told to wait.
 - Sheets of snow that overlap only show it where one of them has a hole. The ice's banks reached under the scarecrow's melted circle and drew a blue wedge across it.
+- Judge a night creature in the real field, not only on the choosing page. By the lamp the Gentleman was fine; on his branch he was a black shape until his colours were doubled there (`pale` on `OwlBird`), as the scarecrow's are in the yard.
 
 ## Prompts: before and after
 

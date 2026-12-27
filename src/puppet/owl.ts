@@ -283,12 +283,15 @@ function addHead(head: THREE.Object3D, joint: MakeJoint, design: OwlDesign, rand
       socket.add(cards[name]);
     }
 
-    const ear = joint(side === RIGHT ? 'tuftRight' : 'tuftLeft', face, tuft.apart * side, eye.y + eye.radius * 1.05, 0.1);
+    const ear = joint(side === RIGHT ? 'tuftRight' : 'tuftLeft', face, tuft.apart * side, eye.y + eye.radius * 1.05, tuft.length > 0.3 ? 0.05 : 0.1);
     const quills = Array.from({ length: tuft.count }, (_, i): Quill => ({
       at: new THREE.Vector3(side * i * 0.022, 0, i * 0.008), length: tuft.length * (1 - i * 0.16), width: tuft.width,
       open: Math.PI - tuft.lean - i * 0.13, shut: 0, color: tint(i % 2 ? colors.back : colors.rim, colors.backDark, rand() * 0.3, rand),
     }));
-    ear.add(fan(quills, side, false).mesh);
+    const feathers = fan(quills, side, false).mesh;
+    // Swept back a little, or tall ears vanish when he is seen from the side.
+    feathers.rotation.y = tuft.length > 0.3 ? 0.55 * side : 0;
+    ear.add(feathers);
     return cards;
   }) as OwlPuppet['eyes'];
 
@@ -337,6 +340,11 @@ function faceHalf(side: Side, { colors, face, head, eye }: OwlDesign, rand: Rand
 
   const radius = face === 'rings' ? high * 0.62 : high * 0.63;
   const centre = new THREE.Vector2(side * (face === 'rings' ? wide * 0.42 : wide * 0.46), face === 'rings' ? 0 : -0.01);
+  // Stuffing behind the disc, or from the side it is a mask held up in front of the head.
+  const cheek = solid(new THREE.SphereGeometry(radius * 0.97, 24, 16), felt(colors.back));
+  cheek.scale.z = 0.9;
+  cheek.position.set(centre.x, centre.y, -radius * 0.45);
+  half.add(cheek);
   // The rings of a tree, or one plain disc.
   const layers = face === 'rings' ? [1, 0.82, 0.64, 0.46] : [1, 0.62];
   layers.forEach((share, i) => {
@@ -429,7 +437,7 @@ function onChest(design: OwlDesign): (along: number, around: number, out: number
 /** A bow tie of folded paper. */
 function bow(design: OwlDesign): THREE.Group {
   const group = new THREE.Group();
-  const at = onChest(design)(0.7, Math.PI, 0.12);
+  const at = onChest(design)(0.7, Math.PI, 0.075);
   for (const side of [RIGHT, LEFT]) {
     const wing = plate([[0, 0.035], [0.17 * side, 0.095], [0.185 * side, 0], [0.17 * side, -0.095], [0, -0.035]], 0.03, paper(design.colors.cloth));
     wing.rotation.y = -0.3 * side;

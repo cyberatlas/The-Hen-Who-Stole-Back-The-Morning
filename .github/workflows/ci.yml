@@ -68,10 +68,28 @@ jobs:
           path: screenshots/
           if-no-files-found: ignore
 
+  # The public game waits for every test.
   publish:
     needs: [check, browser]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+          path: dist
+      - run: scripts/publish-pages.sh site dist
+
+  # A preview is there to be played soon, so it only waits for the unit tests and the build.
+  preview:
+    needs: check
     # A pull request from a fork gets no write access, so it gets no preview.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -84,12 +102,9 @@ jobs:
         with:
           name: build
           path: dist
-      - if: github.event_name == 'push'
-        run: scripts/publish-pages.sh site dist
-      - if: github.event_name == 'pull_request'
-        run: scripts/publish-pages.sh preview "pr-${{ github.event.pull_request.number }}" dist
+      - run: scripts/publish-pages.sh preview "pr-${{ github.event.pull_request.number }}" dist
       - name: Link the preview on the pull request
-        if: github.event_name == 'pull_request' && github.event.action != 'synchronize'
+        if: github.event.action != 'synchronize'
         env:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ github.event.pull_request.number }}

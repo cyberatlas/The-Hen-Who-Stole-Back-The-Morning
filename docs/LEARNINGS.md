@@ -151,6 +151,7 @@ What worked, what didn't, and prompts worth reusing.
 - A puzzle has to say what it is for before it asks how. At the pie tins the person saw tins, a bucket and an Owl, and no goal. Now the Owl boasts about its hours.
 - Whatever looks like the thing she carries will be pecked. The scarecrow's lantern gave no answer, and that felt like a fault.
 - A sign that is buried is no sign. The straw mat for the lantern lay under the ice's own snowbank, and every test passed.
+- On machines without a graphics card, drawing is nearly all a browser test does. A test that has stopped the clock now draws only the pictures it asks for (`draw()`), and takes about two thirds of the time for the same steps and screenshots.
 
 ## Prompts: before and after
 

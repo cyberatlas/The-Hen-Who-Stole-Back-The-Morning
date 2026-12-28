@@ -532,11 +532,14 @@ async function start(): Promise<void> {
   }
   if (params.field) enterField();
   let paused = false;
+  /** Pictures a test has asked for. While it plays by itself, nothing else is drawn, as drawing is what takes the time. */
+  let wanted = 0;
   renderer.setAnimationLoop((now: number) => {
     if (!paused) advance(frameSeconds(now, previous));
     previous = now;
     tick += 1;
-    if (params.test && frame > 6 && tick % TEST_DRAW_EVERY !== 0) return;
+    if (paused ? wanted === 0 : params.test && frame > 6 && tick % TEST_DRAW_EVERY !== 0) return;
+    wanted = Math.max(0, wanted - 1);
     if (inField) renderer.render(field!.scene, field!.camera);
     else renderer.render(room.scene, camera);
     frame += 1;
@@ -611,7 +614,7 @@ async function start(): Promise<void> {
       follow.update(maude.motion.spot, maude.motion.velocity, 60);
     };
     exposeGame({ state, greet: () => aunties.greet(), crow: () => reginald.crow(() => maude.getUp()), holdCrow, holdRise, skip, stand,
-      field: () => (inField ? field!.state() : null), standInField: (x, z) => field!.stand({ x, z }), pause: (on) => (paused = on) });
+      field: () => (inField ? field!.state() : null), standInField: (x, z) => field!.stand({ x, z }), pause: (on) => (paused = on), draw: () => (wanted = 2) });
   }
 }
 

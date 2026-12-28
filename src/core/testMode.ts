@@ -123,6 +123,8 @@ export interface TestTools {
   standInField(x: number, z: number): void;
   /** Stops the clock, to photograph a moment. `skip` still works. */
   pause(on: boolean): void;
+  /** Draws two pictures, and `frame` goes up by two. Once paused, the game draws only when asked. */
+  draw(): void;
   /** Plays this many seconds at once, without drawing them. Everything happens in its usual order. */
   skip(seconds: number): void;
 }

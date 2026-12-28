@@ -90,7 +90,10 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
       await skip(2);
     };
     const photograph = async (what: string) => {
-      const frame = await page.evaluate(() => window.__game!.state().frame);
+      const frame = await page.evaluate(() => {
+        window.__game!.draw();
+        return window.__game!.state().frame;
+      });
       await page.waitForFunction((from) => window.__game!.state().frame > from + 1, frame, { timeout: 40_000 });
       await page.screenshot({ path: `screenshots/field-${what}-${name}.png` });
     };

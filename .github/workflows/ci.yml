@@ -47,7 +47,7 @@ jobs:
       # One failure should not hide the others.
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -57,7 +57,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run test:browser -- --shard=${{ matrix.part }}/8
+      - run: npm run test:browser -- --shard=${{ matrix.part }}/12
         env:
           # The runner image ships with Chrome.
           CHROME_PATH: /usr/bin/google-chrome

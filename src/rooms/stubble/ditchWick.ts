@@ -16,6 +16,8 @@ const BY_THE_ICE = 3.2;
 /** Seconds of getting nowhere before he says something, and before he says it again. */
 const FIRST: Record<'snow' | 'nowhere', number> = { snow: 20, nowhere: 14 };
 const AGAIN = 120;
+/** The same for a peck at the dark ice, which always deserves an answer. */
+const DARK_AGAIN = 12;
 /** How far from the lantern he circles, how far off he goes to look at what stops the light, and how near that has to be. */
 const CIRCLE = 0.27;
 const DRIFTS = 1.7;
@@ -37,6 +39,9 @@ export class DitchWick {
   private trouble: keyof typeof FIRST | null = null;
   private lasted = 0;
   private known = 0;
+  /** She has tried the dark ice, and he hasn't answered yet. */
+  private tried = false;
+  private sinceDark = Infinity;
 
   constructor(lantern: Prop, mumble: () => void) {
     this.group = this.moth.root;
@@ -58,6 +63,11 @@ export class DitchWick {
     if (!this.talk.talking) this.talk.say(trailLines[topic]);
   }
 
+  /** She pecks at the dark ice, or stands on it. He answers as soon as he is near enough. */
+  darkIce(): void {
+    if (this.sinceDark > DARK_AGAIN) this.tried = true;
+  }
+
   hush(): void {
     this.talk.hush();
   }
@@ -71,6 +81,12 @@ export class DitchWick {
     const lit = ditch.light.glow > 0;
     if (hears && away < BY_THE_ICE && !lit) this.once('arrive');
     if (hears && lit) this.once('minding');
+    this.sinceDark += seconds;
+    if (lit || !lantern.left) this.tried = false;
+    if (this.tried && hears && !this.talk.talking) {
+      this.talk.say(ditchLines.dark);
+      [this.tried, this.sinceDark] = [false, 0];
+    }
     // Every kick is progress, so the clock starts again.
     const trouble = lit ? (ditch.stoppedBy === 'snow' ? 'snow' : null) : lantern.left && !fetches && this.told.has('arrive') ? 'nowhere' : null;
     if (trouble !== this.trouble || ditch.light.changes !== this.known) this.lasted = 0;

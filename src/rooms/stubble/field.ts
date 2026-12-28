@@ -135,11 +135,12 @@ export function buildField(perch: THREE.Vector3): Field {
 
   const rand = seeded(733);
   const lean = () => ({ lean: (rand() - 0.5) * 0.5, way: rand() * Math.PI * 2 });
+  const mat = { x: ditchPlan.course[0].x + ditchPlan.mat.x, z: ditchPlan.course[0].z + ditchPlan.mat.z };
   const stubs = [];
   for (let z = -2.6; z > to; z -= 1.5) {
     for (let x = -halfWidth; x < halfWidth; x += 0.42) {
       const spot = { x: x + (rand() - 0.5) * 0.2, z: z + (rand() - 0.5) * 0.25 };
-      if (rand() < 0.2 || inTheBank(spot) || !onTheFlat(spot) || course.nearest(spot).away < 1.5 || away(spot, { x: foot.x + 0.6, z: foot.z + 0.8 }) < 3.4 || bundles.some((one) => away(spot, one) < field.bundle.hides)) continue;
+      if (rand() < 0.2 || inTheBank(spot) || !onTheFlat(spot) || course.nearest(spot).away < 0.95 || away(spot, mat) < 0.6 || away(spot, { x: foot.x + 0.6, z: foot.z + 0.8 }) < 3.4 || bundles.some((one) => away(spot, one) < field.bundle.hides)) continue;
       stubs.push({ ...spot, tall: 0.16 + rand() * 0.22, ...lean() });
     }
   }

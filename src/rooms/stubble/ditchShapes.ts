@@ -100,7 +100,7 @@ export class IceGlow {
   }
 
   /** `level` is the flame's, so the ice flickers with it. */
-  update({ from, to, glow, course: { long } }: DitchLight, level: number): void {
+  update({ from, to, glow, course: { long } }: Pick<DitchLight, 'from' | 'to' | 'glow' | 'course'>, level: number): void {
     // Where nothing stops it, it fills the ice to the very end.
     if (from < 0.05) from = -1;
     if (to > long - 0.05) to = long + 1;
@@ -128,6 +128,7 @@ export class DitchSnow {
   private readonly across = lines(-REACH, REACH, 31);
   private readonly rest: Float32Array;
   private changes = -1;
+  private seen = -1;
   private shown = '';
 
   constructor(private readonly course: Course) {
@@ -153,11 +154,13 @@ export class DitchSnow {
 
   update(light: DitchLight): void {
     const { shape, long } = { shape: this.mesh.geometry, long: this.course.long };
-    if (light.changes !== this.changes) {
+    if (light.changes !== this.changes || light.shown !== this.seen) {
       this.changes = light.changes;
+      this.seen = light.shown;
       const points = shape.getAttribute('position');
       this.alongs.forEach((along, i) => {
         const past = pastEnd(along, long);
+        const thin = veil(light, along);
         this.across.forEach((aside, j) => {
           const here = i * this.across.length + j;
           const out = Math.hypot(past, aside);
@@ -169,8 +172,13 @@ export class DitchSnow {
           const deep = this.depth(light, along, aside);
           const buried = (BANK + 0.05) * (1 + this.rest[here] * 0.3) * outside;
           // Past its banks the sheet dives out of the way, in case the snow has melted there.
-          if (out > REACH) points.setY(here, -0.4);
-          else points.setY(here, THREE.MathUtils.lerp(open, buried, THREE.MathUtils.smoothstep(deep, 0, 1)) - 0.012 * (1 - outside));
+          if (out > REACH && along > long) points.setY(here, -0.4);
+          else {
+            const bare = THREE.MathUtils.lerp(open, buried, THREE.MathUtils.smoothstep(deep, 0, 1)) - 0.012 * (1 - outside);
+            // Under thin snow nothing shows but snow.
+            const hidden = 0.075 * THREE.MathUtils.smoothstep(REACH - out, 0, 0.7) - 0.012 * (1 - outside);
+            points.setY(here, THREE.MathUtils.lerp(bare, hidden, thin));
+          }
         });
       });
       points.needsUpdate = true;
@@ -185,18 +193,24 @@ export class DitchSnow {
     this.alongs.forEach((along, i) => {
       const beyond = Math.max(0, light.from - along, along - light.to);
       const near = light.glow * (1 - THREE.MathUtils.smoothstep(beyond, 0, SEEPS));
+      const pale = THREE.MathUtils.lerp(0.86, 0.8, veil(light, along));
       this.across.forEach((aside, j) => {
         const lit = near * (1 - THREE.MathUtils.smoothstep(Math.abs(aside), 0.3, 1.05));
-        color.setXYZ(i * this.across.length + j, 0.86 + lit * 1.5, 0.86 + lit * 0.42, 0.86 - lit * 0.3);
+        color.setXYZ(i * this.across.length + j, pale + lit * 1.5, pale + lit * 0.42, pale - lit * 0.3);
       });
     });
     color.needsUpdate = true;
   }
 }
 
+/** How much of the thin snow is still there: 1 where nobody can tell that there is a ditch. */
+const veil = ({ shown }: DitchLight, along: number) => THREE.MathUtils.smoothstep(along - shown, -0.45, 0.35);
+
 /** How high Maude stands beside or on the ditch, above the flat snow. */
-export function standing(course: Course, spot: { x: number; z: number }): number {
-  const { away } = course.nearest(spot);
+export function standing(light: DitchLight, spot: { x: number; z: number }): number {
+  const { along, away } = light.course.nearest(spot);
+  const thin = veil(light, along);
+  if (thin > 0.99) return 0.06 * THREE.MathUtils.smoothstep(REACH - away, 0, 0.7);
   return away >= REACH ? 0 : THREE.MathUtils.smoothstep(REACH - away, 0, 0.5) * 0.09 * THREE.MathUtils.smoothstep(away, 0.2, CREST);
 }
 
@@ -246,7 +260,7 @@ export function buildMat(): THREE.Group {
   }
   const base = new THREE.Mesh(new THREE.CircleGeometry(0.17, 20).rotateX(-Math.PI / 2), card(palette.cardboard));
   group.add(base);
-  group.position.y = 0.025;
+  group.position.y = 0.05;
   return group;
 }
 

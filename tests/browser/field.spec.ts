@@ -102,7 +102,7 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await photograph('covered');
     const shown = (await state()).trail.prints;
     await uncover('first');
-    expect((await state()).trail.prints).toBeGreaterThan(shown + 10);
+    expect((await state()).trail.prints).toBeGreaterThan(shown + 5);
     await photograph('uncovered');
     await walk(second, [bank.x, bank.z + 1.3]);
     await photograph('bank');
@@ -110,7 +110,22 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await photograph('through');
     await walk([bank.x, bank.z - 1.8], third, [far.x, far.z + 0.8]);
     await uncover('second');
-    await walk(fourth, [ditchPlan.course[0].x, ditchPlan.course[0].z + 1.8], [ditchPlan.course[0].x, ditchPlan.course[0].z + 1.2]);
+    // The lamp left too far back: the ice stays dark, and pecking at it gets an answer.
+    const { x: iceX, z: iceZ } = ditchPlan.course[0];
+    await walk(fourth, [iceX, iceZ + 4.4]);
+    await peck();
+    expect((await state()).maude.holding).toBeNull();
+    const left = (await state()).maude;
+    await walk([iceX + 1, iceZ + 2], [iceX, iceZ - 0.4]);
+    await peck();
+    await skip(1.5);
+    expect((await state()).light.stoppedBy).toBe('dark');
+    expect((await state()).wick[0]).toBe('Dark in there, isn’t it?');
+    await photograph('dark');
+    await walk([iceX + 1, iceZ + 2], [left.x, left.z]);
+    await peck();
+    expect((await state()).maude.holding).toBe('lantern');
+    await walk([ditchPlan.course[0].x, ditchPlan.course[0].z + 1.8], [ditchPlan.course[0].x, ditchPlan.course[0].z + 1.2]);
     expect(await state()).toMatchObject({ caught: 0, frozen: 0, light: { stoppedBy: 'dark' } });
     await skip(0.5);
     expect((await state()).wick[0]).toBe('The Owl comes for lights that move.');

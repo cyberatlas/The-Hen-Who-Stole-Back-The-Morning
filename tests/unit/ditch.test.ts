@@ -6,9 +6,11 @@ import { facing, follow } from '../../src/rooms/stubble/tinsBeam';
 const { course: points, drifts, plug } = ditchPlan;
 const lamp = points[0];
 
-function ditch() {
+/** `seen` when all of it has shown itself already. */
+function ditch(seen = true) {
   const course = new Course(points);
   const light = new DitchLight(course, drifts);
+  if (seen) light.shown = course.long + 2;
   const wait = (seconds: number, plugs: number[] = [], at: typeof lamp | null = lamp) => {
     for (let left = seconds; left > 1e-6; left -= 1 / 60) light.update(at, plugs, 1 / 60);
   };
@@ -20,6 +22,44 @@ function ditch() {
 }
 
 describe('light in the ice ditch', () => {
+  it('doesn’t give away where it goes, until light has run there', () => {
+    const { course, light, wait, clear } = ditch(false);
+    expect(light.shown).toBeLessThan(drifts[0][0]);
+    // Nothing to scratch further on, and nowhere for a lantern to shine in.
+    clear(drifts[1]);
+    expect(light.changes).toBe(0);
+    expect(light.glimmers(course.at(7.5))).toBeNull();
+    expect(light.glimmers(lamp)).not.toBeNull();
+    wait(3);
+    // It shows the drift that stops it, and no more than that.
+    expect(light.shown).toBeGreaterThan(drifts[0][0] + 0.5);
+    expect(light.shown).toBeLessThan(drifts[1][0]);
+    for (const [from, to] of drifts) {
+      for (let along = from; along <= to; along += 0.4) {
+        for (let i = 0; i < 60; i++) light.scratch(course.at(along), 1 / 60);
+        wait(0.4);
+      }
+    }
+    wait(3);
+    expect(light.through).toBe(true);
+    expect(light.shown).toBeGreaterThan(course.long);
+  });
+  it('shines in at its near end from a couple of steps back, and not from beside the rest of it', () => {
+    const back = ditch();
+    back.wait(3, [], { x: lamp.x, z: lamp.z + 2.2 });
+    expect(back.light.to).toBeGreaterThan(1);
+    const far = ditch();
+    far.wait(3, [], { x: lamp.x, z: lamp.z + 3 });
+    expect(far.light.glow).toBe(0);
+    const { x, z } = far.course.beside(7.5, 1.8);
+    far.wait(3, [], { x, z });
+    expect(far.light.glow).toBe(0);
+  });
+  it('shines in from the straw mat', () => {
+    const { light, wait } = ditch(false);
+    wait(3, [], { x: lamp.x + ditchPlan.mat.x, z: lamp.z + ditchPlan.mat.z });
+    expect(light.to).toBeGreaterThan(1);
+  });
   it('stops at the first drift, and runs on when it is scratched away', () => {
     const { light, wait, clear } = ditch();
     wait(3);

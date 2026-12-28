@@ -39,6 +39,8 @@ export class Ditch {
   private readonly strawAt: Spot;
   private frogSaw: number | null = null;
   private pulled = false;
+  private glimmer = 0;
+  private glimmerAt = 0;
 
   constructor(private readonly plan: DitchPlan) {
     this.course = new Course(plan.course);
@@ -83,14 +85,20 @@ export class Ditch {
     const { along, away } = this.course.nearest(from);
     if (away > HALF_WIDTH + DRAWS) return null;
     for (let step = 0; step <= DRAWS; step += 0.1) {
-      for (const way of [-1, 1]) if (this.light.deepAt(along + way * step) > 0.3) return this.course.at(along + way * step);
+      for (const way of [-1, 1]) if (along + way * step < this.light.shown && this.light.deepAt(along + way * step) > 0.3) return this.course.at(along + way * step);
     }
     return null;
   };
 
   /** How much the banks lift her above the flat snow. */
   height(spot: Spot): number {
-    return standing(this.course, spot);
+    return standing(this.light, spot);
+  }
+
+  /** Whether this is bare ice, and not snow. */
+  isBare(spot: Spot): boolean {
+    const { along, away } = this.course.nearest(spot);
+    return away < HALF_WIDTH - 0.04 && along < this.light.shown && this.light.deepAt(along) < 0.3;
   }
 
   /** True beside lit ice. It keeps her company, and as warm as the lantern would. */
@@ -127,6 +135,10 @@ export class Ditch {
       this.solids.length = 0;
     }
     this.light.update(lantern.left ? lantern.spot : null, this.plugs, seconds);
+    // Carried past, it shines in a little already: that is how a player finds out what the ice is for.
+    const at = lantern.left ? null : this.light.glimmers(lantern.spot);
+    if (at !== null) this.glimmerAt = at;
+    this.glimmer = Math.min(1, Math.max(0, this.glimmer + (at === null ? -seconds : seconds) / 0.35));
     if (this.frogSaw === null && this.light.isLit(this.plan.frog)) this.frogSaw = 0;
     else if (this.frogSaw !== null) this.frogSaw += seconds;
     this.show(level);
@@ -135,7 +147,8 @@ export class Ditch {
   private show(level: number): void {
     const { light } = this;
     this.snow.update(light);
-    this.glow.update(light, level);
+    if (light.glow > 0 || this.glimmer === 0) this.glow.update(light, level);
+    else this.glow.update({ from: this.glimmerAt - 0.7, to: this.glimmerAt + 0.7, glow: this.glimmer * 0.6, course: this.course }, level);
     const { x, z } = this.reached;
     this.tip.position.set(x, 0.16, z);
     this.tip.material.opacity = 0.5 * light.glow * level;

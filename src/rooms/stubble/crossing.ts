@@ -80,6 +80,8 @@ const WAKENS = 3.9;
 const CREEK = { first: 1.3, second: 4.3, slip: 7.6 };
 /** Seconds beside buried ice before a slip says how to scratch. */
 const LEARNS = 5;
+/** Seconds on the dark ice without her lamp before Wick takes it for a question. */
+const PUZZLED = 2.5;
 /** The moon while the Owl is near. A second warning, for whoever plays without sound. */
 const DIM = 0.35;
 
@@ -203,6 +205,7 @@ export class Crossing {
   /** Seconds until Wick asks for the lamp again. */
   private asks = 0;
   private asked = false;
+  private onDarkIce = 0;
   /** How far the light had run when it was last stopped, and how often the wind has pointed out a tin. */
   private ran = 0;
   private stirred = 0;
@@ -384,7 +387,12 @@ export class Crossing {
     this.camp.update(step, shared.test);
     const alone = this.bed !== null && this.bed > 1.4 + BEDTIME.quiet && lantern.prop.left && this.woke === null;
     const fetches = alone && Math.hypot(spot.x - lantern.prop.spot.x, spot.z - lantern.prop.spot.z) > 2;
-    if (wick.group.visible) wick.update(spot, lantern.prop, ditch, fetches, step);
+    // On the dark ice without her lamp, he comes to her, wherever she left it.
+    const puzzled = lantern.prop.left && ditch.light.glow === 0 && this.onIce(spot);
+    this.onDarkIce = puzzled ? this.onDarkIce + step : 0;
+    if (this.onDarkIce > PUZZLED) wick.darkIce();
+    const comes = this.onDarkIce > PUZZLED && Math.hypot(spot.x - lantern.prop.spot.x, spot.z - lantern.prop.spot.z) > 2;
+    if (wick.group.visible) wick.update(spot, lantern.prop, ditch, fetches || comes, step);
     // In the round dent there is no music and not a word, and nobody says why.
     const inTheDent = maude.perch === this.camp.dent && maude.state().sitting;
     if (inTheDent && wick.words) {
@@ -577,8 +585,7 @@ export class Crossing {
 
   /** Clear ice takes no print, and rings a little. */
   private onIce(spot: Spot): boolean {
-    const { along, away } = this.ditch.course.nearest(spot);
-    return away < 0.42 && this.ditch.light.deepAt(along) < 0.3;
+    return this.ditch.isBare(spot);
   }
 
   private land(): void {
@@ -600,6 +607,8 @@ export class Crossing {
   private makeNoises(): void {
     const { maude, tins, ditch, ear, lantern, wick, shared: { foley } } = this;
     const did = maude.takePeck();
+    // Pecking at it gets an answer at once.
+    if (did === 'nothing' && this.onDarkIce > 0) this.onDarkIce = Math.max(this.onDarkIce, PUZZLED + 0.01);
     if (did === 'nothing') foley.play(this.onIce(maude.motion.spot) ? 'glass' : 'peckSnow');
     if (did === 'pickUp' || did === 'putDown') {
       const lamp = (did === 'pickUp' ? maude.holding : maude.lastHeld) === lantern.prop.name;

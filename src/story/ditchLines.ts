@@ -6,6 +6,8 @@ export const ditchLines = {
   arrive: [{ lines: ['The Owl comes for lights that move.', 'I’d like to stop moving.'] }],
   /** The lantern stands, and the light has gone in. */
   minding: [{ lines: ['Ooh. It’s gone in the ice!'] }, { lines: ['You go on. I’ll mind the lamp.', 'Somebody has to sit in the warm.'] }],
+  /** She pecks at the dark ice, or stands about on it, without the lantern. */
+  dark: [{ lines: ['Dark in there, isn’t it?', 'It could do with a lamp.'] }],
   /** It stands somewhere with no ice to shine into. */
   nowhere: [{ lines: ['Lovely spot. Bit dull.', 'It was shinier by the ice.'] }],
   /** Stopped at the first drift for a good while. What is wanted, and not how. */

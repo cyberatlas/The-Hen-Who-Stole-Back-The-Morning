@@ -10,6 +10,9 @@ import { field, type BuriedName } from './layout';
 
 /** Between one print and the next, along the trail, and in seconds as they come to light. */
 const APART = 0.42;
+/** Whole at both ends of a stretch, where she looks for the way on. Between them only a few are left, with gaps. */
+const WHOLE = { first: 4, last: 5 };
+const LEFT = { of: 10, stay: 2 };
 const NEXT = 0.075;
 const FLECKS = 4;
 /** What the wind has left on top of each buried one. */
@@ -30,18 +33,21 @@ function prints(): Print[] {
   const all: Print[] = [];
   let side = 1;
   for (const { path, under } of field.prints) {
-    let count = 0;
+    const stretch: Print[] = [];
     for (let i = 1; i < path.length; i++) {
       const [[x0, z0], [x1, z1]] = [path[i - 1], path[i]];
       const long = Math.hypot(x1 - x0, z1 - z0);
       for (let on = 0; on < long; on += APART) {
         side = -side;
-        all.push({
+        stretch.push({
           x: x0 + ((x1 - x0) * on) / long + side * 0.1, z: z0 + ((z1 - z0) * on) / long,
-          turn: Math.atan2(x0 - x1, z0 - z1) - side * 0.12, size: 1.25, under: under ?? null, after: count++ * NEXT, gone: false,
+          turn: Math.atan2(x0 - x1, z0 - z1) - side * 0.12, size: 1.25, under: under ?? null, after: 0, gone: false,
         });
       }
     }
+    const left = stretch.filter((_, i) => i < WHOLE.first || i >= stretch.length - WHOLE.last || i % LEFT.of < LEFT.stay);
+    left.forEach((one, i) => (one.after = i * NEXT * 2));
+    all.push(...left);
   }
   for (const { x, z, turn } of warmed) all.push({ x, z, turn, size: 1.1, under: null, after: 0, gone: false });
   return all;

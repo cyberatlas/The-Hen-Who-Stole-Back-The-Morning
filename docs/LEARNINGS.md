@@ -146,6 +146,9 @@ What worked, what didn't, and prompts worth reusing.
 - A quiet moment has to be guarded in the code. In the round dent the music stops, but Wick chatted on about the lamp until he was told to wait.
 - Sheets of snow that overlap only show it where one of them has a hole. The ice's banks reached under the scarecrow's melted circle and drew a blue wedge across it.
 - Judge a night creature in the real field, not only on the choosing page. By the lamp the Gentleman was fine; on his branch he was a black shape until his colours were doubled there (`pale` on `OwlBird`), as the scarecrow's are in the yard.
+- A puzzle seen whole is a signpost. The ice lay open all the way to the scarecrow, so the person took it for decor that pointed to the end. Now it shows itself only as the light gets there.
+- Leave room for the careful player. The person left the lantern a step behind to look at the ice in safety, and nothing happened, because it had to stand closer. If an idea is right, being a step off should not spoil it, and a peck at a puzzle should always get an answer.
+- A sign that is buried is no sign. The straw mat for the lantern lay under the ice's own snowbank, and every test passed.
 
 ## Prompts: before and after
 

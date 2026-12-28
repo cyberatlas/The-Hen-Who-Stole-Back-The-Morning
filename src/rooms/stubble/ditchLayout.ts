@@ -13,7 +13,7 @@ export interface DitchPlan {
   plug: number;
   /** Where a frog went to sleep. */
   frog: number;
-  /** The mat of straw that says "something stands here", as seen from the first point. */
+  /** The mat of straw that says "something stands here", as seen from the first point. Clear of the snow round the ice, which would bury it. */
   mat: Spot;
 }
 
@@ -22,7 +22,7 @@ export const ditchPlan: DitchPlan = {
   drifts: [[1.7, 3.3], [4.5, 6.9], [9.6, 12]],
   plug: 8.2,
   frog: 3.9,
-  mat: { x: -0.15, z: 0.75 },
+  mat: { x: -0.1, z: 1.5 },
 };
 
 /** A pie tin on its string, as seen from the scarecrow, who faces +z. */

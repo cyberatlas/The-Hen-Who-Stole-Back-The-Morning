@@ -85,7 +85,7 @@ export class Ditch {
     const { along, away } = this.course.nearest(from);
     if (away > HALF_WIDTH + DRAWS) return null;
     for (let step = 0; step <= DRAWS; step += 0.1) {
-      for (const way of [-1, 1]) if (along + way * step < this.light.shown && this.light.deepAt(along + way * step) > 0.3) return this.course.at(along + way * step);
+      for (const way of [-1, 1]) if (this.light.isShown(along + way * step) && this.light.deepAt(along + way * step) > 0.3) return this.course.at(along + way * step);
     }
     return null;
   };
@@ -98,7 +98,7 @@ export class Ditch {
   /** Whether this is bare ice, and not snow. */
   isBare(spot: Spot): boolean {
     const { along, away } = this.course.nearest(spot);
-    return away < HALF_WIDTH - 0.04 && along < this.light.shown && this.light.deepAt(along) < 0.3;
+    return away < HALF_WIDTH - 0.04 && this.light.isShown(along) && this.light.deepAt(along) < 0.3;
   }
 
   /** True beside lit ice. It keeps her company, and as warm as the lantern would. */
@@ -125,7 +125,8 @@ export class Ditch {
     if (!this.pulled) return [this.plan.plug];
     if (!this.straw.left) return [];
     const { along, away } = this.course.nearest(this.straw.spot);
-    return away < HALF_WIDTH ? [along] : [];
+    // At the very end it stands beside the light, not in it.
+    return away < HALF_WIDTH && along < this.course.long - 0.15 ? [along] : [];
   }
 
   /** `lantern` is hers. `level` is how high its flame burns, 1 at rest. */

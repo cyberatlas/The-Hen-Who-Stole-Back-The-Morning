@@ -128,7 +128,7 @@ export class DitchSnow {
   private readonly across = lines(-REACH, REACH, 31);
   private readonly rest: Float32Array;
   private changes = -1;
-  private seen = -1;
+  private seen = NaN;
   private shown = '';
 
   constructor(private readonly course: Course) {
@@ -154,9 +154,9 @@ export class DitchSnow {
 
   update(light: DitchLight): void {
     const { shape, long } = { shape: this.mesh.geometry, long: this.course.long };
-    if (light.changes !== this.changes || light.shown !== this.seen) {
+    if (light.changes !== this.changes || light.shown - light.shownFrom !== this.seen) {
       this.changes = light.changes;
-      this.seen = light.shown;
+      this.seen = light.shown - light.shownFrom;
       const points = shape.getAttribute('position');
       this.alongs.forEach((along, i) => {
         const past = pastEnd(along, long);
@@ -204,7 +204,7 @@ export class DitchSnow {
 }
 
 /** How much of the thin snow is still there: 1 where nobody can tell that there is a ditch. */
-const veil = ({ shown }: DitchLight, along: number) => THREE.MathUtils.smoothstep(along - shown, -0.45, 0.35);
+const veil = ({ shown, shownFrom }: DitchLight, along: number) => THREE.MathUtils.smoothstep(along - shown, -0.45, 0.35) * THREE.MathUtils.smoothstep(shownFrom - along, -0.45, 0.35);
 
 /** How high Maude stands beside or on the ditch, above the flat snow. */
 export function standing(light: DitchLight, spot: { x: number; z: number }): number {

@@ -6,6 +6,8 @@ export const trailLines = {
   first: [{ lines: ['It stops. The wind’s been over it.', 'It can’t have just stopped.'] }],
   bank: [{ lines: ['It goes in there.', 'And then it doesn’t come out.'] }],
   second: [{ lines: ['Buried again.', 'There’s a bit of a glint, though.'] }],
+  /** She pecks at the big lantern in front of the scarecrow. */
+  stuck: [{ lines: ['That one’s frozen in.', 'We’ve got our own.'] }],
   /** The Owl sleeps, and he has flown over to tell her. */
   asleep: [{ lines: ['Is it asleep? It’s asleep.', 'It’s very dark over here.'] }, { lines: ['I left the lamp. By the ice.', 'Nobody eats a lamp. Do they?'] }],
   /** Later, if she still hasn't gone. */

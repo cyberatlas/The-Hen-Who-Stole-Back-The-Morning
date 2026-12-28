@@ -148,6 +148,8 @@ What worked, what didn't, and prompts worth reusing.
 - Judge a night creature in the real field, not only on the choosing page. By the lamp the Gentleman was fine; on his branch he was a black shape until his colours were doubled there (`pale` on `OwlBird`), as the scarecrow's are in the yard.
 - A puzzle seen whole is a signpost. The ice lay open all the way to the scarecrow, so the person took it for decor that pointed to the end. Now it shows itself only as the light gets there.
 - Leave room for the careful player. The person left the lantern a step behind to look at the ice in safety, and nothing happened, because it had to stand closer. If an idea is right, being a step off should not spoil it, and a peck at a puzzle should always get an answer.
+- A puzzle has to say what it is for before it asks how. At the pie tins the person saw tins, a bucket and an Owl, and no goal. Now the Owl boasts about its hours.
+- Whatever looks like the thing she carries will be pecked. The scarecrow's lantern gave no answer, and that felt like a fault.
 - A sign that is buried is no sign. The straw mat for the lantern lay under the ice's own snowbank, and every test passed.
 
 ## Prompts: before and after

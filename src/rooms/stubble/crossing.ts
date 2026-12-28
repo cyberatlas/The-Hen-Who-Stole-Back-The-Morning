@@ -82,6 +82,8 @@ const CREEK = { first: 1.3, second: 4.3, slip: 7.6 };
 const LEARNS = 5;
 /** Seconds on the dark ice without her lamp before Wick takes it for a question. */
 const PUZZLED = 2.5;
+/** The Owl on its branch, with her at the scarecrow: seconds before it says when it stops work, and before it says so again. */
+const HOURS = { near: 4, first: 2, again: 50, tins: 14 };
 /** The moon while the Owl is near. A second warning, for whoever plays without sound. */
 const DIM = 0.35;
 
@@ -206,6 +208,10 @@ export class Crossing {
   private asks = 0;
   private asked = false;
   private onDarkIce = 0;
+  /** Seconds at the scarecrow since the Owl last spoke of its hours, how often it has, and seconds since it spoke of the tins. */
+  private hours = HOURS.again - HOURS.first;
+  private spoke = 0;
+  private sinceTins = Infinity;
   /** How far the light had run when it was last stopped, and how often the wind has pointed out a tin. */
   private ran = 0;
   private stirred = 0;
@@ -277,8 +283,14 @@ export class Crossing {
     this.trifles = [
       new Trifle({ name: 'bucket', gripHeight: 0.3, solid: tins.solids[0] }, () => foley.play('hollow')),
       new Trifle({ name: 'scarecrow', gripHeight: 0.6, solid: post }, () => foley.play('straw')),
+      new Trifle({ name: 'old lantern', gripHeight: 0.35, solid: camp.solids[0] }, () => {
+        foley.play('hollow');
+        if (this.wick.group.visible) this.wick.remark('stuck');
+      }),
     ];
     this.maude = new Hen(field.start, this.ground, { x: 0, z: -1 }, [lantern.prop, ditch.straw], [fence, ...tins.fixtures, ...this.trifles]);
+    // Her lamp may stand right beside the tin she is turning.
+    lantern.prop.takeable = () => !tins.closerThan(lantern.prop.spot, this.maude.motion.spot);
     this.maude.digsAt = (from) => ditch.digsAt(from) ?? digging.placeNear(from)?.spot ?? null;
     this.tracks = new Tracks(height, (spot) => !this.onIce(spot));
     this.spray = new Spray(height);
@@ -406,6 +418,7 @@ export class Crossing {
     if (tins.arrived) this.sleep(step);
     // Scratching with a lantern in her beak shakes it about as much as walking does.
     else if (!busy) this.hunt(spot, carrying, Math.hypot(velocity.x, velocity.z) > STILL || maude.scratching !== null, hidden, step);
+    if (this.bed === null && !busy) this.keepHours(step);
     if (this.bed !== null && !busy) this.leaveBy(spot, carrying, step);
     const byLight = Math.hypot(spot.x - lantern.prop.spot.x, spot.z - lantern.prop.spot.z) < 2.2 || ditch.warms(spot) || Math.hypot(spot.x - scarecrowAt.x, spot.z - scarecrowAt.z) < 3.5;
     if (!busy) warmth.update({ heated: this.bed !== null, lantern: byLight, sheltered: hidden }, step);
@@ -478,6 +491,28 @@ export class Crossing {
     this.feathers.drop(spot);
     this.caught.start(open ? openLines[this.lectures++ % openLines.length] : null);
     this.call('sorry');
+  }
+
+  /** It can't help telling her what would stop it. */
+  private keepHours(step: number): void {
+    const { tins } = this;
+    this.sinceTins += step;
+    if (!this.watches) return;
+    if (tins.turned !== null && !tins.beams.length && this.sinceTins > HOURS.tins) {
+      this.sinceTins = 0;
+      this.say(owlLines.tins, 'ask');
+      return;
+    }
+    if (this.said || tins.wrong !== null) return;
+    this.hours += step;
+    if (this.hours < HOURS.again) return;
+    this.hours = 0;
+    this.say(owlLines.hours[this.spoke++ % owlLines.hours.length], 'hello');
+  }
+
+  /** On its branch, with her close enough to be spoken to. */
+  private get watches(): boolean {
+    return this.owl.state === 'away' && this.tins.away(this.maude.motion.spot) < HOURS.near;
   }
 
   /** Light on its branch. It says what time it is, and falls asleep in the middle of a threat. */
@@ -639,7 +674,7 @@ export class Crossing {
     voice.show(busy ? null : this.said?.text ?? null);
     // From above, because that is where it is, unless it sits there to be seen.
     const [x, y] = this.said?.from === 'goose' ? onPicture(gooseAt.clone())
-      : this.bed === null ? [width * 0.62, height * 0.19] : onPicture(bird.speech.clone().add(new THREE.Vector3(-0.5, -0.4, 0)));
+      : this.bed === null && !this.watches ? [width * 0.62, height * 0.19] : onPicture(bird.speech.clone().add(new THREE.Vector3(-0.5, -0.4, 0)));
     // Beside its face, where there is no room above it.
     const low = height * 0.16 - y;
     voice.place(THREE.MathUtils.clamp(low > 0 ? x - width * 0.1 : x, width * 0.2, width * 0.8), y + Math.max(0, low), -0.012);

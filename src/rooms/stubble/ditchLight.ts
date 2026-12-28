@@ -18,10 +18,10 @@ const RUNS = 5.5;
 const FADES = 0.45;
 /** A lantern this close to clear ice shines into it. */
 const SHINES_IN = 1.25;
-/** At its near end it shines straight in, so there it may stand further off. */
-const SHINES_IN_AT_THE_END = 2.4;
+/** At either end it shines straight in, so there it may stand further off. */
+const SHINES_IN_AT_AN_END = 2.4;
 
-/** This much of the ice is bare from the start. The rest lies under thin snow, until light has come this near. */
+/** This much of the ice is bare at each end from the start. The rest lies under thin snow, until light has come this near. */
 const BARE = 1.1;
 const AHEAD = 1.1;
 
@@ -97,13 +97,15 @@ export class DitchLight {
   from = 0;
   to = 0;
   glow = 0;
-  /** As far as this the ice can be seen for what it is. Beyond it, the field looks like any other snow. */
+  /** The ice can be seen for what it is up to the first, and from the second on. Between them, the field looks like any other snow. */
   shown = BARE;
+  shownFrom: number;
   /** Goes up whenever the snow has changed. */
   changes = 0;
 
   constructor(readonly course: Course, drifts: [number, number][]) {
     this.count = Math.ceil(course.long / CELL);
+    this.shownFrom = course.long - BARE;
     this.snow = new Float32Array(this.count * LANES);
     const rand = seeded(311);
     for (let i = 0; i < this.count; i++) {
@@ -115,6 +117,10 @@ export class DitchLight {
         this.snow[i * LANES + lane] = deep;
       }
     }
+  }
+
+  isShown(along: number): boolean {
+    return along < this.shown || along > this.shownFrom;
   }
 
   private depth(i: number): number {
@@ -140,7 +146,7 @@ export class DitchLight {
     let went = 0;
     const [first, last] = [near.along - RAKE.reach - 0.3, near.along + RAKE.reach + 0.3].map((along) => Math.min(this.count - 1, Math.max(0, Math.floor(along / CELL))));
     for (let i = first; i <= last; i++) {
-      if (i * CELL > this.shown) break;
+      if (!this.isShown(i * CELL)) continue;
       for (let lane = 0; lane < LANES; lane++) {
         const deep = this.snow[i * LANES + lane];
         if (deep === 0) continue;
@@ -168,20 +174,22 @@ export class DitchLight {
     this.glow = Math.min(1, this.glow + seconds / 0.2);
     const [low, high] = this.clear(source, plugs);
     this.to = this.to > high ? high : Math.min(high, this.to + RUNS * seconds);
-    this.shown = Math.max(this.shown, this.to >= this.course.long - 1e-3 ? this.course.long + 2 : this.to + AHEAD);
     this.from = this.from < low ? low : Math.max(low, this.from - RUNS * seconds);
+    // Never past the drift that stops it, whichever way it has run.
+    if (source <= this.shown) this.shown = Math.max(this.shown, this.to + AHEAD);
+    if (source >= this.shownFrom) this.shownFrom = Math.min(this.shownFrom, this.from - AHEAD);
   }
 
   /** Where a lantern would shine in from here, even while she carries it. */
   glimmers(lantern: Spot): number | null {
     const at = this.glow > 0 ? null : this.enters(lantern);
-    return at !== null && at < this.shown ? at : null;
+    return at !== null && this.isShown(at) ? at : null;
   }
 
   /** Where a lantern shines in, or null if there is no clear ice beside it. */
   private enters(lantern: Spot): number | null {
     const { along, away } = this.course.nearest(lantern);
-    if (away > (along < 0.3 ? SHINES_IN_AT_THE_END : SHINES_IN) || along > this.shown) return null;
+    if (away > (along < 0.3 || along > this.course.long - 0.3 ? SHINES_IN_AT_AN_END : SHINES_IN) || !this.isShown(along)) return null;
     return this.buried(Math.min(this.count - 1, Math.floor(along / CELL))) ? null : along;
   }
 

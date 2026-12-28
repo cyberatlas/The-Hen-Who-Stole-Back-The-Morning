@@ -60,6 +60,16 @@ describe('light in the ice ditch', () => {
     wait(3, [], { x: lamp.x + ditchPlan.mat.x, z: lamp.z + ditchPlan.mat.z });
     expect(light.to).toBeGreaterThan(1);
   });
+  it('also shines in at the far end, for whoever has carried a lantern all the way there', () => {
+    const { course, light, wait } = ditch(false);
+    const end = course.at(course.long);
+    wait(3, [], { x: end.x + 1.2, z: end.z - 1 });
+    expect(light.through).toBe(true);
+    // It shows the drift on that side, and nothing of the rest.
+    expect(light.from).toBeCloseTo(drifts[2][1], 0);
+    expect(light.isShown(drifts[2][1] - 0.5)).toBe(true);
+    expect(light.isShown(7.5)).toBe(false);
+  });
   it('stops at the first drift, and runs on when it is scratched away', () => {
     const { light, wait, clear } = ditch();
     wait(3);

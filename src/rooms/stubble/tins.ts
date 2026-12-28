@@ -60,7 +60,12 @@ export class Tins {
       const right = facing(i ? spots[i - 1] : this.from, spots[i], spots[i + 1] ?? perch);
       return new Tin(tin, spots[i], right - tin.off * TURN);
     });
+    const dark = () => !this.beams.length;
     this.fixtures = this.tins.map((tin, i) => ({
+      // In the dark they only rattle, so whatever she can carry goes first.
+      get trifle() {
+        return dark();
+      },
       spot: tin.spot,
       gripHeight: tin.plan.y,
       reach: REACH,
@@ -79,6 +84,13 @@ export class Tins {
     this.branch.position.copy(this.perch);
     this.group.add(...this.tins.map((tin) => tin.group), ...this.rays.map((ray) => ray.group), this.pool, this.branch);
     this.update(false, 0);
+  }
+
+  /** Whether she is at a lit tin that she could turn, and closer to it than to `other`. */
+  closerThan(other: Spot, maude: Spot): boolean {
+    if (!this.beams.length || this.arrived) return false;
+    const far = (spot: Spot) => Math.hypot(spot.x - maude.x, spot.z - maude.z);
+    return this.fixtures.some((tin) => far(tin.spot) < Math.min(tin.reach, far(other)) && tin.answers(null));
   }
 
   /** Where the camera should look with her here, and how much, from 0 to 1. */

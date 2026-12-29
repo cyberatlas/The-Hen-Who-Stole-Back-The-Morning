@@ -80,7 +80,7 @@ export class Gossip {
   }
 
   /** True once they have said what this is all about, and finished saying it. */
-  get told(): boolean {
+  get greeted(): boolean {
     return this.met && !this.talking;
   }
 

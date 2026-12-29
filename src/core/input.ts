@@ -47,6 +47,8 @@ export class Input {
   private readonly held = new Set<string>();
   private thumb: { id: number; x: number; y: number; push: Push } | null = null;
   private wantsPeck = false;
+  /** The peck keys that are down, and the button if a thumb is on it. */
+  private readonly pecking = new Set<string>();
   private wantsHop = false;
   private readonly ring = document.createElement('div');
   private readonly button = document.createElement('div');
@@ -63,6 +65,7 @@ export class Input {
         if (event.code !== 'KeyE' && event.target instanceof HTMLButtonElement) return;
         event.preventDefault();
         this.peck();
+        this.pecking.add(event.code);
       }
       if (event.code === 'Space' && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey) {
         // On a button, the space bar presses that button instead.
@@ -74,7 +77,10 @@ export class Input {
       event.preventDefault();
       this.held.add(event.code);
     });
-    window.addEventListener('keyup', (event) => this.held.delete(event.code));
+    window.addEventListener('keyup', (event) => {
+      this.held.delete(event.code);
+      this.pecking.delete(event.code);
+    });
     // A key let go while another app is in front is never reported.
     window.addEventListener('blur', () => this.letGo());
     document.addEventListener('visibilitychange', () => this.letGo());
@@ -113,6 +119,19 @@ export class Input {
     this.wantsPeck = true;
   }
 
+  /** The Peck button goes down, or comes up again. */
+  pressPeck(down: boolean): void {
+    if (down) {
+      this.peck();
+      this.pecking.add('button');
+    } else this.pecking.delete('button');
+  }
+
+  /** True while the player keeps it pressed. A tap may be over before anybody asks. */
+  get peckHeld(): boolean {
+    return this.pecking.size > 0;
+  }
+
   /** True once for each press. */
   takePeck(): boolean {
     const wanted = this.wantsPeck;
@@ -138,6 +157,7 @@ export class Input {
 
   private letGo(): void {
     this.held.clear();
+    this.pecking.clear();
     this.wantsPeck = false;
     this.wantsHop = false;
     this.dropThumb();

@@ -45,6 +45,8 @@ export interface Surroundings {
   /** What she has just pecked at for fun, and what she sits on. */
   pecked?: string | null;
   seat?: string | null;
+  /** What she has just dug up. */
+  found?: string | null;
   /** How warm the truck's hood is, from 0 to 1. */
   hood?: number;
 }
@@ -72,6 +74,7 @@ const pointing = new Set<CardText>([...Object.values(nudges).flatMap(([topic]) =
 const asides: Record<string, WickTopic> = {
   'peck pumpkin': 'pumpkinPecked', 'peck woodpile': 'woodpilePecked', 'peck gate': 'gatePecked', 'peck sheet': 'sheetPecked', 'peck door': 'doorPecked',
   'sit pumpkin': 'pumpkinSat', 'sit tire': 'tireSat', 'sit log': 'logSat',
+  'find worm': 'wormFound', 'find clock': 'clockFound', 'find nose': 'noseFound', 'find button': 'buttonFound',
 };
 
 /** Wick the moth. He hides in a sock until the monster is unmasked, and lives by the lantern ever after. */
@@ -232,7 +235,7 @@ export class Wick {
   }
 
   private help(around: Surroundings, seconds: number): void {
-    const { maude, errand, quiet, outdoors, pecked, seat } = around;
+    const { maude, errand, quiet, outdoors, pecked, seat, found } = around;
     const atTruck = errand.id === 'soot' ? this.byTheTruck(around) : null;
     this.lingers = atTruck === this.atTruck ? this.lingers + seconds : 0;
     this.atTruck = atTruck;
@@ -243,7 +246,7 @@ export class Wick {
     if (!quiet) this.lost += seconds;
     const near = Math.hypot(maude.x - this.at.x, maude.z - this.at.z) < HEARS;
     if (this.talking || quiet || !near || !outdoors) return;
-    const aside = asides[`peck ${pecked}`] ?? asides[`sit ${seat}`];
+    const aside = asides[`peck ${pecked}`] ?? asides[`sit ${seat}`] ?? asides[`find ${found}`];
     if (aside && !this.told.has(aside)) {
       this.say(aside);
       return;

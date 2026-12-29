@@ -3,6 +3,7 @@
 #
 #   publish-pages.sh site <build-dir>         the public game, at the root
 #   publish-pages.sh preview <name> <build>   one preview, at pr-preview/<name>/
+#   publish-pages.sh report <name> <file>     only how its tests went, as tests.json
 #   publish-pages.sh remove <name>            delete one preview
 #
 # PAGES_REMOTE is the repository to push to.
@@ -14,6 +15,7 @@ remote=${PAGES_REMOTE:?set PAGES_REMOTE}
 case $mode in
   site) source=$(realpath "$2") ;;
   preview) name=$2; source=$(realpath "$3") ;;
+  report) name=$2; source=$(realpath "$3") ;;
   remove) name=$2 ;;
   *) echo "unknown mode: $mode" >&2; exit 2 ;;
 esac
@@ -50,6 +52,11 @@ for attempt in 1 2 3 4 5; do
       rm -rf "$work/pr-preview/$name"
       mkdir -p "$work/pr-preview/$name"
       cp -R "$source"/. "$work/pr-preview/$name"/
+      ;;
+    report)
+      # Its preview may be gone by now.
+      [[ -d $work/pr-preview/$name ]] || { echo "no such preview"; exit 0; }
+      cp "$source" "$work/pr-preview/$name/tests.json"
       ;;
     remove)
       rm -rf "$work/pr-preview/$name"

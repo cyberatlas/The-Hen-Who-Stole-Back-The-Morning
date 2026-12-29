@@ -303,6 +303,21 @@ body {
   inset: -7px;
 }
 
+/* A row of slips along the bottom, on the page for choosing the Owl. */
+.acts {
+  position: fixed;
+  inset: auto 0 max(22px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  pointer-events: none;
+}
+
+.acts .tag {
+  font-size: 17px;
+}
+
 /* The controls reminder: a paper tag that unfolds. */
 .controls {
   position: fixed;
@@ -614,14 +629,14 @@ body {
   }
 
   .controls dl > div {
-    padding-top: 6px;
+    padding-top: 4px;
     display: grid;
     grid-template-columns: 1fr auto;
     column-gap: 10px;
   }
 
   .controls dl > div + div {
-    margin-top: 6px;
+    margin-top: 4px;
   }
 
   .controls dt,
@@ -654,4 +669,39 @@ body {
   .controls .keys {
     display: none;
   }
+}
+
+/* What belongs to the field lies over everything of the farm's. Going under the gate covers both. */
+.field-ui,
+.passage {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.field-ui[hidden] {
+  display: none;
+}
+
+.passage {
+  z-index: 3;
+}
+
+/* Out in the field, the farm keeps quiet. */
+.in-field > :is(.card, .noise, .key-slip, .chapter-end, .walk-hint, .iris),
+.in-field .farm-only {
+  display: none;
+}
+
+/* The buttons on the field's last slip. */
+.choices {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 12px;
+}
+
+.choices .tag {
+  font-size: 18px;
 }

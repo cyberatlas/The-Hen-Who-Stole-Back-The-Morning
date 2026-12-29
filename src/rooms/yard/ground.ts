@@ -1,10 +1,12 @@
 import { MathUtils } from 'three/webgpu';
 import { placedAt, seenFrom, type Ground, type Solid, type Spot } from '../../core/collide';
 import { random } from '../craft';
-import { farm, type FarPlace, type Heap } from './layout';
+import { errand, farm, type FarPlace, type Heap } from './layout';
 
 /** The snow's height beside the coop. */
 export const SNOW = -0.12;
+/** Painted light hangs this far above the snow, so that what Maude digs up never sticks out through it. */
+export const LIES_OVER = 0.12;
 /** The top of the boards in the coop and on the step. */
 const BOARDS = 0.07;
 
@@ -75,6 +77,25 @@ export function footing({ x, z }: Spot): number {
   return MathUtils.lerp(boards, snow, MathUtils.smoothstep(onHouse.z, porch.deep - 0.2, porch.step.out + 0.2));
 }
 
+/** How far from the small handprints she can't dig. The snow is trodden hard there, and they are not hers to spoil. */
+const TRODDEN = 0.95;
+
+/** Whether the snow here is loose enough to dig: anywhere but on boards, in the dark behind the logs and where somebody else has walked. */
+export function isLoose({ x, z }: Spot): boolean {
+  if (footing({ x, z }) >= snowTop(x, z)) return false;
+  const { gloom } = errand;
+  const { woodpile } = farm;
+  const behind = seenFrom({ x, z }, spot(woodpile.at), woodpile.turn);
+  if (Math.abs(behind.x - gloom.x) < gloom.halfWidth && Math.abs(behind.z - gloom.z) < gloom.halfDepth) return false;
+  const { path } = errand.prints;
+  return path.slice(1).every(([toX, toZ], i) => {
+    const [fromX, fromZ] = path[i];
+    const [dx, dz] = [toX - fromX, toZ - fromZ];
+    const along = MathUtils.clamp(((x - fromX) * dx + (z - fromZ) * dz) / (dx * dx + dz * dz), 0, 1);
+    return Math.hypot(fromX + dx * along - x, fromZ + dz * along - z) > TRODDEN;
+  });
+}
+
 /** A solid bank whose front edge runs between two points, reaching `depth` back towards the coop. */
 function bank(from: FarPlace, to: FarPlace, depth: number): Solid {
   const [left, right] = from[0] < to[0] ? [from, to] : [to, from];
@@ -135,5 +156,5 @@ export function openYard(ground: Ground, { position, width }: { position: [numbe
   bounds.maxX = Math.max(bounds.maxX, doorway.x + right - 0.1);
   bounds.minZ = doorway.z + farm.house.at[1] - 1;
   ground.outdoors = ({ z }) => MathUtils.smoothstep(doorway.z - z, 0.5, farm.step.depth);
-  ground.height = ({ x, z }) => footing({ x: x - doorway.x, z: z - doorway.z });
+  ground.height = ({ x, z }) => footing({ x: x - doorway.x, z: z - doorway.z }) + (ground.dug?.({ x, z }) ?? 0);
 }

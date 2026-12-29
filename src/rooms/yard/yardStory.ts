@@ -24,6 +24,8 @@ export interface Visit {
   /** What she has just pecked at for no good reason, and what she sits on. */
   pecked?: string | null;
   seat?: string | null;
+  /** What she has just dug up. */
+  found?: string | null;
   /** She is being carried home, and nobody else should talk. */
   away?: boolean;
 }
@@ -96,7 +98,7 @@ export class YardStory {
   }
 
   /** `flicker` is how bright a flame is at this moment. */
-  update({ maude, heading = 0, holding, lantern, pecked, seat, away = false }: Visit, seconds: number, flicker = 1): void {
+  update({ maude, heading = 0, holding, lantern, pecked, seat, found, away = false }: Visit, seconds: number, flicker = 1): void {
     const hasJar = holding === this.jar.prop.name;
     this.oilFound ||= hasJar;
     this.jar.update(lantern.spot, hasJar, seconds);
@@ -111,7 +113,7 @@ export class YardStory {
     this.atTheGate = this.lamp.lit && Math.abs(x - (left[0] + right[0]) / 2) < 1.8 && z < left[1] + 1.7;
     this.waterer.update(flicker);
     this.washing.update(maude, heading, lantern, seconds, flicker, this.wick.settled);
-    this.wick.update({ maude, lantern, washing: this.washing, errand: this.next(), quiet: this.soot.talking || away, outdoors: maude.z < this.doorway.z, pecked, seat, hood: this.hood.warmth }, seconds);
+    this.wick.update({ maude, lantern, washing: this.washing, errand: this.next(), quiet: this.soot.talking || away, outdoors: maude.z < this.doorway.z, pecked, seat, found, hood: this.hood.warmth }, seconds);
     this.feel(maude, lantern);
   }
 

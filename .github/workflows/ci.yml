@@ -32,6 +32,9 @@ jobs:
       - run: npm test
       # Type checks too.
       - run: npm run build
+        env:
+          # So that a preview can tell which test report is its own.
+          VITE_BUILD: ${{ github.sha }}
       - uses: actions/upload-artifact@v7
         with:
           name: build
@@ -47,7 +50,7 @@ jobs:
       # One failure should not hide the others.
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -57,7 +60,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run test:browser -- --shard=${{ matrix.part }}/8
+      - run: npm run test:browser -- --shard=${{ matrix.part }}/12
         env:
           # The runner image ships with Chrome.
           CHROME_PATH: /usr/bin/google-chrome
@@ -68,10 +71,28 @@ jobs:
           path: screenshots/
           if-no-files-found: ignore
 
+  # The public game waits for every test.
   publish:
     needs: [check, browser]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+          path: dist
+      - run: scripts/publish-pages.sh site dist
+
+  # A preview is there to be played soon, so it only waits for the unit tests and the build.
+  preview:
+    needs: check
     # A pull request from a fork gets no write access, so it gets no preview.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -84,12 +105,10 @@ jobs:
         with:
           name: build
           path: dist
-      - if: github.event_name == 'push'
-        run: scripts/publish-pages.sh site dist
-      - if: github.event_name == 'pull_request'
-        run: scripts/publish-pages.sh preview "pr-${{ github.event.pull_request.number }}" dist
+      - run: echo '{"build":"${{ github.sha }}","state":"testing"}' > dist/tests.json
+      - run: scripts/publish-pages.sh preview "pr-${{ github.event.pull_request.number }}" dist
       - name: Link the preview on the pull request
-        if: github.event_name == 'pull_request' && github.event.action != 'synchronize'
+        if: github.event.action != 'synchronize'
         env:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ github.event.pull_request.number }}
@@ -97,6 +116,20 @@ jobs:
           url="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/pr-preview/pr-$NUMBER/"
           gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" \
             --body "Preview (ready a minute or two after this comment): $url"
+
+  # The tag in the corner of the preview says how the tests went.
+  report:
+    needs: [preview, browser]
+    if: ${{ !cancelled() && needs.preview.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: echo '{"build":"${{ github.sha }}","state":"${{ needs.browser.result == 'success' && 'passed' || 'failed' }}"}' > tests.json
+      - run: scripts/publish-pages.sh report "pr-${{ github.event.pull_request.number }}" tests.json
 
   remove-preview:
     if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository

@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import {
-  cutout, felt, foldedCard, Form, paper, pin, seeded, shingle, solid, wire,
+  cutout, felt, foldedCard, Form, ownGrain, paper, pin, seeded, shingle, solid, wire,
   type Random,
 } from './craft';
 
@@ -85,34 +85,6 @@ export function buildReginald(): Rooster {
     addLeg(root, side, rand);
   }
   return { root, joints, eyes, grain: ownGrain(root) };
-}
-
-/** Gives him his own copy of each shared texture, so shifting it moves nobody else's. */
-function ownGrain(root: THREE.Object3D): THREE.Texture[] {
-  const textures = new Map<THREE.Texture, THREE.Texture>();
-  const materials = new Map<THREE.Material, THREE.Material>();
-  const copy = (texture: THREE.Texture | null): THREE.Texture | null => {
-    if (!texture) return null;
-    let own = textures.get(texture);
-    if (!own) {
-      own = texture.clone();
-      own.needsUpdate = true;
-      textures.set(texture, own);
-    }
-    return own;
-  };
-  root.traverse((object) => {
-    if (!(object instanceof THREE.Mesh)) return;
-    const shared = object.material as THREE.MeshStandardMaterial;
-    if (!materials.has(shared)) {
-      const own = shared.clone();
-      own.map = copy(shared.map);
-      own.bumpMap = copy(shared.bumpMap);
-      materials.set(shared, own);
-    }
-    object.material = materials.get(shared)!;
-  });
-  return [...textures.values()];
 }
 
 function addBody(body: THREE.Object3D, rand: Random): void {

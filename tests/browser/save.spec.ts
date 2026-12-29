@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import { field } from '../../src/rooms/stubble/layout';
 import { NOTHING_YET, type ChapterOne } from '../../src/story/chapterOne';
+import type { ChapterTwo } from '../../src/story/chapterTwo';
 
 const KEY = 'hen-save:/';
 
@@ -89,5 +91,97 @@ test('carrying on after the porch lamp: it is lit, the prints are out and the ca
   await page.evaluate(() => window.__game!.stand(-0.9, -10, Math.PI));
   await skip(page, 3);
   await photograph(page, 'lamp-lit');
+  expect(problems).toEqual([]);
+});
+
+const ALL_OF_CHAPTER_ONE = { door: true, lantern: true, rake: true, wick: true, metSoot: true, soot: true, oil: true, jarInLamp: true, lampLit: true };
+
+const savedField = (page: Page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null')?.parts.chapter2 as ChapterTwo | undefined, KEY);
+const inField = (page: Page) => page.evaluate(() => window.__game!.field());
+
+/** Puts a save there once, so that what the game writes afterwards survives a reload. */
+async function leaveASave(page: Page, two: Partial<ChapterTwo>) {
+  const save = JSON.stringify({ version: 1, parts: {
+    chapter1: { ...NOTHING_YET, up: true, told: true, ...ALL_OF_CHAPTER_ONE },
+    chapter2: two,
+  } });
+  await page.addInitScript(([key, value]) => {
+    if (!sessionStorage.getItem('left')) localStorage.setItem(key, value);
+    sessionStorage.setItem('left', 'yes');
+  }, [KEY, save]);
+}
+
+test('a reload in the field carries on there, with what was scratched out still scratched out', async ({ page }) => {
+  test.slow();
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  await leaveASave(page, { gate: true });
+  await page.goto('/?test=1');
+  await ready(page);
+  // She takes her lantern. The way under the gate is still dug, so a peck takes her through.
+  await page.keyboard.press('e');
+  await skip(page, 1);
+  expect((await state(page)).maude.holding).toBe('lantern');
+  await page.evaluate(() => window.__game!.stand(1.818, -23.6, Math.PI));
+  await skip(page, 1);
+  await page.keyboard.press('e');
+  await skip(page, 6);
+  expect(await inField(page)).toMatchObject({ maude: { holding: 'lantern' } });
+  const [first] = field.buried;
+  await page.evaluate(([x, z]) => window.__game!.standInField(x, z + 0.8), [first.x, first.z]);
+  await page.keyboard.down('e');
+  await skip(page, 5);
+  await page.keyboard.up('e');
+  await skip(page, 1);
+  expect((await inField(page))!.trail.found).toContain('first');
+  expect(await savedField(page)).toMatchObject({ there: true, gate: true, crossing: { found: ['first'] } });
+
+  await page.reload();
+  await ready(page);
+  await skip(page, 2);
+  expect(await inField(page)).toMatchObject({ asleep: false, maude: { holding: 'lantern' }, trail: { found: ['first'] } });
+
+  // Home by the fence, she is at the gate where she went under, and a reload there stays at home.
+  await page.evaluate(() => window.__game!.standInField(0, 1.2));
+  await skip(page, 1);
+  await page.keyboard.press('e');
+  await skip(page, 6);
+  expect(await inField(page)).toBeNull();
+  expect(await state(page)).toMatchObject({ room: 'yard', maude: { holding: 'lantern' } });
+  expect(await savedField(page)).toMatchObject({ there: false, crossing: { found: ['first'] } });
+  await page.reload();
+  await ready(page);
+  await skip(page, 2);
+  expect(await inField(page)).toBeNull();
+  expect(problems).toEqual([]);
+});
+
+test('the title leads back into the field, past the ice if the Owl is asleep', async ({ page }) => {
+  test.slow();
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  const crossing = { safe: 3, found: ['first', 'bank', 'second'], straw: { x: 1.6, z: -55 }, ice: '', shown: 1.1, shownFrom: 12, tins: [2, 1, 3], asleep: true, caught: 1 };
+  await leaveASave(page, { there: true, gate: true, crossing });
+  await page.goto('/?test=1&opening=1');
+  await ready(page);
+  await expect(page.locator('.invitation')).toContainText('carry on');
+  await page.keyboard.press('ArrowUp');
+  await skip(page, 8);
+  const now = (await inField(page))!;
+  expect(now).toMatchObject({ asleep: true, maude: { holding: 'lantern' }, tins: { off: [0, 0, 0] }, trail: { found: ['first', 'bank', 'second'] } });
+  expect(now.maude.z).toBeLessThan(-55);
+  expect(Math.max(Math.abs(now.onScreen.x), Math.abs(now.onScreen.y))).toBeLessThan(0.9);
+  await photograph(page, 'field');
+
+  // Once she reaches the creek the chapter is done, and a reload wakes her at home.
+  await page.evaluate((z) => window.__game!.standInField(0, z), field.creek.z + 1.5);
+  await skip(page, 25);
+  expect(await savedField(page)).toMatchObject({ there: false, finished: true, crossing: null });
+  await page.reload();
+  await ready(page);
+  await page.keyboard.press('ArrowUp');
+  await skip(page, 8);
+  expect(await inField(page)).toBeNull();
+  expect((await state(page)).room).toBe('coop');
   expect(problems).toEqual([]);
 });

@@ -30,18 +30,18 @@ export class Rescue {
   times = 0;
   private spoken = 0;
 
-  /** `carry` runs once it is dark, and puts her where it is warm. */
-  constructor(private readonly parent: HTMLElement, private readonly carry: () => void) {
+  /** `carry` runs once it is dark, and puts her where it is warm. `lines` are what whoever carries her says, one each time. */
+  constructor(private readonly parent: HTMLElement, private readonly carry: () => void, private readonly lines: readonly CardText[] = LINES) {
     this.iris.className = 'iris';
     this.iris.hidden = true;
     parent.append(this.iris);
     this.card = new PaperCard(parent);
   }
 
-  /** `light` says where in the coop she has left her lantern, if she has. */
-  start(light: keyof typeof LIGHTS | null = null): void {
+  /** `special` replaces what he would say: where in the coop she has left her lantern, or other words altogether. */
+  start(special: keyof typeof LIGHTS | CardText | null = null): void {
     if (this.busy) return;
-    this.words = light ? LIGHTS[light] : LINES[this.spoken++ % LINES.length];
+    this.words = typeof special === 'string' ? LIGHTS[special] : special ?? this.lines[this.spoken++ % this.lines.length];
     this.seconds = 0;
     this.carried = false;
     this.times += 1;

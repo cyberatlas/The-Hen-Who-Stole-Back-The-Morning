@@ -13,6 +13,8 @@ export interface Ground {
   solids: Solid[];
   /** How high the ground is at a spot. Without it, it is a flat floor. */
   height?(spot: Spot): number;
+  /** How much higher or lower it is where somebody has dug. Out of doors `height` counts it in. */
+  dug?(spot: Spot): number;
   /** 0 indoors, 1 out under the sky. Without it, everywhere is indoors. */
   outdoors?(spot: Spot): number;
   /** What she may hop onto. Without it, nothing. */

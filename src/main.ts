@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import type { Fixture } from './core/beak';
 import type { Spot } from './core/collide';
 import { Attention } from './core/attention';
 import { Band } from './core/band';
@@ -11,10 +12,11 @@ import { ControlsTag } from './core/controlsTag';
 import { Input } from './core/input';
 import { frameSeconds } from './core/loop';
 import { readParams } from './core/params';
-import { openSave } from './core/save';
+import { openSave, SaveFile } from './core/save';
 import { addStartAgain } from './core/startAgain';
 import { keepPageStill } from './core/still';
 import { Cue } from './core/cue';
+import { Digging, EARTH } from './core/digging';
 import { Garland } from './core/garland';
 import { Invitation } from './core/opening';
 import { onTap } from './core/tap';
@@ -30,6 +32,7 @@ import { Steps } from './footsteps/steps';
 import { chosenSteps } from './footsteps/styles';
 import { Sound } from './core/sound';
 import { addSoundTag } from './core/soundTag';
+import { addTestTag } from './core/testTag';
 import { Steer } from './core/steer';
 import { TitleShot } from './core/titleShot';
 import { Trail } from './core/trail';
@@ -41,6 +44,7 @@ import { flicker } from './light/flicker';
 import { Warmth } from './light/warmth';
 import { FLOOR_HEIGHT, Hen } from './puppet/hen';
 import { Puff } from './puppet/puff';
+import { voice } from './puppet/reginaldVoice';
 import { sootMumble } from './puppet/sootVoice';
 import { wickMumble } from './puppet/wickVoice';
 import { coopGround } from './rooms/coop/ground';
@@ -48,7 +52,12 @@ import { Latch } from './rooms/coop/latch';
 import { layout } from './rooms/coop/layout';
 import { buildRoom } from './rooms/coop/room';
 import { CoopOutside } from './rooms/yard/coopOutside';
+import { Crossing } from './rooms/stubble/crossing';
+import { DugSnow } from './rooms/digging/dugSnow';
+import { FINDS, Finds, type FindName } from './rooms/digging/finds';
+import { Spray } from './rooms/digging/spray';
 import { surfaceAt } from './rooms/surface';
+import { isLoose, snowTop } from './rooms/yard/ground';
 import { coopTrifles, yardTrifles } from './rooms/trifles';
 import { errand, farm } from './rooms/yard/layout';
 import { Tracks } from './rooms/yard/tracks';
@@ -56,8 +65,10 @@ import { YardStory } from './rooms/yard/yardStory';
 import { PaperCard } from './story/card';
 import { ChapterEnd } from './story/chapterEnd';
 import { chapterOneFrom, further } from './story/chapterOne';
+import { chapterTwoFrom } from './story/chapterTwo';
 import type { CardText } from './story/performance';
 import { Rescue } from './story/rescue';
+import { wickLines } from './story/wickLines';
 
 const FOV = 30;
 /** Three-quarter view: turned to one side and looking down. */
@@ -71,6 +82,9 @@ const CLOSE = { halfWidth: 2.7, halfHeight: 2.3 };
  * that they and she are both in the picture from most of the room.
  */
 const ROOST = { lift: 0.75, back: 0.3, reach: { near: 5.8, far: 7.2 } };
+
+/** Reginald, heard from the far end of the field. */
+const farCrow = (rate: number) => voice('crow', rate).map((value) => value * 0.35);
 
 /**
  * Test machines draw in software, about a second a picture. If every tick drew
@@ -136,6 +150,17 @@ async function start(): Promise<void> {
   room.scene.add(yard.group);
   // Everything else answers a peck as well, if only with a tap.
   toPeck.push(...yardTrifles(doorway, yard.oddments.solids));
+  // Holding Peck digs. What is under the snow, and what flies out of it, are three separate things.
+  const inYard = ({ x, z }: Spot): Spot => ({ x: x - doorway.x, z: z - doorway.z });
+  const digging = new Digging(ground, (spot) => surfaceAt(spot) === 'snow' && isLoose(inYard(spot)));
+  ground.dug = (spot) => digging.standing(spot);
+  const dugSnow = new DugSnow(room.farm.snow, digging, doorway, (spot) => snowTop(spot.x - doorway.x, spot.z - doorway.z));
+  room.farm.group.add(dugSnow.earth);
+  const spray = new Spray(floorAt);
+  const finds = new Finds(ground, floorAt, (name) => foley.play(FINDS.find((one) => one.name === name)!.noise));
+  room.scene.add(spray.group, finds.group);
+  /** What she has dug up in this very moment. */
+  let found: FindName | null = null;
   const wobbles = { ...room.wobbles, ...yard.oddments.wobbles };
   /** What she has pecked at in this very moment, for whoever has something to say about it. */
   let pecked: string | null = null;
@@ -145,8 +170,27 @@ async function start(): Promise<void> {
     foley.play(toPeck.find((one) => one.name === name)?.noise ?? 'peck');
   };
   const trifles = toPeck.map((one) => new Trifle(one, knockOn));
-  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop, ...yard.props], [latch, aunties, ...yard.fixtures, reginald, ...trifles], ({ name }) => wobbles[name]?.rock());
+  // The way under the gate, once the prints have led there. She needs her light on the other side.
+  // The first time she has to dig it. After that a peck is enough.
+  const { from: gateLeft, to: gateRight } = farm.fence.gate;
+  const underGate: Spot = { x: doorway.x + (gateLeft[0] + gateRight[0]) / 2, z: doorway.z + gateLeft[1] };
+  const mayLeave = () => yard.atTheGate && maude.holding === room.lantern.prop.name;
+  // Wick may still be up in his sock. Then the book says it.
+  const goUnder = () => goingUnder.start(yard.wick.state === 'free' ? null : { lines: ['Under the gate she went,', 'light first.'] });
+  digging.add({ name: 'gate', spot: underGate, reach: 1.6, radius: 0.95, depth: 0.3, kicks: 9, open: mayLeave, dug: () => goUnder() });
+  const gate: Fixture = {
+    spot: underGate,
+    gripHeight: 0.3,
+    reach: 1.6,
+    answers: () => digging.isDug('gate') && mayLeave(),
+    peck: () => {
+      goUnder();
+      return false;
+    },
+  };
+  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop, ...yard.props], [latch, aunties, ...yard.fixtures, reginald, gate, ...finds.fixtures, ...trifles], ({ name }) => wobbles[name]?.rock());
   room.scene.add(maude.puppet.root, maude.bounce);
+  maude.digsAt = (from) => digging.placeNear(from)?.spot ?? null;
   const warmth = new Warmth();
   const puff = new Puff(maude.puppet);
   const rescue = new Rescue(document.body, () => {
@@ -156,7 +200,7 @@ async function start(): Promise<void> {
     if (room.lantern.prop.left) maude.bring(room.lantern.prop);
     warmth.value = 1;
   });
-  const peckButton = new RoundButton(document.body, 'Peck', () => input.peck());
+  const peckButton = new RoundButton(document.body, 'Peck', () => input.pressPeck(true), () => input.pressPeck(false));
   const hopButton = new RoundButton(document.body, 'Hop', () => input.hop());
   const beckon = new Beckon(document.body, room.lantern);
   const clonk = new NoiseCard(document.body, 'clonk');
@@ -176,12 +220,52 @@ async function start(): Promise<void> {
   const steps = new Steps(sound, chosenSteps);
   const footfall = new Footfall(maude.travelled);
   if (params.compare) addCompareButton(corner, maude);
+  if (params.preview) addTestTag(corner, import.meta.env.VITE_BUILD ?? 'none');
+
+  // Chapter 2's field. It is built the first time she goes there, while the picture is dark.
+  let field: Crossing | null = null;
+  let inField = false;
+  // `?field=1` is a look at the field on its own, and leaves the save alone.
+  const save = params.field ? new SaveFile('', null) : openSave();
+  const two = chapterTwoFrom(save.read('chapter2'));
+  const passage = document.createElement('div');
+  passage.className = 'passage';
+  document.body.append(passage);
+  function enterField(): void {
+    if (field?.over) {
+      field.remove();
+      field = null;
+      two.crossing = null;
+    }
+    const fresh = !field;
+    field ??= new Crossing({ sound, input, foley, steps, frost, peckButton, hopButton, band, programme, musicTag, corner, aspect: () => camera.aspect, test: params.test, moods: params.compare, wick: () => params.field || yard.wick.state === 'free', crow: () => sound.play('farCrow', farCrow), again: () => oncemore.start(), leave: () => comingBack.start(yard.wick.state === 'free' ? null : { lines: ['And back again,', 'tail last.'] }) });
+    if (fresh && two.crossing) field.resume(two.crossing);
+    field.enter();
+    field.warmUp(renderer);
+    inField = true;
+    document.body.classList.add('in-field');
+  }
+  const goingUnder = new Rescue(passage, enterField, wickLines.under);
+  const comingBack = new Rescue(passage, () => {
+    field!.exit();
+    inField = false;
+    document.body.classList.remove('in-field');
+    settleAt(maude.motion.spot, 0);
+  }, wickLines.back);
+  const oncemore = new Rescue(passage, enterField, [{ lines: ['Once more,', 'from the fence.'] }]);
+  // Carrying on in the field: the title gives way to it in the dark.
+  const returning = new Rescue(passage, () => {
+    title?.shot.skip();
+    title?.garland.remove();
+    enterField();
+  }, [{ lines: ['Back into the corn,', 'where she left off.'] }]);
+  const between = () => goingUnder.busy || comingBack.busy || oncemore.busy || returning.busy;
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
 
-  const save = openSave();
   let progress = chapterOneFrom(save.read('chapter1'));
   /** An earlier visit got past the opening, so this one carries on from there. */
   const resumed = progress.up;
+  const backToTheField = resumed && two.there;
   // Set once she asks to start again, so that nothing is written after forgetting.
   let forgotten = false;
   const opening = params.opening && !resumed;
@@ -254,7 +338,8 @@ async function start(): Promise<void> {
   const invitation = !title ? null : new Invitation(sound, () => {
     title.garland.hoist();
     pulledUp = true;
-    title.shot.enter();
+    if (backToTheField) returning.start();
+    else title.shot.enter();
     startAgain?.remove();
     document.body.classList.remove('on-title');
   }, resumed);
@@ -318,8 +403,18 @@ async function start(): Promise<void> {
       latch.fling();
       doorShut = false;
     }
-    settleAt(yard.home.spot, yard.home.heading);
-    if (progress.lantern) maude.bring(room.lantern.prop);
+    if (two.gate) {
+      digging.clear('gate');
+      dugSnow.update();
+    }
+    // Out in the field, the farm waits with her just inside the gate, where she went under.
+    if (backToTheField) {
+      settleAt({ x: underGate.x, z: underGate.z + 0.8 }, 0);
+      maude.give(room.lantern.prop);
+    } else {
+      settleAt(yard.home.spot, yard.home.heading);
+      if (progress.lantern) maude.bring(room.lantern.prop);
+    }
   }
 
   let written = '';
@@ -329,17 +424,26 @@ async function start(): Promise<void> {
     progress = further(progress, {
       ...yard.progress,
       up: maude.free,
-      told: aunties.told,
+      told: aunties.greeted,
       noticed: aunties.remarked,
       door: latch.opened,
       lantern: maude.holding === 'lantern' || room.lantern.prop.left,
     });
     // Until she is up there is nothing worth coming back to.
     const now = JSON.stringify(progress);
+    two.gate ||= digging.isDug('gate');
+    if (field) {
+      two.crossing = field.over ? null : field.progress();
+      two.finished ||= field.over;
+    }
+    // From the creek she carries on at home.
+    two.there = field ? inField && !field.over : backToTheField;
+    const next = JSON.stringify(two);
     // Reading storage is too slow to do every frame.
-    if (!progress.up || now === written) return;
-    written = now;
+    if (!progress.up || now + next === written) return;
+    written = now + next;
     save.write('chapter1', progress);
+    save.write('chapter2', two);
   }
 
   let tick = 0;
@@ -359,6 +463,22 @@ async function start(): Promise<void> {
     if (bothFeet) steps.touchDown(surface);
     else steps.land(surface);
     if (surface === 'snow') for (const { at, which } of places) tracks.press(at, heading, which);
+  }
+
+  /** Her foot has swept behind her: something flies, and out in the snow there is less of it. */
+  function dig(): void {
+    found = null;
+    const kick = maude.takeKick();
+    if (kick) {
+      const surface = surfaceAt(kick.spot);
+      const scratched = surface === 'snow' ? digging.scratch(kick.spot, kick.heading, maude.motion.spot) : null;
+      const bare = digging.shape(kick.spot) < -EARTH;
+      if (scratched) tracks.sweep(scratched.hollow.spot, scratched.hollow.radius);
+      if (surface === 'snow' || surface === 'straw') spray.throw(kick, surface === 'straw' ? 'straw' : bare && !scratched ? 'earth' : 'snow');
+      foley.play(surface === 'straw' ? 'straw' : surface !== 'snow' ? 'scratchBoards' : bare ? 'scratchEarth' : 'scratchSnow');
+      if (scratched?.finished && !scratched.hollow.place) found = finds.turnUp(kick);
+      dugSnow.update();
+    }
   }
 
   /** The small noises that go with what has just happened. */
@@ -402,11 +522,16 @@ async function start(): Promise<void> {
     maude.watch(reginald.performing ? { spot: stage, loud: reginald.words?.loud ?? false } : null);
     const peck = input.takePeck();
     const hop = input.takeHop();
-    const stick = rescue.busy ? { x: 0, y: 0 } : input.push();
+    const still = rescue.busy || between();
+    const stick = still ? { x: 0, y: 0 } : input.push();
     const push = steer.read(stick, up);
     for (const trifle of trifles) trifle.update(maude.motion.spot);
     pecked = null;
-    maude.update(push, step, peck && !rescue.busy, hop && !rescue.busy);
+    maude.update(push, step, peck && !still, hop && !still, input.peckHeld && !still);
+    dig();
+    digging.update(step);
+    spray.update(step);
+    finds.update(step);
     makeNoises();
     if (title && !title.shot.over) {
       invitation?.update();
@@ -433,9 +558,9 @@ async function start(): Promise<void> {
     if (doorShut && latch.opened) outlook.reveal();
     doorShut = !latch.opened;
     room.farm.openDoor(latch.gap);
-    yard.update({ maude: maude.motion.spot, heading: maude.motion.heading, holding: maude.holding, lantern: room.lantern.prop, pecked, seat: sitting ? on : null, away: rescue.busy }, step, params.test ? 1 : flicker(seconds * 1.1 + 80));
+    yard.update({ maude: maude.motion.spot, heading: maude.motion.heading, holding: maude.holding, lantern: room.lantern.prop, pecked, found, seat: sitting ? on : null, away: rescue.busy }, step, params.test ? 1 : flicker(seconds * 1.1 + 80));
     if (!rescue.busy) warmth.update(yard.air, step);
-    if (warmth.frozen) rescue.start(!lanternIn ? null : room.lantern.prop.left ? 'left' : 'hanging');
+    if (warmth.frozen && !between()) rescue.start(!lanternIn ? null : room.lantern.prop.left ? 'left' : 'hanging');
     rescue.update(step);
     if (params.opening && maude.free && !showing) aunties.greet();
     aunties.update(maude.motion.spot, {
@@ -448,7 +573,7 @@ async function start(): Promise<void> {
     frost.update(warmth.chill);
     if (yard.lamp.lit) glance.start();
     glance.update(step);
-    chapterEnd.update(yard.atTheGate, step);
+    chapterEnd.update(yard.atTheGate && !between(), maude.holding !== 'lantern' ? 'dark' : digging.isDug('gate') ? 'open' : 'buried', step);
     outlook.update(maude.motion.spot, step, trail.looksHome);
     // Held upright, the picture is too narrow to have the cat on the truck in it by itself.
     const cat = camera.aspect < 1 ? yard.soot.view(maude.motion.spot, trail.turn) : null;
@@ -460,7 +585,6 @@ async function start(): Promise<void> {
     // The moon goes round with the camera, or everything would be black when it looks home.
     room.moon.position.copy(moonAt).applyAxisAngle(THREE.Object3D.DEFAULT_UP, outsideStill > 0 ? Math.PI * outsideStill : trail.turn * outlook.amount);
     tracks.update(maude.motion.spot, maude.motion.heading);
-    keep();
     land();
     placeCamera();
     // Test mode holds the flame still, so screenshots can be compared.
@@ -483,12 +607,28 @@ async function start(): Promise<void> {
     creak.update(yard.lamp.creaking, yard.lamp.above, camera);
     tink.update(yard.wick.tinking, yard.wick.speech, camera);
   }
+  /** The field and the farm take turns: whichever she is not in stands still. */
+  function advance(step: number): void {
+    if (inField) field!.play(step, between());
+    else play(step);
+    goingUnder.update(step);
+    comingBack.update(step);
+    oncemore.update(step);
+    returning.update(step);
+    keep();
+  }
+  if (params.field || (backToTheField && !title)) enterField();
+  let paused = false;
+  /** Pictures a test has asked for. While it plays by itself, nothing else is drawn, as drawing is what takes the time. */
+  let wanted = 0;
   renderer.setAnimationLoop((now: number) => {
-    play(frameSeconds(now, previous));
+    if (!paused) advance(frameSeconds(now, previous));
     previous = now;
     tick += 1;
-    if (params.test && frame > 6 && tick % TEST_DRAW_EVERY !== 0) return;
-    renderer.render(room.scene, camera);
+    if (paused ? wanted === 0 : params.test && frame > 6 && tick % TEST_DRAW_EVERY !== 0) return;
+    wanted = Math.max(0, wanted - 1);
+    if (inField) renderer.render(field!.scene, field!.camera);
+    else renderer.render(room.scene, camera);
     frame += 1;
   });
 
@@ -518,6 +658,7 @@ async function start(): Promise<void> {
         lantern: { x: lantern.x, y: lantern.y, z: lantern.z, intensity: room.lantern.flame.light.intensity },
         maude: maude.state(),
         footprints: tracks.count,
+        digging: { hollows: digging.hollows.length, down: -digging.standing(maude.motion.spot), found: finds.found, flying: spray.count },
         title: title?.shot.amount ?? 0,
         looksHome: trail.looksHome,
         steps: { style: steps.style.id, heard: steps.heard, landings: steps.landings, last: steps.last },
@@ -551,7 +692,7 @@ async function start(): Promise<void> {
       settleAt({ x, z }, heading);
     };
     const skip = (time: number): void => {
-      for (let left = time; left > 0; left -= 1 / 60) play(1 / 60);
+      for (let left = time; left > 0; left -= 1 / 60) advance(1 / 60);
     };
     const holdRise = (at: number): void => {
       enterNow();
@@ -559,14 +700,15 @@ async function start(): Promise<void> {
       attention.turn(false, 60);
       follow.update(maude.motion.spot, maude.motion.velocity, 60);
     };
-    exposeGame({ state, greet: () => aunties.greet(), crow: () => reginald.crow(() => maude.getUp()), holdCrow, holdRise, skip, stand });
+    exposeGame({ state, greet: () => aunties.greet(), crow: () => reginald.crow(() => maude.getUp()), holdCrow, holdRise, skip, stand,
+      field: () => (inField ? field!.state() : null), standInField: (x, z) => field!.stand({ x, z }), pause: (on) => (paused = on), draw: () => (wanted = 2) });
   }
 }
 
 /** For choosing between the two versions of art rule 2 on a real device. */
 function addCompareButton(parent: HTMLElement, maude: Hen): void {
   const button = document.createElement('button');
-  button.className = 'tag';
+  button.className = 'tag farm-only';
   const label = () => (button.textContent = maude.stepsPosition ? 'Movement: stepped' : 'Movement: smooth');
   button.addEventListener('click', () => {
     maude.stepsPosition = !maude.stepsPosition;

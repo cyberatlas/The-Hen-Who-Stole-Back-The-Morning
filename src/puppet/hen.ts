@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { AHEAD, Beak, placeToPutDown, type Fixture, type Peck } from '../core/beak';
-import type { Ground, Perch, Solid } from '../core/collide';
+import type { Ground, Perch, Solid, Spot } from '../core/collide';
+import { PeckPress } from '../core/hold';
 import type { Push } from '../core/input';
 import type { GameState } from '../core/testMode';
 import { Broody, type Attraction, type Seat } from './broody';
@@ -10,6 +11,7 @@ import { Hopper } from './hop';
 import { buildMaudeForRoom, type Puppet } from './maude';
 import { BALK_POSES, effortAt, maudePose, PECK_LANDS, PECK_POSES, Poser, type PeckAim } from './poses';
 import type { Prop } from './prop';
+import { mayStop, scratchFrame, sweeps } from './scratch';
 import { Stepper } from './stepper';
 import { turnBetween, Walker } from './walk';
 
@@ -29,6 +31,16 @@ const NECK_TURN = 1.1;
 const CLONK = { back: 0.16, strength: 4.2 };
 /** Then she turns to the player, a little to one side so the lantern shows, after this many poses. */
 const APPEAL = { after: 4, aside: 0.45 };
+
+/** Scratching, she works a little in front of her middle. */
+const SCRATCHES_AHEAD = 0.1;
+
+/** One foot's worth of snow: where it came from, which way she faces and with which foot. */
+export interface Kicked {
+  spot: Spot;
+  heading: number;
+  foot: 'right' | 'left';
+}
 
 /** How far from facing the camera she may settle down, in radians. */
 const SIDE_ON = 1.1;
@@ -57,6 +69,16 @@ export class Hen {
   lastUsed: Fixture | null = null;
   lastHeld: string | null = null;
   private readonly hopper: Hopper;
+  private readonly press = new PeckPress();
+  /** The pose in which she began to scratch, or null. */
+  private scratchedFrom: number | null = null;
+  /** The player still holds the button that made her begin. */
+  private scratched = false;
+  private kicked: Kicked | null = null;
+  /** The player has let go, or walks on: she stops as soon as both feet are down. */
+  private tired = false;
+  /** Finds a place near her that is meant to be dug, which she then shuffles up to. */
+  digsAt: (from: Spot) => Spot | null = () => null;
   /** While she sits on something, and until she has got up from it. */
   private broody: Broody | null = null;
 
@@ -81,6 +103,8 @@ export class Hen {
   /** Sets her down somewhere else at once. */
   stand(spot: { x: number; z: number }, heading: number): void {
     this.broody = null;
+    this.scratchedFrom = null;
+    this.press.forget();
     this.hopper.drop();
     this.walker.spot = spot;
     this.walker.heading = heading;
@@ -124,8 +148,11 @@ export class Hen {
     return this.walker.travelled;
   }
 
-  /** `wantsPeck` and `wantsHop` are true on the frame the player presses the button. */
-  update(push: Push, seconds: number, wantsPeck = false, wantsHop = false): void {
+  /**
+   * `wantsPeck` and `wantsHop` are true on the frame the player presses the button, and
+   * `holdsPeck` for as long as it stays down.
+   */
+  update(push: Push, seconds: number, wantsPeck = false, wantsHop = false, holdsPeck = false): void {
     if (this.broody) {
       this.broody.update(wantsPeck || wantsHop || Math.hypot(push.x, push.y) > 0.01, seconds);
       this.followBroody();
@@ -136,12 +163,16 @@ export class Hen {
       }
     }
 
+    const { peck, hold } = this.press.update(wantsPeck, holdsPeck, seconds, () => this.mayScratch && this.putsDown());
+    wantsPeck = peck;
+    this.minds(hold, Math.hypot(push.x, push.y) > 0.01);
     // Once her beak has landed she is free to peck again.
-    if (wantsPeck && !this.hopper.airborne && (!this.pecking || this.pecking.landed)) this.startPeck();
+    if (wantsPeck && this.scratchedFrom === null && !this.hopper.airborne && (!this.pecking || this.pecking.landed)) this.startPeck();
     if (wantsHop) this.hopper.ask();
     if (this.free && this.hopper.update(push, this.pecking !== null && !this.pecking.landed, seconds)) {
       this.balkedAt = null;
       this.pecking = null;
+      this.scratchedFrom = null;
       this.stepper.hurry();
     }
     this.holdOut();
@@ -150,6 +181,7 @@ export class Hen {
 
     const target = this.pecking && !this.pecking.landed ? whereTo(this.pecking.peck) : null;
     if (target) this.walker.lunge(target.spot, AHEAD + (this.refused(this.pecking!.peck) ? CLONK.back : 0), seconds);
+    else if (this.scratchedFrom !== null) this.standToScratch(seconds);
     // She plants her feet for a peck.
     else if (this.free && !this.hopper.carried) this.walker.move(this.pecking && !this.pecking.landed ? { x: 0, y: 0 } : push, seconds);
 
@@ -162,6 +194,7 @@ export class Hen {
     const newPose = this.stepper.tick(seconds);
     if (newPose) {
       this.movePeckOn();
+      this.scratchOn();
       this.pose();
     }
     if (newPose || !this.stepsPosition) this.place();
@@ -174,12 +207,12 @@ export class Hen {
 
   /** What a peck from here would pick up. What is hinted at is always what happens. */
   get inReach(): string | null {
-    return this.pecking || !this.free || this.hopper.airborne ? null : (this.beak.wouldTake(this.walker.spot)?.name ?? null);
+    return this.pecking || this.scratchedFrom !== null || !this.free || this.hopper.airborne ? null : (this.beak.wouldTake(this.walker.spot)?.name ?? null);
   }
 
   /** True when a peck here would work something, such as the latch. */
   get atFixture(): boolean {
-    return !this.pecking && this.free && !this.hopper.airborne && this.beak.fixtureInReach(this.walker.spot) !== null;
+    return !this.pecking && this.scratchedFrom === null && this.free && !this.hopper.airborne && this.beak.fixtureInReach(this.walker.spot) !== null;
   }
 
   /** What a hop from here, pushed this way, would take her onto. */
@@ -199,6 +232,18 @@ export class Hen {
   /** True once after each hop, as both feet come down. */
   takeLanding(): boolean {
     return this.hopper.takeLanding();
+  }
+
+  /** Where her claws are at work, for as long as she scratches, or null. */
+  get scratching(): Spot | null {
+    return this.scratchedFrom === null ? null : this.underClaw;
+  }
+
+  /** What one foot has just thrown behind her, once for each kick. */
+  takeKick(): Kicked | null {
+    const { kicked } = this;
+    this.kicked = null;
+    return kicked;
   }
 
   /** What a peck has just done, once for each peck. */
@@ -223,7 +268,7 @@ export class Hen {
     const { x, z } = this.puppet.root.position;
     return {
       x: spot.x, y: this.floorAt(spot) + this.hopper.level, z: spot.z, heading, speed, pose: this.stepper.pose, drawn: { x, z },
-      holding: this.holding, inReach: this.inReach, pecking: this.pecking !== null, balking: this.balkedAt !== null,
+      holding: this.holding, inReach: this.inReach, pecking: this.pecking !== null, scratching: this.scratchedFrom !== null, balking: this.balkedAt !== null,
       rising: this.broody?.beat ?? null,
       on: this.hopper.perch?.name ?? null, airborne: this.hopper.airborne, sitting: this.hopper.sitting,
     };
@@ -238,6 +283,50 @@ export class Hen {
       this.walker.spot = this.broody.spot;
       this.walker.heading = this.broody.heading;
     }
+  }
+
+  private get underClaw(): Spot {
+    const { spot, heading } = this.walker;
+    return { x: spot.x + Math.sin(heading) * SCRATCHES_AHEAD, z: spot.z + Math.cos(heading) * SCRATCHES_AHEAD };
+  }
+
+  /** Not on top of something: there she sits, or stands on her toes. */
+  private get mayScratch(): boolean {
+    return this.free && !this.hopper.perch && !this.hopper.carried && !this.hopper.airborne;
+  }
+
+  private putsDown(): boolean {
+    const { spot, heading } = this.walker;
+    return this.beak.holding !== null && this.beak.choose(spot, heading, this.ground).kind === 'putDown';
+  }
+
+  /** Begins once for every hold, even as she walks. Walking on ends it, and standing still starts it again. */
+  private minds(hold: boolean, pushed: boolean): void {
+    if (!hold) this.scratched = false;
+    else if (this.scratchedFrom === null && this.mayScratch && !this.pecking && this.balkedAt === null && !(this.scratched && pushed)) {
+      this.scratched = true;
+      this.scratchedFrom = this.stepper.pose + 1;
+      this.stepper.hurry();
+    }
+    this.tired = !hold || pushed;
+  }
+
+  /** At a place that is meant to be dug she turns to it, and goes as near as she can. */
+  private standToScratch(seconds: number): void {
+    const place = this.digsAt(this.walker.spot);
+    if (place) this.walker.lunge(place, SCRATCHES_AHEAD, seconds);
+    else this.walker.move({ x: 0, y: 0 }, seconds);
+  }
+
+  private scratchOn(): void {
+    if (this.scratchedFrom === null) return;
+    const step = this.stepper.pose - this.scratchedFrom;
+    if (this.tired && mayStop(step)) {
+      this.scratchedFrom = null;
+      return;
+    }
+    const foot = sweeps(step);
+    if (foot) this.kicked = { spot: this.underClaw, heading: this.walker.heading, foot };
   }
 
   private startPeck(): void {
@@ -294,11 +383,25 @@ export class Hen {
     this.walker.front = holding && !this.hopper.perch && !this.hopper.carried ? { ahead: AHEAD, radius: holding.radius } : null;
   }
 
+  /** Puts a thing straight into her beak, wherever it was. */
+  give(prop: Prop): void {
+    this.clear(prop);
+    this.beak.holding = prop;
+    prop.pickUp(this.walker.spot);
+    this.holdOut();
+  }
+
   /** Somebody else brings a thing she has left behind, and stands it in front of her. */
   bring(prop: Prop): void {
     this.clear(prop);
     const { spot, heading } = this.walker;
     this.leave(prop, placeToPutDown(spot, heading, prop.radius, this.ground) ?? spot);
+  }
+
+  /** Stands a thing that isn't in her beak somewhere, where it is in her way. */
+  setDown(prop: Prop, spot: { x: number; z: number }): void {
+    this.clear(prop);
+    this.leave(prop, spot);
   }
 
   private leave(prop: Prop, spot: { x: number; z: number }): void {
@@ -320,9 +423,10 @@ export class Hen {
     const extra = this.hopper.posture(this.stepper.pose, this.beak.holding !== null);
     const pose = this.broody?.pose(this.stepper.pose) ?? maudePose(this.stepper.pose, travelled, effortAt(speed), {
       carrying: this.beak.holding !== null,
-      noticing: this.noticing(),
+      noticing: this.scratchedFrom === null ? this.noticing() : null,
       posture: extra?.posture,
       balk: this.balkedAt === null ? null : this.stepper.pose - this.balkedAt,
+      scratch: this.scratchedFrom === null ? null : scratchFrame(this.stepper.pose - this.scratchedFrom, this.beak.holding !== null),
       peck: this.pecking && { aim: this.pecking.aim, step: this.stepper.pose - this.pecking.startedAt },
     });
     this.poser.show(pose);

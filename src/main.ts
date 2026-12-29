@@ -30,6 +30,7 @@ import { Steps } from './footsteps/steps';
 import { chosenSteps } from './footsteps/styles';
 import { Sound } from './core/sound';
 import { addSoundTag } from './core/soundTag';
+import { addTestTag } from './core/testTag';
 import { Steer } from './core/steer';
 import { TitleShot } from './core/titleShot';
 import { Trail } from './core/trail';
@@ -215,6 +216,7 @@ async function start(): Promise<void> {
   const steps = new Steps(sound, chosenSteps);
   const footfall = new Footfall(maude.travelled);
   if (params.compare) addCompareButton(corner, maude);
+  if (params.preview) addTestTag(corner, import.meta.env.VITE_BUILD ?? 'none');
 
   // Chapter 2's field. It is built the first time she goes there, while the picture is dark.
   let field: Crossing | null = null;

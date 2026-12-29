@@ -152,7 +152,7 @@ What worked, what didn't, and prompts worth reusing.
 - Whatever looks like the thing she carries will be pecked. The scarecrow's lantern gave no answer, and that felt like a fault.
 - A sign that is buried is no sign. The straw mat for the lantern lay under the ice's own snowbank, and every test passed.
 - On machines without a graphics card, drawing is nearly all a browser test does. A test that has stopped the clock now draws only the pictures it asks for (`draw()`), and takes about two thirds of the time for the same steps and screenshots.
-- A preview goes up right after the unit tests and the build, while the browser tests carry on. Waiting for them all made the person wonder if something was broken. The public game still waits for every test.
+- A preview goes up right after the unit tests and the build, while the browser tests carry on. Waiting for them all made the person wonder if something was broken. The public game still waits for every test. The person asked what is lost that way, so a tag on the preview says how its tests are going.
 
 ## Prompts: before and after
 

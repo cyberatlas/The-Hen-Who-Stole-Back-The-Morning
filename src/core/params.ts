@@ -11,10 +11,13 @@ export interface Params {
   webgl: boolean;
   /** A button that switches Maude between smooth and stepped movement. On in every preview, or with `?compare=1`. */
   compare: boolean;
+  /** True on the preview of a pull request, and never in the public game. */
+  preview: boolean;
 }
 
 export function readParams(search: string, path = ''): Params {
   const query = new URLSearchParams(search);
+  const preview = path.includes('/pr-preview/');
   const on = (name: string) => query.get(name) === '1';
-  return { test: on('test'), opening: on('opening') || !(on('test') || on('field')), field: on('field'), debug: on('debug'), webgl: on('webgl'), compare: on('compare') || path.includes('/pr-preview/') };
+  return { test: on('test'), opening: on('opening') || !(on('test') || on('field')), field: on('field'), debug: on('debug'), webgl: on('webgl'), compare: on('compare') || preview, preview };
 }

@@ -33,3 +33,9 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     expect(problems).toEqual([]);
   });
 }
+
+test('the address for hearing the tale again starts it by itself', async ({ page }) => {
+  await page.goto('/?test=1&home=1');
+  await page.waitForFunction(() => window.__game?.state().aunties.speaker === 'dot', undefined, { timeout: 60_000 });
+  expect(await page.evaluate(() => window.__game!.state().aunties.words)).toEqual(auntieLines.stubble[0].lines);
+});

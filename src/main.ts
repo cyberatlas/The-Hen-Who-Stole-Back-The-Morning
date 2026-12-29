@@ -239,15 +239,18 @@ async function start(): Promise<void> {
   }
   /** She has finished Chapter 2, and come home. */
   let back = false;
+  const comeHome = (): void => {
+    back = true;
+    settleAt(layout.homecoming, layout.homecoming.heading);
+  };
   const goingUnder = new Rescue(passage, enterField, wickLines.under);
   const comingBack = new Rescue(passage, () => {
     field!.exit();
     inField = false;
     document.body.classList.remove('in-field');
     // From the end of the chapter she comes home all the way, to hear about it. Otherwise only back through the fence.
-    if (field!.over) settleAt(layout.homecoming, layout.homecoming.heading);
+    if (field!.over) comeHome();
     else settleAt(maude.motion.spot, 0);
-    back ||= field!.over;
   }, wickLines.back);
   const oncemore = new Rescue(passage, enterField, [{ lines: ['Once more,', 'from the fence.'] }]);
   const between = () => goingUnder.busy || comingBack.busy || oncemore.busy;
@@ -550,6 +553,7 @@ async function start(): Promise<void> {
     oncemore.update(step);
   }
   if (params.field) enterField();
+  if (params.home) comeHome();
   let paused = false;
   /** Pictures a test has asked for. While it plays by itself, nothing else is drawn, as drawing is what takes the time. */
   let wanted = 0;
@@ -631,10 +635,6 @@ async function start(): Promise<void> {
       maude.holdRise(at);
       attention.turn(false, 60);
       follow.update(maude.motion.spot, maude.motion.velocity, 60);
-    };
-    const comeHome = (): void => {
-      back = true;
-      settleAt(layout.homecoming, layout.homecoming.heading);
     };
     exposeGame({ state, comeHome, greet: () => aunties.greet(), crow: () => reginald.crow(() => maude.getUp()), holdCrow, holdRise, skip, stand,
       field: () => (inField ? field!.state() : null), standInField: (x, z) => field!.stand({ x, z }), pause: (on) => (paused = on), draw: () => (wanted = 2) });

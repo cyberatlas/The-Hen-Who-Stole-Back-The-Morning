@@ -61,7 +61,7 @@ Five threads run through the chapters. The player should be able to work each on
 - Pockets takes it during the heist, naturally, and gives it back in the daylight.
 - It fills in at the very end with the hill, the crowd and one lifted wing. Then it lights the last dark window on the coop’s egg shelf.
 
-**4. The coop’s tall tales.** Whenever Maude comes home from a chapter, the Aunties tell her adventure back to her, wrong and much grander, as shadow puppets on the coop wall.
+**4. The coop’s tall tales.** Whenever Maude comes home from a chapter, the Aunties tell her adventure back to her, wrong and much grander, as shadow puppets on a feed sack that they let down over their roost.
 
 - Reginald is the source. He wasn’t there. His part in the story grows each time.
 - Three or four cards at most, and always skippable. One small detail is right, and it is the hint for what comes next.
@@ -240,7 +240,7 @@ Approved as a plan on December 24, 2026. In the yard, light keeps Maude safe. In
 4. **The scarecrow.** The ditch ends at its feet. A candle stub burns in its lantern, with small handprints all round: somebody cold stopped here and left a light behind. Beside it is the round dent, melted deep and smooth. If Maude sits in it, she fits. The music stops, and nobody says a word.
 5. **A bedtime for the Owl.** Old pie tins hang from the scarecrow’s arms. She pecks each one to turn it, hopping on a bucket for the high one, until the light reaches the Owl’s perch. The Owl gives away what would stop it (“I only stop when it gets light”), and that a pie tin is nothing without a light. The big old lantern is frozen in, and Wick says so if she pecks it. “Good gracious. Is that the time?” Far away, Reginald sees a glow and crows, and the Owl falls asleep in the middle of a threat. It can’t stop hunting until morning, and morning never came.
 6. **Out.** She walks back along her own light to fetch the lantern, and nothing hunts her. The Owl wakes as she leaves: “That was a lamp. Best sleep since autumn. I shan’t eat you tonight.” From then on it is a friend. The prints end at the frozen creek, where something is honking about paperwork. While the Owl sleeps, Wick flies over to say that the lamp is still by the ice. Without it she can’t leave: it’s dark that way.
-7. **Home.** The Aunties tell it wrong, as shadow puppets. Reginald’s crow worked at last and he missed it. It is the one thing they get right, and nobody believes it.
+7. **Home.** The Aunties tell it wrong, as shadow puppets. Reginald’s crow worked at last and he missed it. It is the one thing they get right, and nobody believes it. They let a feed sack down over the roost, with the light behind it: forty owls, a river on fire, a crow that works, and Dot, who has her doubts. It starts when she comes home from the end of the chapter. A peck at the roost hurries it along, and if she walks out they start again next time.
 
 The tins’ light is lamp amber, never gold, and it is no brighter than a lamp: full daylight stays for the end.
 

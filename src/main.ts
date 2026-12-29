@@ -77,6 +77,8 @@ const CLOSE = { halfWidth: 2.7, halfHeight: 2.3 };
  * While the Aunties talk to Maude the camera looks higher and stands further back, so
  * that they and she are both in the picture from most of the room.
  */
+/** The view of the feed sack while the Aunties tell a tale: from where, onto what, and how much has to fit beside and above that. */
+const THEATRE = { from: new THREE.Vector3(0.16, 0.62, 1).normalize(), at: new THREE.Vector3(-2.1, 1.5, -3.1), halfWidth: 1.95, halfHeight: 1.75 };
 const ROOST = { lift: 0.75, back: 0.3, reach: { near: 5.8, far: 7.2 } };
 
 /** Reginald, heard from the far end of the field. */
@@ -229,18 +231,23 @@ async function start(): Promise<void> {
       field.remove();
       field = null;
     }
-    field ??= new Crossing({ sound, input, foley, steps, frost, peckButton, hopButton, band, programme, musicTag, corner, aspect: () => camera.aspect, test: params.test, moods: params.compare, wick: () => params.field || yard.wick.state === 'free', crow: () => sound.play('farCrow', farCrow), again: () => oncemore.start(), leave: () => comingBack.start(yard.wick.state === 'free' ? null : { lines: ['And back again,', 'tail last.'] }) });
+    field ??= new Crossing({ sound, input, foley, steps, frost, peckButton, hopButton, band, programme, musicTag, corner, aspect: () => camera.aspect, test: params.test, moods: params.compare, wick: () => params.field || yard.wick.state === 'free', crow: () => sound.play('farCrow', farCrow), again: () => oncemore.start(), leave: () => comingBack.start(field!.over ? { lines: ['Home again,', 'tail last.'] } : yard.wick.state === 'free' ? null : { lines: ['And back again,', 'tail last.'] }) });
     field.enter();
     field.warmUp(renderer);
     inField = true;
     document.body.classList.add('in-field');
   }
+  /** She has finished Chapter 2, and come home. */
+  let back = false;
   const goingUnder = new Rescue(passage, enterField, wickLines.under);
   const comingBack = new Rescue(passage, () => {
     field!.exit();
     inField = false;
     document.body.classList.remove('in-field');
-    settleAt(maude.motion.spot, 0);
+    // From the end of the chapter she comes home all the way, to hear about it. Otherwise only back through the fence.
+    if (field!.over) settleAt(layout.homecoming, layout.homecoming.heading);
+    else settleAt(maude.motion.spot, 0);
+    back ||= field!.over;
   }, wickLines.back);
   const oncemore = new Rescue(passage, enterField, [{ lines: ['Once more,', 'from the fence.'] }]);
   const between = () => goingUnder.busy || comingBack.busy || oncemore.busy;
@@ -261,6 +268,8 @@ async function start(): Promise<void> {
   const follow = new Follow(attention.between(maude.motion.spot, stage), 0.55, layout.view);
   const gossiping = new Attention(0, ROOST.reach);
   let stoodBack = 0;
+  /** From 0 to 1: how far the camera has come to the Aunties' theatre. */
+  let theatre = 0;
   function follows(step: number): void {
     const { spot, velocity } = maude.motion;
     const seen = attention.between(spot, stage);
@@ -289,6 +298,12 @@ async function start(): Promise<void> {
     const fog = { ...fogAt, near: fogAt.near + back, far: fogAt.far + back };
     const usual = outlook.blend({ position: above, target: follow.target, fov: FOV, fog }, trail, camera.aspect);
     const shot = glance.blend(title?.shot.blend(usual, camera.aspect) ?? usual, camera.aspect);
+    const seat = theatre * stoodBack;
+    if (seat > 0) {
+      const { from, at, ...frame } = THEATRE;
+      shot.position = shot.position.clone().lerp(at.clone().addScaledVector(from, framingDistance({ ...frame, fov: FOV, aspect: camera.aspect })), seat);
+      shot.target = shot.target.clone().lerp(at, seat);
+    }
     camera.position.copy(shot.position);
     camera.fov = shot.fov;
     camera.updateProjectionMatrix();
@@ -464,6 +479,8 @@ async function start(): Promise<void> {
     // It does the same for Soot, who has been asked to speak up and won't.
     // In Maude's old nest box there is nothing to play.
     band.update(showing || yard.soot.talking || aunties.hushed, warmth.value);
+    theatre = THREE.MathUtils.damp(theatre, aunties.telling ? 1 : 0, 3.5, step);
+    if (theatre < 0.002) theatre = 0;
     gossiping.turn((aunties.addressing || aunties.hushed) && !showing, step);
     follows(step);
     latch.update(step, maude.motion.spot);
@@ -482,7 +499,7 @@ async function start(): Promise<void> {
     if (params.opening && maude.free && !showing) aunties.greet();
     aunties.update(maude.motion.spot, {
       holding: maude.holding, clonk: latch.clonking, doorOpen: latch.opened, on, sitting, outside, lanternIn, pecked, chatter: reginald.talking,
-      warmth: warmth.value, lampLit: yard.lamp.lit, moth: yard.wick.state === 'free' && maude.holding === 'lantern', busy: showing || rescue.busy, loud: reginald.words?.loud, rescued: rescue.busy,
+      warmth: warmth.value, lampLit: yard.lamp.lit, moth: yard.wick.state === 'free' && maude.holding === 'lantern', busy: showing || rescue.busy, loud: reginald.words?.loud, rescued: rescue.busy, tale: back && !between(),
     }, step);
     // Out of doors with the camera down there, nobody sees them.
     aunties.group.visible = !outside || outlook.amount < 1;
@@ -615,7 +632,11 @@ async function start(): Promise<void> {
       attention.turn(false, 60);
       follow.update(maude.motion.spot, maude.motion.velocity, 60);
     };
-    exposeGame({ state, greet: () => aunties.greet(), crow: () => reginald.crow(() => maude.getUp()), holdCrow, holdRise, skip, stand,
+    const comeHome = (): void => {
+      back = true;
+      settleAt(layout.homecoming, layout.homecoming.heading);
+    };
+    exposeGame({ state, comeHome, greet: () => aunties.greet(), crow: () => reginald.crow(() => maude.getUp()), holdCrow, holdRise, skip, stand,
       field: () => (inField ? field!.state() : null), standInField: (x, z) => field!.stand({ x, z }), pause: (on) => (paused = on), draw: () => (wanted = 2) });
   }
 }

@@ -153,6 +153,7 @@ What worked, what didn't, and prompts worth reusing.
 - A sign that is buried is no sign. The straw mat for the lantern lay under the ice's own snowbank, and every test passed.
 - On machines without a graphics card, drawing is nearly all a browser test does. A test that has stopped the clock now draws only the pictures it asks for (`draw()`), and takes about two thirds of the time for the same steps and screenshots.
 - A preview goes up right after the unit tests and the build, while the browser tests carry on. Waiting for them all made the person wonder if something was broken. The public game still waits for every test. The person asked what is lost that way, so a tag on the preview says how its tests are going.
+- Look for a stage that is already there. The coop's wall was too low and too full for shadow puppets, but a sack over the roost leans towards the camera, with the three who tell the story sitting right on top of it.
 
 ## Prompts: before and after
 

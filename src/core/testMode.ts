@@ -1,3 +1,5 @@
+import type { CrossingState } from '../rooms/stubble/crossing';
+
 export interface GameState {
   ready: boolean;
   /** Where Maude is: `coop` or `yard`. */
@@ -22,6 +24,8 @@ export interface GameState {
     /** The name of what she could pick up from here. */
     inReach: string | null;
     pecking: boolean;
+    /** True while she scratches at the ground. */
+    scratching: boolean;
     /** The step of getting up off her potato, or null once she is up. */
     rising: string | null;
     /** True while she works out why something refused her. */
@@ -34,6 +38,8 @@ export interface GameState {
   };
   /** How many footprints she has left in the snow. */
   footprints: number;
+  /** Hollows in the snow, how far her feet are down in one now, and the silly things that have turned up. */
+  digging: { hollows: number; down: number; found: string[]; flying: number };
   /** Her footsteps: their style, how many steps and landings could be heard, and on what ground the last one fell. */
   steps: { style: string; heard: number; landings: number; last: string | null };
   door: {
@@ -111,6 +117,14 @@ export interface TestTools {
   stand(x: number, z: number, heading: number): void;
   /** With `?opening=1`: freezes Maude at a number of seconds into getting up. Below zero she sits. */
   holdRise(seconds: number): void;
+  /** Where things are in Chapter 2's field, or null on the farm. */
+  field(): CrossingState | null;
+  /** Stands Maude somewhere in the field. */
+  standInField(x: number, z: number): void;
+  /** Stops the clock, to photograph a moment. `skip` still works. */
+  pause(on: boolean): void;
+  /** Draws two pictures, and `frame` goes up by two. Once paused, the game draws only when asked. */
+  draw(): void;
   /** Plays this many seconds at once, without drawing them. Everything happens in its usual order. */
   skip(seconds: number): void;
 }

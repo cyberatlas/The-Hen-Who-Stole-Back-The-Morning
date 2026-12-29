@@ -42,6 +42,7 @@ export class Tracks {
   private readonly shadow = softShadow();
   private readonly foot = new THREE.Object3D();
   private made = 0;
+  private readonly spots: Spot[] = [];
 
   /** `height` is the ground's, and `isSnow` says where it takes a print. */
   constructor(
@@ -71,6 +72,17 @@ export class Tracks {
     this.shadow.rotation.y = heading;
   }
 
+  /** Somebody has dug here, and the prints went with the snow. */
+  sweep(from: Spot, radius: number): void {
+    this.foot.scale.setScalar(0);
+    this.foot.updateMatrix();
+    this.spots.forEach(({ x, z }, i) => {
+      if (Math.hypot(x - from.x, z - from.z) < radius) this.prints.setMatrixAt(i, this.foot.matrix);
+    });
+    this.foot.scale.setScalar(1);
+    this.prints.instanceMatrix.needsUpdate = true;
+  }
+
   /** Leaves the print of a foot that has just landed. */
   press(at: Spot, heading: number, foot: Foot): void {
     this.foot.position.set(at.x, this.height(at) + 0.035, at.z);
@@ -78,6 +90,7 @@ export class Tracks {
     this.foot.updateMatrix();
     this.prints.setMatrixAt(this.made % COUNT, this.foot.matrix);
     this.prints.instanceMatrix.needsUpdate = true;
+    this.spots[this.made % COUNT] = { ...at };
     this.made += 1;
   }
 }

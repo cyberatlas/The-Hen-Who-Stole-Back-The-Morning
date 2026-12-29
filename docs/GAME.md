@@ -72,7 +72,7 @@ Five threads run through the chapters. The player should be able to work each on
 | Chapter | What the threads add |
 | --- | --- |
 | 1. The Yard | The potato and the empty nest box. A candle stub beside the first handprint, with the same gold in it: Pockets was paid in candles |
-| 2. The Stubble | First tall tale. A stub burning in the scarecrow’s lantern has kept one small circle of snow melted |
+| 2. The Stubble | First tall tale. A stub burning in the scarecrow’s lantern has kept one small circle of snow melted. Beside it is a deep round dent, like the one in Maude’s nest box |
 | 3. The Frozen Creek | The lantern under the ice is still lit, and nobody remembers when it was dropped. Colonel Brant objects to being sat on |
 | 4. The Old Barn | June counts how late the mornings have been getting. She has kept a list, and it goes back to autumn |
 | 5. The Night Market | A stall’s candle goes out, and its fleck hangs in the air and drifts toward the grain elevator. Maude looks into her own lantern |
@@ -121,6 +121,7 @@ The whole game grows out of one problem: Maude needs light to go anywhere, and c
 | Peck: pick up, put down, talk, use | E or Enter | Right button |
 | Hop onto low things (flutter from Chapter 3) | Space | Upper right button |
 | Sit | Hop onto something round and keep still | The same |
+| Scratch, from Chapter 2 | Hold E or Enter | Hold the right button |
 | Cluck: call a friend, distract an enemy | Q | Small right button |
 
 A paper tag in the top left corner, labelled Controls, unfolds into a reminder and folds away again. It starts folded and shows only the controls that work so far, for keys or touch, whichever the player used last. Each new control adds its entry in `src/story/controls.ts`.
@@ -129,7 +130,7 @@ A paper tag in the top left corner, labelled Controls, unfolds into a reminder a
 
 - Lamps, stoves and windows are warm. Snow and wind are cold.
 - Away from warmth, Maude slowly puffs up and frost creeps in at the edges of the screen. This replaces a health bar.
-- If she gets too cold or is caught, a friend carries her back to the last warm place. She loses a few steps and nothing else: the lantern comes back with her. In Chapter 1 the friend is Reginald, who would never admit he went looking.
+- If she gets too cold or is caught, a friend carries her back to the last warm place. She loses a few steps and nothing else: the lantern comes back with her. In Chapter 1 the friend is Reginald, who would never admit he went looking. If she went out without the lantern he says so, and if it still hangs on its peg he takes her home to it.
 - Beside her lantern, held or standing, she never freezes. Out in the open it takes most of a minute. A dark porch is shelter: she gets no colder there, and no warmer.
 - A lantern on the ground keeps shining. Most puzzles are about where to leave it.
 - When a friend carries Maude back, the lantern comes back too, so nobody gets stuck.
@@ -155,7 +156,7 @@ A paper tag in the top left corner, labelled Controls, unfolds into a reminder a
 
 | Move | Use on its own | Combined with the lantern |
 | --- | --- | --- |
-| Scratch | Dig up what the snow has covered | Uncover ice that carries light |
+| Scratch (hold Peck) | Dig up what the snow has covered, even with a full beak | Uncover ice that carries light |
 | Flutter | Glide from high places | Cross a gap toward a light left on the far side |
 | Play dead | Predators lose interest | Leave the light as bait, then drop |
 | Puff up | Look twice the size; push things | Throw a huge shadow on the wall |
@@ -208,18 +209,40 @@ Maude can always return to the coop. Each finished chapter opens a shortcut to i
 This is the first full chapter to build, so it needs to teach everything without a tutorial screen.
 
 1. **The title.** The coop from outside at night, one egg-shaped window lit, and the game’s name pegged to red yarn across the sky. The letters are cut from paper, except MORNING: there only the cards are left, with holes where the letters were. The first tap pulls the yarn up, the roof lifts, and the camera glides in to Reginald.
-2. **The coop.** Reginald crows at the dark. Maude dozes on her potato through all of it, looks at him, at the dark and at the potato, and gets up. The player takes over the moment she lands; a slip of paper says how to walk until they do. Pushing her early only makes her settle deeper, but a player who insists for a second or so gets her up before he has finished. The player learns to walk and peck. Then the Aunties give the reason to go outside: the porch lamp has gone out, it never goes out, and somebody ought to go and look. All three look at Maude. They know nothing about why, and never mention the hill, candles or oil. Pecking the roost gets the next thing she needs to know, and then gossip, such as something that went by outside on its hands. They also remark, once each, on what she carries, climbs on and sits on. When she comes home with the lamp lit, they take the credit.
+2. **The coop.** Reginald crows at the dark. Maude dozes on her potato through all of it, looks at him, at the dark and at the potato, and gets up. The player takes over the moment she lands; a slip of paper says how to walk until they do. Pushing her early only makes her settle deeper, but a player who insists for a second or so gets her up before he has finished. The player learns to walk and peck. Then the Aunties give the reason to go outside: the porch lamp has gone out, it never goes out, and somebody ought to go and look. All three look at Maude. They know nothing about why, and never mention the hill, candles or oil. Pecking the roost gets the next thing she needs to know, and then gossip, such as something that went by outside on its hands. They also remark, once each, on what she carries, climbs on and sits on. If she goes out without the lantern, Pearl calls after her through the open door. When she comes home with the lamp lit, they take the credit.
 3. **The lantern.** It hangs by the door. Picking it up shows the main idea: the light follows her, and her beak is full.
 4. **The door.** The latch needs a beak. She has to put the lantern down to open it. The camera comes down to hen height and looks out: the farmhouse with its porch lamp out, the truck, the woodpile, cut corn and a scarecrow, the old barn, the bare hill. One small window is still lit, high in the grain elevator.
 5. **The yard.** The camera follows Maude at hen height, looking towards the farm, and rises to see over things she goes behind. When she turns back it drifts round behind her, no faster than a hand could carry it, and a held push keeps taking her the same way meanwhile. A single step back doesn't turn it. Right by the door it backs into the coop instead, so she is never out of the picture. It never goes through a house. From the yard the coop has a snowy roof and a lit window shaped like an egg; the roof lifts off like a dollhouse lid as she goes in. Her footprints and the light from the open door show the way home. The gate to the field is shut and snowed in. Cold for the first time. Warm spots lead across: the water heater, the porch and, once Maude has warmed it, the truck hood.
-6. **The monster and Wick.** A bedsheet has frozen on the washing line, out in the open to the right, and as Maude comes near with her lantern a clawed shadow rises on it. The closer the light, the bigger the monster, and she won't touch it while it is big. Left further back, the same light shows two gloves and a feed sack on a rake, and one peck lays it flat. That is half of it. Wick, in a sock on the same line, still won't come out: the dark is big, and he isn't. Has she got anything bigger on their side? She has: her own shadow. Standing close to the lantern, Maude fills the sheet, and what was frightening is now a friend. This is the first lantern puzzle, and it teaches both ways that light and shadow work before Puff up needs them. Wick comes to sit beside her and says who he is: a moth who lives at the porch lamp. Tonight it went out, and he flew until he hit a sock. He can't light it without hands or matches, but she has a lantern. From then on he lives by it and drifts toward the next thing to do. If the player is stuck for a while he says so in a line. Nothing is locked behind the monster, so a player can walk past it. While she is in front of the sheet the camera keeps looking at it, because the puzzle goes back and forth.
-7. **Soot.** The cat blocks the porch steps. He wants a warm spot on the truck, but the hood is cold. Maude leaves the lantern there to warm it, and it stays warm after she takes the lantern back.
+6. **The monster and Wick.** A bedsheet has frozen on the washing line, out in the open to the right, and as Maude comes near with her lantern a clawed shadow rises on it. The closer the light, the bigger the monster, and she won't touch it while it is big. Left further back, the same light shows two gloves and a feed sack on a rake, and one peck lays it flat. That is half of it. Wick, in a sock on the same line, still won't come out: the dark is big, and he isn't. Has she got anything bigger on their side? She has: her own shadow. Standing close to the lantern, Maude fills the sheet, and what was frightening is now a friend. This is the first lantern puzzle, and it teaches both ways that light and shadow work before Puff up needs them. Wick comes to sit beside her and says who he is: a moth who lives at the porch lamp. Tonight it went out, and he flew until he hit a sock. He can't light it without hands or matches, but she has a lantern. From then on he lives by it and drifts toward the next thing to do. If the player is stuck for a while he says so in a line. Nothing is locked behind the monster, so a player can walk past it. If she lights the porch lamp first and meets Wick afterwards, he finds out that he has sat in a sock for nothing. While she is in front of the sheet the camera keeps looking at it, because the puzzle goes back and forth.
+7. **Soot.** The cat blocks the porch steps. He wants a warm spot on the truck, but the hood is cold. Maude leaves the lantern there to warm it, and it stays warm after she takes the lantern back. He says where the oil is only once she is near enough to hear it.
 8. **The woodpile.** The jar of oil for the porch lamp is behind it, too dark to see. The jar belongs in the lamp, so somebody has hidden it. This is the lantern puzzle again, the other way round: here the light has to go close.
-9. **The porch lamp.** She fills it and lights it from the lantern. The yard glows, and gold-flecked handprints appear, leading out to the field. A dropped candle stub lies beside the first one, with the same gold in it. Nobody remarks on it. For a moment the camera looks down on the prints, then gives the view back. When Maude has followed them to the shut gate, a paper slip says the chapter is over and the next one is still on the craft table; she can go on walking about.
+9. **The porch lamp.** She fills it and lights it from the lantern. The yard glows, and gold-flecked handprints appear, leading out to the field. A dropped candle stub lies beside the first one, with the same gold in it. Nobody remarks on it. For a moment the camera looks down on the prints, then gives the view back. When Maude has followed them to the shut gate, a paper slip says the chapter is over. With the lantern in her beak she scratches the snow out from under the gate and goes through, into the field of Chapter 2; after that a peck at the gate is enough, and a peck at the fence brings her back. Without the lantern, the slip says she will want her light. She can also go on walking about.
 
 **Wick hints, and never instructs.** Once he is free he flies a little ahead of the lantern, towards what comes next. After a while he says what is wanted, and leaves the how to Maude: a warm truck, not “put the lantern down”. Only when she has stood at the truck with the lantern in her beak for some twenty seconds does he say that a quick visit won’t thaw it. He repeats a hint only after two minutes. When she carries the oil away, he stays with the light.
 
 **Three clues to Pockets**, for a player who wonders who did it: the second sock is missing from the washing line, the oil jar has been taken out of the lamp and hidden, and the prints are real hands. Wick remarks on each, and never works it out. Pockets gives the sock back in Chapter 5.
+
+### Chapter 2, step by step
+
+Approved as a plan on December 24, 2026. In the yard, light keeps Maude safe. In the Stubble, light gets her noticed.
+
+**The Owl’s one rule: it comes for light that moves.** A light that stays still is only another star.
+
+- Carrying the lantern, she can see and be seen. She walks, stops when the shadow comes, and walks again.
+- Without the lantern the Owl loses interest, but she is in the dark and getting colder.
+- The warning is the music dropping to the music box and a wing shadow sliding over the snow. The shadow is painted, so the lantern stays the only light that casts one.
+- Caught, she loses a beakful of tail feathers and gets an apology. She wakes at the last warm place with the lantern beside her.
+- Holding still is also the last thing the player does in the game. Nobody points that out.
+
+1. **The gate.** The handprints go over it, and Maude can’t. She learns to scratch and digs a way underneath. Her feet do the work, so it is the first job she can do with a full beak. Digging elsewhere turns up silly things.
+2. **The crossing.** Wind has covered parts of the trail. Scratching finds the next gold-flecked print, out in the open; bundles of corn stalks are safe places to wait. The Owl introduces itself, politely, as somebody who will be eating her. Two of the covered parts are only there to be found; the third lies under a bank of snow from corn to corn, and she has to dig through it. Scratching with the lantern in her beak shakes the light, so the Owl comes for that too. Putting the lantern down first is allowed, and clever.
+3. **Light in the ice.** The middle of the field is too open for a moving light. She leaves the lantern on a straw mat at one end of a frozen ditch and scratches the ice clear, and the light runs along it ahead of her. Only a bit of ice at each end shows. The rest looks like any other snow until the light has come near, so it never points the way. Pecking at the dark ice without the lantern makes Wick say that it could do with a lamp. Whoever sneaks the lantern past the Owl all the way to the scarecrow may put it down at that end instead. A plug of straw has to be pulled out by beak. Wick drifts toward the buried ice as the hint, then stays to mind the lantern. The light in the ice is a painted glow, not a second lamp.
+4. **The scarecrow.** The ditch ends at its feet. A candle stub burns in its lantern, with small handprints all round: somebody cold stopped here and left a light behind. Beside it is the round dent, melted deep and smooth. If Maude sits in it, she fits. The music stops, and nobody says a word.
+5. **A bedtime for the Owl.** Old pie tins hang from the scarecrow’s arms. She pecks each one to turn it, hopping on a bucket for the high one, until the light reaches the Owl’s perch. The Owl gives away what would stop it (“I only stop when it gets light”), and that a pie tin is nothing without a light. The big old lantern is frozen in, and Wick says so if she pecks it. “Good gracious. Is that the time?” Far away, Reginald sees a glow and crows, and the Owl falls asleep in the middle of a threat. It can’t stop hunting until morning, and morning never came.
+6. **Out.** She walks back along her own light to fetch the lantern, and nothing hunts her. The Owl wakes as she leaves: “That was a lamp. Best sleep since autumn. I shan’t eat you tonight.” From then on it is a friend. The prints end at the frozen creek, where something is honking about paperwork. While the Owl sleeps, Wick flies over to say that the lamp is still by the ice. Without it she can’t leave: it’s dark that way.
+7. **Home.** The Aunties tell it wrong, as shadow puppets. Reginald’s crow worked at last and he missed it. It is the one thing they get right, and nobody believes it.
+
+The tins’ light is lamp amber, never gold, and it is no brighter than a lamp: full daylight stays for the end.
 
 ## Look and sound
 
@@ -367,4 +390,5 @@ Claude writes all the code, including Maude’s walk and the camera. The person 
 - **Mr. Tallow** keeps his place on the hill.
 - **The story’s threads** are the candles, Maude’s one real egg, Tallow’s blank egg, the tall tales and sitting on everything.
 - **Pecking, sitting and hopping** should work on as many things as possible: low things from Chapter 1, high ones once she can flutter.
+- **Chapter 2:** the Owl notices light that moves, Maude wins by giving it a bedtime, the round dent appears without comment, scratching is holding Peck, and the Owl crossing is tried first with plain shapes.
 - **Two-player lantern mode** stays parked.

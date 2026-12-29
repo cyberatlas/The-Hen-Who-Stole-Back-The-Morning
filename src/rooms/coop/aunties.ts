@@ -88,6 +88,11 @@ export class Aunties implements Fixture {
     return this.gossip.addressing;
   }
 
+  /** True while one of them calls after her through the open door. */
+  get calling(): boolean {
+    return this.gossip.calling;
+  }
+
   get speech(): THREE.Vector3 {
     return (this.sitters.find(({ place }) => place.name === this.speaker) ?? this.sitters[0]).speech;
   }

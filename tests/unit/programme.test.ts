@@ -64,3 +64,15 @@ it('keeps the song the player picked wherever she goes, until it is automatic ag
   expect(playing()).toBe(yard.name);
   expect(band.learn).toHaveBeenLastCalledWith([yard, coop, porch]);
 });
+
+it('learns the tune of the field only when she gets there, and those of the farm when she is back', () => {
+  const { band, programme, playing } = setUp();
+  programme.update('porch', 2);
+  expect(band.learn).toHaveBeenCalledTimes(1);
+  programme.update('stubble', 2);
+  expect(band.learn).toHaveBeenLastCalledWith([tunes.stubble]);
+  expect(playing()).toBe(tunes.stubble.name);
+  programme.update('porch', 2);
+  expect(band.learn).toHaveBeenLastCalledWith([porch, coop, yard]);
+  expect(playing()).toBe(porch.name);
+});

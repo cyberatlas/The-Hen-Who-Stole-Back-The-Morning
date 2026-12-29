@@ -42,4 +42,6 @@ export const palette = {
   jarGlass: 0x8fa6b8,
   candleWax: 0xc9bcc6,
   pumpkin: 0xb0603c,
+  soil: 0x7a5a48,
+  worm: 0xc98a86,
 } as const;

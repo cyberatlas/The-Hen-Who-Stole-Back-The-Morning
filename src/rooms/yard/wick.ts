@@ -45,6 +45,8 @@ export interface Surroundings {
   /** What she has just pecked at for fun, and what she sits on. */
   pecked?: string | null;
   seat?: string | null;
+  /** What she has just dug up. */
+  found?: string | null;
   /** How warm the truck's hood is, from 0 to 1. */
   hood?: number;
 }
@@ -72,6 +74,7 @@ const pointing = new Set<CardText>([...Object.values(nudges).flatMap(([topic]) =
 const asides: Record<string, WickTopic> = {
   'peck pumpkin': 'pumpkinPecked', 'peck woodpile': 'woodpilePecked', 'peck gate': 'gatePecked', 'peck sheet': 'sheetPecked', 'peck door': 'doorPecked',
   'sit pumpkin': 'pumpkinSat', 'sit tire': 'tireSat', 'sit log': 'logSat',
+  'find worm': 'wormFound', 'find clock': 'clockFound', 'find nose': 'noseFound', 'find button': 'buttonFound',
 };
 
 /** Wick the moth. He hides in a sock until the monster is unmasked, and lives by the lantern ever after. */
@@ -149,7 +152,7 @@ export class Wick {
     this.sinceTink += seconds;
     this.talk.update(seconds);
     // The sight of the flame is too much for him.
-    if (this.state === 'greeting' && this.words === wickLines.tink[0]) {
+    if (this.state === 'greeting' && (this.words === wickLines.tink[0] || this.words === wickLines.tinkLit[0])) {
       this.state = 'free';
       this.sinceTink = 0;
     }
@@ -166,6 +169,11 @@ export class Wick {
     return this.begun.has(topic);
   }
 
+  /** He has begun to say who he is, and is out of the sock. */
+  private get introduced(): boolean {
+    return this.said('hello') || this.said('helloLit');
+  }
+
   private say(...topics: WickTopic[]): void {
     for (const topic of topics) {
       this.told.add(topic);
@@ -174,11 +182,16 @@ export class Wick {
     this.waited = 0;
   }
 
-  private hide({ maude, lantern, washing, quiet }: Surroundings): void {
+  private hide({ maude, lantern, washing, errand, quiet }: Surroundings): void {
     if (washing.giant) {
       this.state = 'greeting';
       this.talk.hush();
-      this.say('giant', 'hello', 'tink', 'wants');
+      if (errand.id === 'prints') this.say('giant', 'helloLit', 'tinkLit');
+      else if (errand.id === 'porch') this.say('giant', 'hello', 'tink', 'wants');
+      // She has been to the porch already, so he goes straight on to what comes next.
+      else this.say('giant', 'hello', 'tink');
+      // Nor was he there when she found the jar.
+      if (errand.id === 'lamp') this.told.add('hidden');
       return;
     }
     const away = Math.hypot(maude.x - washing.spot.x, maude.z - washing.spot.z);
@@ -201,14 +214,14 @@ export class Wick {
       if (washing.seen) this.say('psst');
     } else if (this.talking) return;
     else if (size > TOO_BIG + 0.2 && !told.has('bigger')) this.say('bigger');
-    else if (washing.seen && size <= TOO_BIG && lantern.left && away < 3 && !told.has('ready')) this.say('ready');
+    else if (washing.seen && size <= TOO_BIG && lantern.left && away < 3 && (!told.has('ready') || this.waited > STUCK)) this.say('ready');
     else if (washing.seen && size <= TOO_BIG && told.has('bigger') && !told.has('smaller')) this.say('smaller');
     else if (!washing.seen && away < 3 && !told.has('dark')) this.say('dark');
     else if (washing.seen && size > TOO_BIG && this.waited > STUCK) this.say('stuck');
   }
 
   private help(around: Surroundings, seconds: number): void {
-    const { maude, errand, quiet, outdoors, pecked, seat } = around;
+    const { maude, errand, quiet, outdoors, pecked, seat, found } = around;
     const atTruck = errand.id === 'soot' ? this.byTheTruck(around) : null;
     this.lingers = atTruck === this.atTruck ? this.lingers + seconds : 0;
     this.atTruck = atTruck;
@@ -219,7 +232,7 @@ export class Wick {
     if (!quiet) this.lost += seconds;
     const near = Math.hypot(maude.x - this.at.x, maude.z - this.at.z) < HEARS;
     if (this.talking || quiet || !near || !outdoors) return;
-    const aside = asides[`peck ${pecked}`] ?? asides[`sit ${seat}`];
+    const aside = asides[`peck ${pecked}`] ?? asides[`sit ${seat}`] ?? asides[`find ${found}`];
     if (aside && !this.told.has(aside)) {
       this.say(aside);
       return;
@@ -253,7 +266,7 @@ export class Wick {
   private fly({ maude, lantern, washing, errand }: Surroundings, seconds: number): void {
     const { at, target } = this;
     // He takes a good look at her first.
-    if (this.state === 'hiding' || (this.state === 'greeting' && !this.said('hello'))) {
+    if (this.state === 'hiding' || (this.state === 'greeting' && !this.introduced)) {
       at.copy(this.home);
       this.facing = this.heading;
       return;
@@ -291,7 +304,7 @@ export class Wick {
     const { moth, state } = this;
     const { pose } = this.stepper;
     const talks = this.words !== null && pose % 4 < 2;
-    if (state === 'hiding' || (state === 'greeting' && !this.said('hello'))) {
+    if (state === 'hiding' || (state === 'greeting' && !this.introduced)) {
       // Only his face shows, and it goes down whenever he remembers the monster.
       const ducks = pose % 46 < 7;
       moth.root.rotation.set(-1.15, this.heading, 0, 'YXZ');

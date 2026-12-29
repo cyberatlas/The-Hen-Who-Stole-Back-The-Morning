@@ -1,4 +1,4 @@
-import { songs, tunes, type Place } from '../music/places';
+import { nearby, songs, tunes, type Place } from '../music/places';
 import type { Tune } from '../music/tunes';
 import type { Band } from './band';
 
@@ -39,9 +39,12 @@ export class Programme {
     }
     this.elsewhere = place === this.here ? 0 : this.elsewhere + seconds;
     if (this.elsewhere < SETTLE) return;
+    const far = !nearby[this.here].includes(place);
     this.here = place;
     this.elsewhere = 0;
-    if (this.automatic && this.pondering <= 0) this.band.play(this.song);
+    if (this.pondering > 0) return;
+    if (far) this.tell();
+    else if (this.automatic) this.band.play(this.song);
   }
 
   /** From automatic to the song after the one playing, on through all of them, and back to automatic. */
@@ -54,7 +57,7 @@ export class Programme {
 
   /** The song that is wanted now comes first. While the player picks, the other places can wait. */
   private tell(): void {
-    this.band.learn(this.automatic ? [...new Set([this.song, tunes.coop, tunes.yard, tunes.porch])] : [this.song, tunes[this.here]]);
+    this.band.learn(this.automatic ? [...new Set([this.song, ...nearby[this.here].map((place) => tunes[place])])] : [this.song, tunes[this.here]]);
     this.band.play(this.song);
   }
 }

@@ -3,16 +3,21 @@ export interface Params {
   test: boolean;
   /** `?opening=1`: play the opening in test mode too, which otherwise starts with Maude up and about. */
   opening: boolean;
+  /** `?field=1`: start in Chapter 2's field, without the title or Chapter 1. */
+  field: boolean;
   /** `?debug=1`: show which graphics path is running, and the sound's state. */
   debug: boolean;
   /** `?webgl=1`: skip WebGPU, to compare the two paths on one device. */
   webgl: boolean;
   /** A button that switches Maude between smooth and stepped movement. On in every preview, or with `?compare=1`. */
   compare: boolean;
+  /** True on the preview of a pull request, and never in the public game. */
+  preview: boolean;
 }
 
 export function readParams(search: string, path = ''): Params {
   const query = new URLSearchParams(search);
+  const preview = path.includes('/pr-preview/');
   const on = (name: string) => query.get(name) === '1';
-  return { test: on('test'), opening: on('opening') || !on('test'), debug: on('debug'), webgl: on('webgl'), compare: on('compare') || path.includes('/pr-preview/') };
+  return { test: on('test'), opening: on('opening') || !(on('test') || on('field')), field: on('field'), debug: on('debug'), webgl: on('webgl'), compare: on('compare') || preview, preview };
 }

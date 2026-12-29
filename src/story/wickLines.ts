@@ -30,6 +30,13 @@ export const wickLines = {
     { lines: ['Tonight it just went out.', 'I flew till I hit a sock.'] },
     { lines: ['I can’t light it. No matches.', 'No hands. But you’ve got a l—'] },
   ],
+  /** The same, if she has lit the lamp without his help. */
+  helloLit: [
+    { lines: ['I’m Wick. I’m a moth.', 'I live at the porch lamp.'] },
+    { lines: ['Tonight it just went out.', 'I flew till I hit a sock.'] },
+    { lines: ['Wait. It’s ON? You lit it?', 'I’ve sat in a sock all n—'] },
+  ],
+  tinkLit: [{ lines: ['...night.'] }],
   tink: [{ lines: ['...lantern.'] }],
   wants: [
     { lines: ['The lamp wants oil, and a flame.', 'You bring them. I’ll point.'] },
@@ -39,6 +46,9 @@ export const wickLines = {
   /** The first of three clues to Pockets, who will give it back in Chapter 5. */
   sock: [{ lines: ['There were two socks up there.', 'Somebody took the good one.'] }],
   /** One nudge for each errand. They say what is wanted, and leave the how to her. */
+  /** In the dark, as Maude goes under the gate, and as she comes back. */
+  under: [{ lines: ['Under the gate? You first.', 'I’ll stay close to the lamp.'] }],
+  back: [{ lines: ['Back already?', 'I’d only just got brave.'] }],
   nudgePorch: [{ lines: ['Over there, by the front door.', 'That’s the good lamp.'] }],
   nudgeSoot: [{ lines: ['He won’t budge for us.', 'He might for a warm truck.'] }],
   /** She stands by the truck with the lantern in her beak, and nothing happens. */
@@ -61,6 +71,11 @@ export const wickLines = {
   gatePecked: [{ lines: ['It’s snowed shut.', 'Good. It’s dark back there.'] }],
   sheetPecked: [{ lines: ['Frozen stiff.', 'I’d have been a stiff moth.'] }],
   doorPecked: [{ lines: ['They won’t get up', 'until it’s morning.'] }],
+  /** What comes out of the snow when she digs. */
+  wormFound: [{ lines: ['Shh. He’s in bed.', 'Put him back. Gently.'] }],
+  clockFound: [{ lines: ['It says nearly five.', 'It’s said that for ages.'] }],
+  noseFound: [{ lines: ['That’s somebody’s nose.', 'I won’t ask whose.'] }],
+  buttonFound: [{ lines: ['A button! Keep it.', 'It could be a sledge.'] }],
   /** The third is on the ground. */
   prints: [{ lines: ['Those are hands.', 'Real ones, this time.'] }, { lines: ['I bet they’ve got', 'my other sock.'] }],
 } as const satisfies Record<string, readonly CardText[]>;

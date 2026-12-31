@@ -154,6 +154,8 @@ What worked, what didn't, and prompts worth reusing.
 - On machines without a graphics card, drawing is nearly all a browser test does. A test that has stopped the clock now draws only the pictures it asks for (`draw()`), and takes about two thirds of the time for the same steps and screenshots.
 - A preview goes up right after the unit tests and the build, while the browser tests carry on. Waiting for them all made the person wonder if something was broken. The public game still waits for every test. The person asked what is lost that way, so a tag on the preview says how its tests are going.
 - Look for a stage that is already there. The coop's wall was too low and too full for shadow puppets, but a sack over the roost leans towards the camera, with the three who tell the story sitting right on top of it.
+- Walk a rough level with keys only, never placing her. That found a pocket behind the muskrat's lodge she could land in and not walk out of, and a boat that no lantern could reach from where she could stand.
+- In a rough try, let something that goes astray come back by itself. The lantern can slide anywhere, because the Colonel returns lost property.
 
 ## Prompts: before and after
 

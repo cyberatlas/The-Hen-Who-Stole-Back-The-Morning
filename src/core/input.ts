@@ -50,6 +50,8 @@ export class Input {
   /** The peck keys that are down, and the button if a thumb is on it. */
   private readonly pecking = new Set<string>();
   private wantsHop = false;
+  /** The same for Hop. */
+  private readonly hopping = new Set<string>();
   private readonly ring = document.createElement('div');
   private readonly button = document.createElement('div');
 
@@ -72,6 +74,7 @@ export class Input {
         if (event.target instanceof HTMLButtonElement) return;
         event.preventDefault();
         this.hop();
+        this.hopping.add(event.code);
       }
       if (!(event.code in KEYS) || event.metaKey || event.ctrlKey || event.altKey) return;
       event.preventDefault();
@@ -80,6 +83,7 @@ export class Input {
     window.addEventListener('keyup', (event) => {
       this.held.delete(event.code);
       this.pecking.delete(event.code);
+      this.hopping.delete(event.code);
     });
     // A key let go while another app is in front is never reported.
     window.addEventListener('blur', () => this.letGo());
@@ -143,6 +147,18 @@ export class Input {
     this.wantsHop = true;
   }
 
+  /** The Hop button goes down, or comes up again. */
+  pressHop(down: boolean): void {
+    if (down) {
+      this.hop();
+      this.hopping.add('button');
+    } else this.hopping.delete('button');
+  }
+
+  get hopHeld(): boolean {
+    return this.hopping.size > 0;
+  }
+
   /** True once for each press. */
   takeHop(): boolean {
     const wanted = this.wantsHop;
@@ -158,6 +174,7 @@ export class Input {
   private letGo(): void {
     this.held.clear();
     this.pecking.clear();
+    this.hopping.clear();
     this.wantsPeck = false;
     this.wantsHop = false;
     this.dropThumb();

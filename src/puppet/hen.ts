@@ -150,9 +150,9 @@ export class Hen {
 
   /**
    * `wantsPeck` and `wantsHop` are true on the frame the player presses the button, and
-   * `holdsPeck` for as long as it stays down.
+   * `holdsPeck` and `holdsHop` for as long as it stays down.
    */
-  update(push: Push, seconds: number, wantsPeck = false, wantsHop = false, holdsPeck = false): void {
+  update(push: Push, seconds: number, wantsPeck = false, wantsHop = false, holdsPeck = false, holdsHop = false): void {
     if (this.broody) {
       this.broody.update(wantsPeck || wantsHop || Math.hypot(push.x, push.y) > 0.01, seconds);
       this.followBroody();
@@ -169,7 +169,7 @@ export class Hen {
     // Once her beak has landed she is free to peck again.
     if (wantsPeck && this.scratchedFrom === null && !this.hopper.airborne && (!this.pecking || this.pecking.landed)) this.startPeck();
     if (wantsHop) this.hopper.ask();
-    if (this.free && this.hopper.update(push, this.pecking !== null && !this.pecking.landed, seconds)) {
+    if (this.free && this.hopper.update(push, this.pecking !== null && !this.pecking.landed, seconds, holdsHop)) {
       this.balkedAt = null;
       this.pecking = null;
       this.scratchedFrom = null;
@@ -227,6 +227,11 @@ export class Hen {
 
   get airborne(): boolean {
     return this.hopper.airborne;
+  }
+
+  /** She is on her way down from a high place, by wing or like a stone. */
+  get fluttering(): boolean {
+    return this.hopper.fluttering;
   }
 
   /** True once after each hop, as both feet come down. */

@@ -5,7 +5,7 @@ export default defineConfig({
   base: './',
   build: {
     chunkSizeWarningLimit: 1500,
-    // The game, the page for looking at Maude, the page for hearing her steps, and the page for choosing the Owl.
-    rolldownOptions: { input: ['index.html', 'maude.html', 'steps.html', 'owl-looks.html'] },
+    // The game, the page for looking at Maude, the page for hearing her steps, the page for choosing the Owl, and the rough try of the frozen creek.
+    rolldownOptions: { input: ['index.html', 'maude.html', 'steps.html', 'owl-looks.html', 'creek.html'] },
   },
 });

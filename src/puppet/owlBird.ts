@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { buildOwl, type OwlPuppet } from './owl';
 import type { OwlDesign } from './owlDesigns';
 import { betweenPoses, owlPose, setOwlPose, type OwlAct, type OwlPose } from './owlPoses';
+import { Paleness } from './plumage';
 import { Stepper } from './stepper';
 
 /** How tall the Owl is in the field, where Maude is 1. */
@@ -48,19 +49,13 @@ export class OwlBird {
   private from: OwlPose;
   private shown: OwlPose;
   private readonly stepper = new Stepper();
-  private paleness = 1;
-  /** Its materials, which are nobody else's, and their true colours. */
-  private readonly colors = new Map<THREE.MeshStandardMaterial, THREE.Color>();
+  private readonly paleness: Paleness;
 
   constructor(design: OwlDesign, readonly tall = OWL_TALL) {
     this.puppet = buildOwl(design);
     this.puppet.root.scale.setScalar(tall / this.puppet.height);
     this.group.add(this.puppet.root);
-    this.puppet.root.traverse((object) => {
-      if (!(object instanceof THREE.Mesh)) return;
-      const material = object.material as THREE.MeshStandardMaterial;
-      if (!this.colors.has(material)) this.colors.set(material, material.color.clone());
-    });
+    this.paleness = new Paleness(this.puppet.root);
     this.shown = this.from = owlPose('perched', 0, 0);
     this.show();
   }
@@ -70,13 +65,11 @@ export class OwlBird {
    * is a black shape on a branch; 1 beside a lantern. It can change as it flies from one to the other.
    */
   set pale(amount: number) {
-    if (amount === this.paleness) return;
-    this.paleness = amount;
-    for (const [material, color] of this.colors) material.color.copy(color).multiplyScalar(amount);
+    this.paleness.value = amount;
   }
 
   get pale(): number {
-    return this.paleness;
+    return this.paleness.value;
   }
 
   get act(): OwlAct {

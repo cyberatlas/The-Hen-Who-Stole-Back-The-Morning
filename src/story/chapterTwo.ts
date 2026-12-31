@@ -26,7 +26,7 @@ export interface ChapterTwo {
   gate: boolean;
   /** She has reached the creek, and so has finished the chapter. */
   finished: boolean;
-  /** The Aunties have told it back to her. Nothing sets this until their tall tale is in the game. */
+  /** The Aunties have told it back to her, all the way through. */
   taleTold: boolean;
   /** The field as she left it, or null if the next visit starts fresh. */
   crossing: Crossed | null;

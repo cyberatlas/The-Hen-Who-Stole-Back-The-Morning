@@ -212,6 +212,17 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await expect(page.getByText('End of Chapter 2')).toBeVisible();
     await photograph('end');
 
+    if (name === 'portrait') {
+      // Home, where they have heard all about it.
+      await page.getByRole('button', { name: 'Home to the coop' }).click();
+      await skip(7);
+      expect(await page.evaluate(() => window.__game!.field())).toBeNull();
+      const home = await page.evaluate(() => window.__game!.state());
+      expect(home).toMatchObject({ room: 'coop', aunties: { speaker: 'dot' } });
+      expect(problems).toEqual([]);
+      return;
+    }
+
     // Another go is a new field.
     await page.getByRole('button', { name: 'Cross again' }).click();
     await skip(7);

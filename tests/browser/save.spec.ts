@@ -185,3 +185,35 @@ test('the title leads back into the field, past the ice if the Owl is asleep', a
   expect((await state(page)).room).toBe('coop');
   expect(problems).toEqual([]);
 });
+
+test('the tall tale starts again after a reload, until it has been told to the end', async ({ page }) => {
+  test.slow();
+  await leaveASave(page, { gate: true, finished: true });
+  const told = () => savedField(page).then((two) => two?.taleTold);
+  /** Plays on until one of them says something, or for half a minute, and tells what it was. */
+  const listen = () => page.evaluate(() => {
+    const game = window.__game!;
+    for (let time = 0; time < 30 && game.state().aunties.words.length === 0; time += 0.1) game.skip(0.1);
+    return game.state().aunties.words.join(' ');
+  });
+  await page.goto('/?test=1');
+  await ready(page);
+  await page.evaluate(() => window.__game!.pause(true));
+  const first = await listen();
+  expect(first).toContain('We heard all about it.');
+  expect(await told()).toBe(false);
+
+  // Cut off half way, they begin again. A browser that draws slowly may already be on a later card.
+  await page.reload();
+  await ready(page);
+  expect(await listen()).not.toBe('');
+  expect(await told()).toBe(false);
+  await photograph(page, 'tale');
+  await skip(page, 30);
+  expect(await told()).toBe(true);
+
+  await page.reload();
+  await ready(page);
+  await skip(page, 3);
+  expect((await state(page)).aunties.words).toEqual([]);
+});

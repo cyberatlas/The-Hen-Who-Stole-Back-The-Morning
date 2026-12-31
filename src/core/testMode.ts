@@ -121,6 +121,8 @@ export interface TestTools {
   field(): CrossingState | null;
   /** Stands Maude somewhere in the field. */
   standInField(x: number, z: number): void;
+  /** Puts her in the coop as if she had just finished Chapter 2. */
+  comeHome(): void;
   /** Stops the clock, to photograph a moment. `skip` still works. */
   pause(on: boolean): void;
   /** Draws two pictures, and `frame` goes up by two. Once paused, the game draws only when asked. */

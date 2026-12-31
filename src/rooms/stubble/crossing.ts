@@ -864,7 +864,7 @@ class End {
     });
     const buttons = document.createElement('div');
     buttons.className = 'choices';
-    buttons.append(choice('Cross again', again), choice('Back to the farm', home));
+    buttons.append(choice('Cross again', again), choice('Home to the coop', home));
     this.slip.append(title, this.score, ...more, buttons);
     parent.append(this.slip);
     paperBehind(this.slip, 'slip');

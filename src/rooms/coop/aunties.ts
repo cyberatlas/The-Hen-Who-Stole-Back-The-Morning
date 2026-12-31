@@ -10,6 +10,7 @@ import type { AuntieCard, AuntieName } from '../../story/auntieLines';
 import { Gossip, type News } from '../../story/gossip';
 import { POLE_RADIUS } from './furniture';
 import type { AuntiePlace, Roosts } from './layout';
+import { TallTale } from './tallTale';
 
 interface Sitter {
   place: AuntiePlace;
@@ -35,6 +36,7 @@ export class Aunties implements Fixture {
   readonly gripHeight: number;
   private readonly sitters: Sitter[];
   private readonly gossip: Gossip;
+  private readonly tale: TallTale;
   private readonly stepper = new Stepper();
   private shakenAt = -1000;
   private maude: Spot = { x: 0, z: 0 };
@@ -59,6 +61,8 @@ export class Aunties implements Fixture {
     for (const name of ['dot', 'fern', 'pearl', 'flutter'] as const) sound.prepare(`auntie-${name}`, auntieVoice(name));
     this.gossip = new Gossip(({ by }) => sound.play(`auntie-${by}`, auntieVoice(by)));
     this.flutter = () => sound.play('auntie-flutter', auntieVoice('flutter'));
+    this.tale = new TallTale(roosts);
+    this.group.add(this.tale.group);
     this.strike();
   }
 
@@ -82,6 +86,11 @@ export class Aunties implements Fixture {
     this.gossip.resume(remarked);
   }
 
+  /** The tale was told on an earlier visit. */
+  resumeTale(): void {
+    this.gossip.resumeTale();
+  }
+
   get words(): AuntieCard | null {
     return this.gossip.words;
   }
@@ -99,6 +108,15 @@ export class Aunties implements Fixture {
   /** True while they talk to her, and not just about her. */
   get addressing(): boolean {
     return this.gossip.addressing;
+  }
+
+  /** True while they tell her own adventure back to her, and once they have. */
+  get telling(): boolean {
+    return this.gossip.telling;
+  }
+
+  get told(): boolean {
+    return this.gossip.told;
   }
 
   /** True while one of them calls after her through the open door. */
@@ -139,6 +157,7 @@ export class Aunties implements Fixture {
     const half = this.roosts.width / 2 - 0.1;
     this.spot.x = Math.min(x + half, Math.max(x - half, maude.x));
     this.gossip.update(news, seconds);
+    this.tale.update(this.telling, this.words?.shows ?? null, seconds);
     if (this.stepper.tick(seconds)) this.strike();
   }
 

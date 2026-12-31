@@ -1,0 +1,1 @@
+import{a as e}from"./reginaldVoice-Pvl1bwo4.js";var t=.1,n=e/4;function r({x:e,z:r},i,a){let[o,s]=[Math.sin(i),Math.cos(i)],c=a===`right`?t:-.1;return{x:e+o*n+s*c,z:r+s*n-o*c}}var i=class{landed;constructor(t=0){this.landed=Math.floor(t/(e/2))}update(t){let n=Math.floor(t/(e/2)+1e-9);return n===this.landed?null:(this.landed=n,n%2?`left`:`right`)}};export{r as n,i as t};

@@ -1,0 +1,1 @@
+function e({halfWidth:e,halfHeight:t,fov:n,aspect:r}){let i=Math.tan(n*Math.PI/360);return Math.max(t/i,e/(i*r))}export{e as t};

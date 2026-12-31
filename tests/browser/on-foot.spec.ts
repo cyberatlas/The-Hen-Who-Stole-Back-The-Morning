@@ -208,7 +208,7 @@ test('the whole chapter can be walked, from the title to the gate and home', asy
   await peck();
   await peck();
   expect(await mornings()).toMatchObject({ open: null });
-  await expect(page.locator('.walk-hint', { hasText: 'Hold E to scratch' }).first()).toBeVisible();
+  await expect(page.locator('body > .walk-hint', { hasText: 'Hold E to scratch' })).toBeVisible();
   await page.keyboard.down('e');
   await wait(3.4);
   await page.keyboard.up('e');

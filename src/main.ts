@@ -218,7 +218,8 @@ async function start(): Promise<void> {
   const peckButton = new RoundButton(document.body, 'Peck', () => input.pressPeck(true), () => input.pressPeck(false));
   const hopButton = new RoundButton(document.body, 'Hop', () => input.hop());
   const beckon = new Beckon(document.body, room.lantern);
-  const eggHint = new ScratchHint(document.body);
+  /** Made the first time she needs it. */
+  let eggHint: ScratchHint | null = null;
   const clonk = new NoiseCard(document.body, 'clonk');
   const creak = new NoiseCard(document.body, 'creak');
   const tink = new NoiseCard(document.body, 'tink');
@@ -528,8 +529,8 @@ async function start(): Promise<void> {
     doorShut = !latch.opened;
     room.farm.openDoor(latch.gap);
     eggs.update(maude.motion.spot, step);
-    if (eggs.wantsDigging) eggHint.say();
-    else eggHint.update(false, step);
+    if (eggs.wantsDigging) (eggHint ??= new ScratchHint(document.body)).say();
+    else eggHint?.update(false, step);
     shelf.update(maude.motion.spot, step);
     yard.update({ maude: maude.motion.spot, heading: maude.motion.heading, holding: maude.holding, lantern: room.lantern.prop, pecked, found, seat: sitting ? on : null, away: rescue.busy }, step, params.test ? 1 : flicker(seconds * 1.1 + 80));
     if (!rescue.busy) warmth.update(yard.air, step);

@@ -31,8 +31,8 @@ class HiddenEgg implements Fixture {
   /** She is on top of it, sitting on an egg without knowing. It wouldn't be the first time. */
   private under = false;
   private rockedAt = -100;
-  /** Seconds left for the slip that says how to get at it. */
-  hint = 0;
+  /** She has tried it while it was stuck, so a slip says how to get at it until she has, or goes away. */
+  hint = false;
   gone = false;
 
   /** `level` is how high the snow lay there before anybody dug. */
@@ -70,20 +70,20 @@ class HiddenEgg implements Fixture {
     else if (!this.stuck()) {
       this.does.open();
       return false;
-    } else this.hint = 5;
+    } else this.hint = true;
     this.does.knock();
     return false;
   }
 
   /** How far from her, or nothing once it is gone. */
-  update(maude: Spot, seconds: number): number {
+  update(maude: Spot): number {
     const away = Math.hypot(maude.x - this.spot.x, maude.z - this.spot.z);
     this.under = away < 0.3;
     if (away > FORGETS) {
       this.refusedAlready = false;
-      this.hint = 0;
+      this.hint = false;
     }
-    this.hint = this.stuck() ? Math.max(0, this.hint - seconds) : 0;
+    this.hint &&= this.stuck();
     return away;
   }
 
@@ -139,9 +139,9 @@ export class HiddenEggs {
     this.clear();
   }
 
-  /** How long a slip should still say that this one wants digging out. */
+  /** True while a slip should say that this one wants digging out. */
   get wantsDigging(): boolean {
-    return this.fixtures.some(({ hint }) => hint > 0);
+    return this.fixtures.some(({ hint }) => hint);
   }
 
   update(maude: Spot, seconds: number): void {
@@ -149,7 +149,7 @@ export class HiddenEggs {
     const newPose = this.stepper.tick(seconds);
     for (const egg of this.fixtures) {
       if (egg.gone) continue;
-      const away = egg.update(maude, seconds);
+      const away = egg.update(maude);
       if (egg.place.buried) {
         const sunk = this.digging.isDug(`egg ${egg.place.name}`) ? FREED : STUCK;
         const wanted = egg.level - sunk;

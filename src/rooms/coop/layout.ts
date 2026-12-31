@@ -80,6 +80,16 @@ export interface RoundPlace {
   radius: number;
 }
 
+/** The little house on the wall for the remembered mornings. Its position is the middle of its sill. */
+export interface EggShelfPlace {
+  position: [number, number, number];
+  width: number;
+  /** Up to the eaves, and from there to the top of the roof. */
+  height: number;
+  gable: number;
+  depth: number;
+}
+
 export const layout = {
   floor: 8,
   lamp: [0.5, 2.35, 0.5] as [number, number, number],
@@ -103,6 +113,8 @@ export const layout = {
   nestBoxes: { position: [-3.95, 0, 1.0], count: 3, hers: 2, width: 1.15, height: 1.0, depth: 1.05 } satisfies NestBoxes as NestBoxes,
   /** In the back wall. It replaces the two wall boards behind it. */
   door: { position: [1.818, 0, -4.09], width: 1.2, height: 1.62, latchHeight: 0.8 } satisfies DoorPlace as DoorPlace,
+  /** On the back wall between the roost and the door, over Reginald's tail as the player sees it. */
+  eggShelf: { position: [0.1, 0.9, -3.99], width: 1.6, height: 0.74, gable: 0.4, depth: 0.17 } satisfies EggShelfPlace as EggShelfPlace,
   /** The peg by the door that the lantern hangs on, within reach of a beak. */
   lanternPeg: [3.12, 1.2, -4] as [number, number, number],
   /** Where Maude stands when a test skips the opening, and which way she faces (0 is towards +z). */

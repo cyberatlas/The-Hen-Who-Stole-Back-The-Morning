@@ -82,6 +82,21 @@ export const auntieLines = {
     { by: 'dot', lines: ['It’s the good pail.', 'So, yes.'] },
   ],
   nestPecked: [{ by: 'dot', lines: ['We don’t sleep in those.', 'We’re saving them.'] }],
+  /** The egg shelf, while there is nothing on it. */
+  shelfPecked: [
+    { by: 'dot', lines: ['That’s where we keep', 'the mornings.'] },
+    { by: 'pearl', lines: ['We’ve run out, dear.'] },
+  ],
+  /** She has come home with a painted egg under her. */
+  egg: [
+    { by: 'fern', lines: ['She’s got an egg under her!'] },
+    { by: 'dot', lines: ['It’s wooden, Fern.'] },
+    { by: 'pearl', lines: ['It goes on the shelf, dear.', 'By Reginald.'] },
+  ],
+  window: [
+    { by: 'pearl', lines: ['Oh, that’s better.', 'Now I can see Dot.'] },
+    { by: 'dot', lines: ['I’ve been here', 'the whole time.'] },
+  ],
   reginaldPecked: [{ by: 'dot', lines: ['Don’t wind him up.'] }],
   home: [
     { by: 'dot', lines: ['Were you born in a barn?'] },

@@ -166,6 +166,18 @@ Brood is not a new button. It is the sitting she has done as a joke since Chapte
 
 **Collectibles: remembered mornings.** Painted wooden eggs are hidden in every chapter. Each one opens into a tiny paper scene of a morning somebody misses. Back at the coop, each egg lights one small window, so the hub grows brighter as you play. One window stays dark until the end: the one for Tallow’s blank egg, which is part of the story and can’t be missed. This also makes a natural gallery for making-of art.
 
+- **Finding them.** Two to a chapter, never on the way to anything. A near one rocks and knocks by itself, and that is the only pointer. With a full beak she bumps into it; with an empty one she opens it. While it is open the rest of the game waits, the Owl too.
+- **Inside.** Whose morning it was, in two short lines, and layers of cut paper with one or two things that move. The sun is never there: where it was, somebody has cut it out, and the hole has the shape of an egg. Nobody remarks on it.
+- **Carrying them.** She tucks them under her, as hens do, so they don't count against her one beak.
+- **The shelf.** A little cardboard house on the coop's back wall, between the roost and the door: six columns, one for each chapter with eggs, and one bigger window in the gable, which stays dark. A peck puts up what she has brought, one window after the other. After that a peck opens them again, in turn.
+
+| Egg | Where | The morning |
+| --- | --- | --- |
+| Soot | In the hole of the old tire | A square of sun on the barn floor, which he follows round |
+| Reginald | Stuck in the snow past the log, to be scratched out | He crowed, and up it came |
+| The Owl | Behind the second bundle of corn | The last star goes out, and so does the Owl. It also hints at the bedtime |
+| The scarecrow | In a fallen crows' nest beyond him | The crows all came for breakfast |
+
 **Minigames.** One short, silly game per chapter, replayable from the coop: sledding on a grain scoop, hide-and-seek in the hayloft, and a cup-shuffling game against Pockets, who cheats.
 
 ## World and chapters

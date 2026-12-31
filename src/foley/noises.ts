@@ -215,6 +215,30 @@ export const noises = {
   /** Two knocks at somebody's front door. */
   door: { volume: 0.055, stray: 0.02, layers: [0, 0.2].map((at) => ({ kind: 'knock' as const, at, soft: 1.5, notes: [[262, 0.13, 1], [560, 0.08, 0.6]] as [number, number, number][] })) },
 
+  // The remembered mornings.
+  /** A wooden egg rocks against something. */
+  egg: { volume: 0.036, stray: 0.006, tune: SCALE, layers: [{ kind: 'knock', at: 0, soft: 1, notes: [[587, 0.07, 0.9], [1610, 0.035, 0.4]] }, { kind: 'knock', at: 0.13, soft: 1.4, notes: [[523, 0.05, 0.45]] }, { kind: 'knock', at: 0.23, soft: 1.8, notes: [[494, 0.04, 0.2]] }] },
+  /** It comes apart at the middle, paper stands up in it, and a music box remembers five notes. */
+  eggOpens: {
+    volume: 0.05, stray: 0.002,
+    layers: [
+      { kind: 'knock', at: 0.02, soft: 1, notes: [[440, 0.08, 0.9], [1210, 0.04, 0.5]] },
+      { kind: 'crumbs', at: 0.2, seconds: 0.4, count: 30, band: [1500, 5200], strength: 0.45 },
+      { kind: 'brush', at: 0.2, seconds: 0.4, band: [1100, 4200], strength: 0.4, swell: 0.4 },
+      ...[523, 659, 784, 659, 880].map((note, i) => ({ kind: 'knock' as const, at: 0.7 + i * 0.2, soft: 1, notes: [[note * 2, 0.45, 0.55], [note * 5.4, 0.12, 0.08]] as [number, number, number][] })),
+    ],
+  },
+  eggShuts: { volume: 0.045, stray: 0.01, layers: [{ kind: 'brush', at: 0, seconds: 0.1, band: [1100, 4200], strength: 0.4, swell: 0.6 }, { kind: 'knock', at: 0.1, soft: 1, notes: [[392, 0.09, 1], [1080, 0.04, 0.5]] }] },
+  /** One small window on the shelf lights up. */
+  windowLit: {
+    volume: 0.05, stray: 0.003, tune: [0, 3, 5, 7, 10, 12],
+    layers: [
+      { kind: 'knock', at: 0, soft: 1, notes: [[494, 0.06, 0.6]] },
+      { kind: 'brush', at: 0.05, seconds: 0.3, band: [300, 1100], strength: 0.6, swell: 0.2 },
+      { kind: 'knock', at: 0.12, soft: 1, notes: [[880, 0.8, 0.6], [2376, 0.14, 0.12]] },
+    ],
+  },
+
   // Her claws at work, one sound to a kick.
   /** Through cotton snow: a scoop, and then the scoop landing behind her. */
   scratchSnow: {

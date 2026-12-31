@@ -47,6 +47,7 @@ import { sootMumble } from './puppet/sootVoice';
 import { wickMumble } from './puppet/wickVoice';
 import { coopGround } from './rooms/coop/ground';
 import { Latch } from './rooms/coop/latch';
+import { EggShelf } from './rooms/coop/eggShelf';
 import { layout } from './rooms/coop/layout';
 import { buildRoom } from './rooms/coop/room';
 import { CoopOutside } from './rooms/yard/coopOutside';
@@ -54,6 +55,8 @@ import { Crossing } from './rooms/stubble/crossing';
 import { DugSnow } from './rooms/digging/dugSnow';
 import { FINDS, Finds, type FindName } from './rooms/digging/finds';
 import { Spray } from './rooms/digging/spray';
+import { HiddenEggs } from './rooms/mornings/hiddenEggs';
+import { OpenEgg } from './rooms/mornings/openEgg';
 import { surfaceAt } from './rooms/surface';
 import { isLoose, snowTop } from './rooms/yard/ground';
 import { coopTrifles, yardTrifles } from './rooms/trifles';
@@ -63,7 +66,9 @@ import { YardStory } from './rooms/yard/yardStory';
 import { PaperCard } from './story/card';
 import { ChapterEnd } from './story/chapterEnd';
 import type { CardText } from './story/performance';
+import { mornings, Remembered, type MorningName } from './story/mornings';
 import { Rescue } from './story/rescue';
+import { ScratchHint } from './story/scratchHint';
 import { wickLines } from './story/wickLines';
 
 const FOV = 30;
@@ -79,6 +84,8 @@ const CLOSE = { halfWidth: 2.7, halfHeight: 2.3 };
  */
 /** The view of the feed sack while the Aunties tell a tale: from where, onto what, and how much has to fit beside and above that. */
 const THEATRE = { from: new THREE.Vector3(0.16, 0.62, 1).normalize(), at: new THREE.Vector3(-2.1, 1.5, -3.1), halfWidth: 1.95, halfHeight: 1.75 };
+/** The same for the egg shelf, when she stands at it. From the left and high up, to see past Reginald. */
+const SHELF = { from: new THREE.Vector3(-0.62, 0.52, 1).normalize(), at: new THREE.Vector3(layout.eggShelf.position[0], 1.12, -3.9), halfWidth: 1.15, halfHeight: 1.1, reach: 1.25 };
 const ROOST = { lift: 0.75, back: 0.3, reach: { near: 5.8, far: 7.2 } };
 
 /** Reginald, heard from the far end of the field. */
@@ -186,7 +193,17 @@ async function start(): Promise<void> {
       return false;
     },
   };
-  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop, ...yard.props], [latch, aunties, ...yard.fixtures, reginald, gate, ...finds.fixtures, ...trifles], ({ name }) => wobbles[name]?.rock());
+  // The remembered mornings: painted eggs to find, and the shelf they go on at home.
+  const remembered = new Remembered();
+  const openEgg = new OpenEgg(document.body);
+  const recall = (name: MorningName, first: boolean): void => {
+    foley.play('eggOpens');
+    openEgg.show(name, first, () => foley.play('eggShuts'));
+  };
+  const eggs = new HiddenEggs('yard', doorway, (spot) => snowTop(spot.x - doorway.x, spot.z - doorway.z), ground, digging, remembered, (noise) => foley.play(noise), (name) => recall(name, true));
+  const shelf = new EggShelf(layout.eggShelf, remembered, { lit: () => foley.play('windowLit'), look: (name) => recall(name, false), empty: () => knockOn('shelf') });
+  room.scene.add(eggs.group, shelf.group);
+  const maude = new Hen(layout.maude, ground, up, [room.lantern.prop, ...yard.props], [latch, aunties, shelf, ...yard.fixtures, ...eggs.fixtures, reginald, gate, ...finds.fixtures, ...trifles], ({ name }) => wobbles[name]?.rock());
   room.scene.add(maude.puppet.root, maude.bounce);
   maude.digsAt = (from) => digging.placeNear(from)?.spot ?? null;
   const warmth = new Warmth();
@@ -201,6 +218,7 @@ async function start(): Promise<void> {
   const peckButton = new RoundButton(document.body, 'Peck', () => input.pressPeck(true), () => input.pressPeck(false));
   const hopButton = new RoundButton(document.body, 'Hop', () => input.hop());
   const beckon = new Beckon(document.body, room.lantern);
+  const eggHint = new ScratchHint(document.body);
   const clonk = new NoiseCard(document.body, 'clonk');
   const creak = new NoiseCard(document.body, 'creak');
   const tink = new NoiseCard(document.body, 'tink');
@@ -231,7 +249,7 @@ async function start(): Promise<void> {
       field.remove();
       field = null;
     }
-    field ??= new Crossing({ sound, input, foley, steps, frost, peckButton, hopButton, band, programme, musicTag, corner, aspect: () => camera.aspect, test: params.test, moods: params.compare, wick: () => params.field || yard.wick.state === 'free', crow: () => sound.play('farCrow', farCrow), again: () => oncemore.start(), leave: () => comingBack.start(field!.over ? { lines: ['Home again,', 'tail last.'] } : yard.wick.state === 'free' ? null : { lines: ['And back again,', 'tail last.'] }) });
+    field ??= new Crossing({ sound, input, foley, steps, frost, peckButton, hopButton, band, programme, musicTag, corner, remembered, recall, aspect: () => camera.aspect, test: params.test, moods: params.compare, wick: () => params.field || yard.wick.state === 'free', crow: () => sound.play('farCrow', farCrow), again: () => oncemore.start(), leave: () => comingBack.start(field!.over ? { lines: ['Home again,', 'tail last.'] } : yard.wick.state === 'free' ? null : { lines: ['And back again,', 'tail last.'] }) });
     field.enter();
     field.warmUp(renderer);
     inField = true;
@@ -273,6 +291,8 @@ async function start(): Promise<void> {
   let stoodBack = 0;
   /** From 0 to 1: how far the camera has come to the Aunties' theatre. */
   let theatre = 0;
+  /** And to the egg shelf. */
+  let atShelf = 0;
   function follows(step: number): void {
     const { spot, velocity } = maude.motion;
     const seen = attention.between(spot, stage);
@@ -307,6 +327,11 @@ async function start(): Promise<void> {
       shot.position = shot.position.clone().lerp(at.clone().addScaledVector(from, framingDistance({ ...frame, fov: FOV, aspect: camera.aspect })), seat);
       shot.target = shot.target.clone().lerp(at, seat);
     }
+    if (atShelf > 0) {
+      const { from, at, halfWidth, halfHeight } = SHELF;
+      shot.position = shot.position.clone().lerp(at.clone().addScaledVector(from, framingDistance({ halfWidth, halfHeight, fov: FOV, aspect: camera.aspect })), atShelf);
+      shot.target = shot.target.clone().lerp(at, atShelf);
+    }
     camera.position.copy(shot.position);
     camera.fov = shot.fov;
     camera.updateProjectionMatrix();
@@ -333,6 +358,10 @@ async function start(): Promise<void> {
   });
   // Tap him to see it again. Talking to him with a peck will replace this.
   onTap(canvas, ({ x, y }) => {
+    if (openEgg.name) {
+      openEgg.close();
+      return;
+    }
     const ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2((x / canvas.clientWidth) * 2 - 1, 1 - (y / canvas.clientHeight) * 2), camera);
     if (reginald.isUnder(ray)) cue.ask();
@@ -484,6 +513,9 @@ async function start(): Promise<void> {
     band.update(showing || yard.soot.talking || aunties.hushed, warmth.value);
     theatre = THREE.MathUtils.damp(theatre, aunties.telling ? 1 : 0, 3.5, step);
     if (theatre < 0.002) theatre = 0;
+    const toShelf = Math.hypot(maude.motion.spot.x - shelf.spot.x, maude.motion.spot.z - shelf.spot.z) < SHELF.reach && !showing && !aunties.addressing;
+    atShelf = THREE.MathUtils.damp(atShelf, toShelf ? 1 : 0, 3.5, step);
+    if (atShelf < 0.002) atShelf = 0;
     gossiping.turn((aunties.addressing || aunties.hushed) && !showing, step);
     follows(step);
     latch.update(step, maude.motion.spot);
@@ -495,6 +527,10 @@ async function start(): Promise<void> {
     if (doorShut && latch.opened) outlook.reveal();
     doorShut = !latch.opened;
     room.farm.openDoor(latch.gap);
+    eggs.update(maude.motion.spot, step);
+    if (eggs.wantsDigging) eggHint.say();
+    else eggHint.update(false, step);
+    shelf.update(maude.motion.spot, step);
     yard.update({ maude: maude.motion.spot, heading: maude.motion.heading, holding: maude.holding, lantern: room.lantern.prop, pecked, found, seat: sitting ? on : null, away: rescue.busy }, step, params.test ? 1 : flicker(seconds * 1.1 + 80));
     if (!rescue.busy) warmth.update(yard.air, step);
     if (warmth.frozen && !between()) rescue.start(!lanternIn ? null : room.lantern.prop.left ? 'left' : 'hanging');
@@ -502,7 +538,7 @@ async function start(): Promise<void> {
     if (params.opening && maude.free && !showing) aunties.greet();
     aunties.update(maude.motion.spot, {
       holding: maude.holding, clonk: latch.clonking, doorOpen: latch.opened, on, sitting, outside, lanternIn, pecked, chatter: reginald.talking,
-      warmth: warmth.value, lampLit: yard.lamp.lit, moth: yard.wick.state === 'free' && maude.holding === 'lantern', busy: showing || rescue.busy, loud: reginald.words?.loud, rescued: rescue.busy, tale: back && !between(),
+      warmth: warmth.value, lampLit: yard.lamp.lit, moth: yard.wick.state === 'free' && maude.holding === 'lantern', busy: showing || rescue.busy, loud: reginald.words?.loud, rescued: rescue.busy, tale: back && !between(), egg: remembered.tucked.length > 0, windows: shelf.lit,
     }, step);
     // Out of doors with the camera down there, nobody sees them.
     aunties.group.visible = !outside || outlook.amount < 1;
@@ -546,6 +582,13 @@ async function start(): Promise<void> {
   }
   /** The field and the farm take turns: whichever she is not in stands still. */
   function advance(step: number): void {
+    // While she looks into an egg, everything else waits, the Owl as well.
+    if (openEgg.name) {
+      const [peck, hop] = [input.takePeck(), input.takeHop()];
+      if (peck || hop) openEgg.close();
+      openEgg.update(step, camera.aspect);
+      return;
+    }
     if (inField) field!.play(step, between());
     else play(step);
     goingUnder.update(step);
@@ -554,6 +597,10 @@ async function start(): Promise<void> {
   }
   if (params.field) enterField();
   if (params.home) comeHome();
+  if (params.eggs) {
+    for (const { name } of mornings) remembered.find(name);
+    settleAt(layout.homecoming, 0.9);
+  }
   let paused = false;
   /** Pictures a test has asked for. While it plays by itself, nothing else is drawn, as drawing is what takes the time. */
   let wanted = 0;
@@ -563,7 +610,8 @@ async function start(): Promise<void> {
     tick += 1;
     if (paused ? wanted === 0 : params.test && frame > 6 && tick % TEST_DRAW_EVERY !== 0) return;
     wanted = Math.max(0, wanted - 1);
-    if (inField) renderer.render(field!.scene, field!.camera);
+    if (openEgg.name) renderer.render(openEgg.scene, openEgg.camera);
+    else if (inField) renderer.render(field!.scene, field!.camera);
     else renderer.render(room.scene, camera);
     frame += 1;
   });
@@ -606,6 +654,7 @@ async function start(): Promise<void> {
         noises: [...foley.heard],
         warmth: warmth.value,
         rescues: rescue.times,
+        mornings: { open: openEgg.name, ready: openEgg.ready, ...remembered.progress, lit: shelf.lit },
         yard: { oilSeen: yard.jar.seen, hood: yard.hood.warmth, soot: yard.soot.state, lamp: yard.lamp.lit ? 'lit' : yard.lamp.filled ? 'filled' : 'empty', prints: yard.prints.count, ended: chapterEnd.showing, words: yard.soot.words?.lines.slice() ?? [] },
         monster: { size: yard.washing.thrown.size, unmasked: yard.washing.unmasked, hen: yard.washing.hers.size, giant: yard.washing.giant },
         wick: { state: yard.wick.state, words: yard.wick.words?.lines.slice() ?? [], x: yard.wick.group.position.x, z: yard.wick.group.position.z },
@@ -636,7 +685,7 @@ async function start(): Promise<void> {
       attention.turn(false, 60);
       follow.update(maude.motion.spot, maude.motion.velocity, 60);
     };
-    exposeGame({ state, comeHome, greet: () => aunties.greet(), crow: () => reginald.crow(() => maude.getUp()), holdCrow, holdRise, skip, stand,
+    exposeGame({ state, recall: (name) => recall(name, true), comeHome, greet: () => aunties.greet(), crow: () => reginald.crow(() => maude.getUp()), holdCrow, holdRise, skip, stand,
       field: () => (inField ? field!.state() : null), standInField: (x, z) => field!.stand({ x, z }), pause: (on) => (paused = on), draw: () => (wanted = 2) });
   }
 }

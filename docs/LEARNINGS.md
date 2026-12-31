@@ -154,6 +154,10 @@ What worked, what didn't, and prompts worth reusing.
 - On machines without a graphics card, drawing is nearly all a browser test does. A test that has stopped the clock now draws only the pictures it asks for (`draw()`), and takes about two thirds of the time for the same steps and screenshots.
 - A preview goes up right after the unit tests and the build, while the browser tests carry on. Waiting for them all made the person wonder if something was broken. The public game still waits for every test. The person asked what is lost that way, so a tag on the preview says how its tests are going.
 - Look for a stage that is already there. The coop's wall was too low and too full for shadow puppets, but a sack over the roost leans towards the camera, with the three who tell the story sitting right on top of it.
+- What she puts down for something must stay down until that something has had enough. A stuck egg needs a peck, a scratch and another peck, and in between she kept picking the lantern up again (`wantsMore` in `src/core/beak.ts`).
+- Advice may not go stale like a joke does. The Aunties' word on where an egg goes was lost behind their chat about the lamp, and only a walk through the whole chapter showed it.
+- A red cap with a white rim is Father Christmas, whatever it was meant to be. The Owl's nightcap is blue.
+- Paper layers in a hollow egg need a hollow deeper than an egg: the sheets at the back are cut by its sides, and nobody sees the outside of the back half.
 
 ## Prompts: before and after
 

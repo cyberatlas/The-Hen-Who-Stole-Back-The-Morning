@@ -77,6 +77,14 @@ export class Prop implements Thing {
     this.moveTo('standing', this.home);
   }
 
+  /** Moves it along while it stands, over ice for one. */
+  slideTo(spot: Spot): void {
+    if (this.place !== 'standing') return;
+    this.home.set(spot.x, this.home.y, spot.z);
+    this.base.copy(this.home);
+    this.spot = { ...spot };
+  }
+
   /** Hangs it from a hook, whoever has it. */
   hang(hook: THREE.Vector3): void {
     this.home.copy(hook);

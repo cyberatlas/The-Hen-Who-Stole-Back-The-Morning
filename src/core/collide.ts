@@ -19,6 +19,18 @@ export interface Ground {
   outdoors?(spot: Spot): number;
   /** What she may hop onto. Without it, nothing. */
   perches?: Perch[];
+  /** What becomes of her when she jumps off a high place. Without it, she only hops down. */
+  air?: Air;
+}
+
+/** The air around the high places. */
+export interface Air {
+  /** Asked as she jumps, facing `way`: she flutters, drops because she is too heavy, or thinks better of it. `pushed` is false if the player only pressed Hop. */
+  leaves(from: Spot, way: number, pushed: boolean): { how: 'flutters' | 'drops' | 'stays'; way: number };
+  /** Runs when she has thought better of it. */
+  stays?(): void;
+  /** Runs as her feet touch down, before she can walk on. */
+  lands(spot: Spot): void;
 }
 
 /** Something low that would hold a hen. */
@@ -35,6 +47,10 @@ export interface Perch {
   sitting?: number;
   /** It has a roof: she goes in low, sits at once, and faces this way, out of its open side. */
   facesOut?: number;
+  /** She can flutter from here. */
+  high?: boolean;
+  /** Only within reach from something at least this high. Without it, she can hop up from the floor. */
+  least?: number;
   /** What her feet sound like on it. */
   surface: Surface;
   /** What keeps her out at floor level. The same object as in `solids`. */

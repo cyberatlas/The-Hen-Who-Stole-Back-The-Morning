@@ -30,6 +30,8 @@ On a preview, a paper tag says whether its browser tests are still running, pass
 
 Three pages beside the game are for choosing: `maude.html` (her look), `steps.html` (her footsteps) and `owl-looks.html` (the Owl's look, flight and voice).
 
+`sled.html` is a rough try of the first minigame, sledding on a grain scoop (`src/rooms/sledding/`). The game does not link to it yet. The slope is data in `course.ts`, the rules are in `run.ts`.
+
 ## Layout
 
 `src/core/` loop, input, saving · `src/puppet/` joints, poses, stepped animation ·

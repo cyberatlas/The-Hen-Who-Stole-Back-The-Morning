@@ -52,7 +52,7 @@ export class Oddments {
 const rib = (around: number) => 1 - 0.11 * Math.abs(Math.sin(around * 5)) ** 3 - 0.02 * Math.sin(around * 3 + 1);
 
 /** A jack-o'-lantern with nothing in it, gone a little soft on one side. */
-function buildPumpkin(radius: number, height: number): THREE.Group {
+export function buildPumpkin(radius: number, height: number): THREE.Group {
   const pumpkin = new THREE.Group();
   const half = height / 2;
   /** A spot on the skin, `up` from -1 to 1. */
@@ -112,7 +112,7 @@ function buildPumpkin(radius: number, height: number): THREE.Group {
 }
 
 /** Off the truck, by the look of it. Flat in the snow, which has filled the middle. */
-function buildTire(radius: number, height: number): THREE.Group {
+export function buildTire(radius: number, height: number): THREE.Group {
   const tire = new THREE.Group();
   const rubber = card(palette.tyre);
   const thick = height / 2;

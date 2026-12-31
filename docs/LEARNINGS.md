@@ -154,6 +154,9 @@ What worked, what didn't, and prompts worth reusing.
 - On machines without a graphics card, drawing is nearly all a browser test does. A test that has stopped the clock now draws only the pictures it asks for (`draw()`), and takes about two thirds of the time for the same steps and screenshots.
 - A preview goes up right after the unit tests and the build, while the browser tests carry on. Waiting for them all made the person wonder if something was broken. The public game still waits for every test. The person asked what is lost that way, so a tag on the preview says how its tests are going.
 - Look for a stage that is already there. The coop's wall was too low and too full for shadow puppets, but a sack over the roost leans towards the camera, with the three who tell the story sitting right on top of it.
+- A long neck is three stiff pieces and three pins. Set where the head points on its own, after the neck, and it stays level like a real goose's whatever the neck does (`setGoosePose`).
+- Eyes on the side of a head need stuffing behind them and must stand proud of the feathers, or they are buried from one side and loose cards from the other.
+- Clothes that go round a body disappear under folded wings. What says who somebody is belongs on his head, his neck or his front.
 
 ## Prompts: before and after
 

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f1630" />
+    <title>Three Colonels</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="game" aria-label="Three versions of Colonel Brant, the goose, side by side"></canvas>
+    <p id="message" role="status" hidden></p>
+    <p id="debug" style="top: max(12px, env(safe-area-inset-top)); bottom: auto"></p>
+    <div class="acts" id="acts"></div>
+    <script type="module" src="/src/puppet/gooseShowcase.ts"></script>
+  </body>
+</html>

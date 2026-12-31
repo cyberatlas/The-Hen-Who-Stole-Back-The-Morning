@@ -43,6 +43,25 @@ describe('what the Aunties say', () => {
     }
   });
 
+  it('tells the tale of Chapter 2 once, all the way through', () => {
+    const aunties = new Gossip();
+    const tale = firsts(auntieLines.stubble);
+    // She walks out in the middle, so they start again when she is back.
+    expect(listen(aunties, 5, { tale: true })).toEqual(tale.slice(0, 2));
+    listen(aunties, 1, { tale: true, outside: true });
+    expect(aunties.told).toBe(false);
+    expect(listen(aunties, 20, { tale: true, moth: true })).toEqual([...tale, ...firsts(auntieLines.moth)]);
+    expect(aunties.told).toBe(true);
+    expect(listen(aunties, 20, { tale: true })).not.toContain(tale[0]);
+  });
+
+  it('lets a peck at the roost hurry the tale along', () => {
+    const aunties = new Gossip();
+    listen(aunties, 1, { tale: true });
+    aunties.poke({ ...quiet, tale: true });
+    expect(listen(aunties, 1, { tale: true })).toEqual([auntieLines.stubble[1].lines[0]]);
+  });
+
   it('starts with the porch lamp, once', () => {
     const aunties = acquainted();
     aunties.greet();

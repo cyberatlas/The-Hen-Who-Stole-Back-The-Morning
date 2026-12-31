@@ -107,6 +107,8 @@ export const layout = {
   lanternPeg: [3.12, 1.2, -4] as [number, number, number],
   /** Where Maude stands when a test skips the opening, and which way she faces (0 is towards +z). */
   maude: { x: 0.55, z: 1.75, heading: 1.35 },
+  /** And where she stands when she has come home from another chapter: just inside, in front of the roost. */
+  homecoming: { x: 0.1, z: -0.9, heading: -2.3 },
   /** How far from the middle the camera may look, so it never stares at empty night. */
   view: { minX: -1.9, maxX: 1.9, minZ: -2.3, maxZ: 1.7 },
   /** Maude in her old box: how far out from the wall, and her feet above the floor as she sits in it and as she gets in. */

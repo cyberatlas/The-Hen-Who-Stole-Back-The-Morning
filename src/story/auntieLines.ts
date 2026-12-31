@@ -3,8 +3,12 @@ import type { CardText } from './performance';
 /** Dot is round and certain. Fern is thin and has seen something. Pearl is white and vague. */
 export type AuntieName = 'dot' | 'fern' | 'pearl';
 
+/** What the shadows on the feed sack show, while they tell her own adventure back to her. */
+export type TaleScene = 'owls' | 'river' | 'crow' | 'doubt';
+
 export interface AuntieCard extends CardText {
   by: AuntieName;
+  shows?: TaleScene;
   /** All three of them turn to Maude, and mean her. */
   stare?: true;
 }
@@ -95,6 +99,16 @@ export const auntieLines = {
     { by: 'fern', lines: ['How about that wind?'] },
     { by: 'dot', lines: ['There isn’t any wind.'] },
     { by: 'pearl', lines: ['And isn’t it lovely,', 'how there isn’t any.'] },
+  ],
+  /**
+   * The tall tale of Chapter 2. They have it from Reginald, who wasn't there. All of it is wrong
+   * except the crow, which he missed, and that is the bit that nobody believes.
+   */
+  stubble: [
+    { by: 'dot', lines: ['We heard all about it.', 'There were forty owls.'], shows: 'owls' },
+    { by: 'fern', lines: ['She fought them on a river.', 'The river was on fire.'], shows: 'river' },
+    { by: 'pearl', lines: ['And then Reginald crowed,', 'dear. And it worked.'], shows: 'crow' },
+    { by: 'dot', lines: ['Don’t be silly, Pearl.', 'That bit’s made up.'], shows: 'doubt' },
   ],
   homeCold: [{ by: 'pearl', lines: ['You’ve gone blue, dear.', 'It doesn’t suit you.'] }],
 } as const satisfies Record<string, Chat>;

@@ -29,6 +29,8 @@ export interface News {
   loud?: boolean;
   /** She is being carried home. */
   rescued: boolean;
+  /** She is back from Chapter 2, and they have not told her about it yet. */
+  tale?: boolean;
 }
 
 type Knock = 'potatoPecked' | 'doorknobPecked' | 'cratePecked' | 'pailPecked' | 'nestPecked' | 'reginaldPecked';
@@ -66,6 +68,9 @@ export class Gossip {
   private sinceHint = 0;
   private next = 0;
   private quiet = 0;
+  /** True while they tell her the tale, and once they have got to the end of it. */
+  telling = false;
+  told = false;
   /** Maude sits in her old nest box, and nobody knows what to say. */
   hushed = false;
   /** True while one of them calls after her, out of the door. */
@@ -133,6 +138,11 @@ export class Gossip {
       this.talk.say(this.answer.chat);
       this.answer = null;
     }
+    if (this.telling && !this.talk.talking) {
+      // If she has walked out on it, they start again when she comes back.
+      this.told = !news.busy && !news.outside && news.on !== 'oldNest';
+      this.telling = false;
+    }
     if (!this.talking && this.breath === null) this.addressing = false;
     if (this.breath !== null && !this.hushed && !news.busy && !news.outside) {
       this.breath += seconds;
@@ -147,6 +157,13 @@ export class Gossip {
       this.quiet = 0;
     }
     this.hushed = hushed;
+    if (news.tale && !this.told && !this.telling && !news.busy && !news.outside && !hushed && !this.talking) {
+      this.telling = this.met = this.addressing = true;
+      this.breath = this.waiting = null;
+      this.talk.say(auntieLines.stubble);
+    }
+    // Whatever else they have noticed can wait until the end.
+    if (this.telling) return;
     if (!this.met || news.busy || news.outside) return;
     if (hushed) {
       this.quiet += seconds;

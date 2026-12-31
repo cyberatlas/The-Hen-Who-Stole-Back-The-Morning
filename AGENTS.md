@@ -23,6 +23,7 @@ Address options: `?test=1` exposes `window.__game` and holds the flame still,
 `?test=1&opening=1` plays the opening too,
 `?debug=1` shows the graphics path and the sound's state, `?webgl=1` forces WebGL 2,
 `?field=1` starts in Chapter 2's field (`src/rooms/stubble/`),
+`?home=1` starts in the coop, just back from the field, as the Aunties begin their tall tale,
 `?compare=1` adds buttons for movement and, in the field, for the Owl's temper (always on in previews).
 
 On a preview, a paper tag says whether its browser tests are still running, passed or failed (`src/core/testTag.ts`).

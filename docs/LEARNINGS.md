@@ -154,6 +154,8 @@ What worked, what didn't, and prompts worth reusing.
 - On machines without a graphics card, drawing is nearly all a browser test does. A test that has stopped the clock now draws only the pictures it asks for (`draw()`), and takes about two thirds of the time for the same steps and screenshots.
 - A preview goes up right after the unit tests and the build, while the browser tests carry on. Waiting for them all made the person wonder if something was broken. The public game still waits for every test. The person asked what is lost that way, so a tag on the preview says how its tests are going.
 - Look for a stage that is already there. The coop's wall was too low and too full for shadow puppets, but a sack over the roost leans towards the camera, with the three who tell the story sitting right on top of it.
+- A minigame needs one joke, and its rules should come out of it. A grain scoop scoops, so whatever lies on the slope ends up on Maude's head. The score, the risk (a tall tower topples) and the ending (it all gets counted) followed from that, and nothing had to be explained.
+- Let a small program play a game of skill before anyone else does. `pilot.ts` found that the sled skipped down the slope like a stone after every jump, and it keeps the course fair: everything on it can be collected in one run.
 
 ## Prompts: before and after
 

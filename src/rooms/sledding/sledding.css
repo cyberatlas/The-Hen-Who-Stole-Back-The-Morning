@@ -1,0 +1,46 @@
+/* Only for the sledding game. */
+
+/* There is nothing to peck at on the way down, so Hop gets the good place. */
+.round.hop {
+  right: max(26px, env(safe-area-inset-right));
+  bottom: var(--low);
+  width: 112px;
+  height: 112px;
+  font-size: 22px;
+}
+
+.sled-slip {
+  opacity: 1;
+  transition: opacity 0.3s;
+}
+
+.sled-slip.gone {
+  opacity: 0;
+}
+
+.sled-end {
+  top: max(4%, env(safe-area-inset-top));
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(620px, 92vw);
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.sled-end .again {
+  display: block;
+  margin: 12px auto 0;
+  font-size: 21px;
+  pointer-events: auto;
+}
+
+@media (max-height: 500px) {
+  .sled-end {
+    padding: 10px 24px 12px;
+    font-size: 15px;
+  }
+
+  .sled-end .again {
+    margin-top: 4px;
+  }
+}

@@ -294,7 +294,7 @@ export function buildDoorknob({ position, height, radius }: RoundPlace): { group
 }
 
 /** A lumpy felt potato with eyes and two hopeful sprouts. */
-function buildPotato(): THREE.Group {
+export function buildPotato(): THREE.Group {
   const potato = new THREE.Group();
   const shape = new THREE.SphereGeometry(1, 40, 28);
   const points = shape.getAttribute('position') as THREE.BufferAttribute;

@@ -61,6 +61,22 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
       await page.keyboard.press('e');
       await skip(1);
     };
+    /** Opens the painted egg beside her: her lantern bumps it, she puts that down, and takes it up again after. */
+    const remember = async (whose: string) => {
+      for (let i = 0; i < 3; i++) await peck();
+      await skip(4);
+      expect(await page.evaluate(() => window.__game!.state().mornings)).toMatchObject({ open: whose, ready: true });
+      // Nothing else moves while she looks, the Owl least of all.
+      const { owl, warmth } = await state();
+      await skip(3);
+      expect(await state()).toMatchObject({ owl, warmth });
+      await photograph(`egg-${whose}`);
+      await page.keyboard.press('e');
+      await skip(0.4);
+      expect(await page.evaluate(() => window.__game!.state().mornings.open)).toBeNull();
+      await peck();
+      expect((await state()).maude.holding).toBe('lantern');
+    };
     /** Scratches for the trail with the lantern in her beak, and keeps still while the Owl is about. */
     const uncover = async (name: string) => {
       await page.evaluate((name) => {
@@ -107,7 +123,10 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await uncover('first');
     expect((await state()).trail.prints).toBeGreaterThan(shown + 5);
     await photograph('uncovered');
-    await walk(second, [bank.x, bank.z + 1.3]);
+    // Behind the corn, in the dark, lies something round.
+    await walk(second, [1.5, -22.9], [2.7, -22.9]);
+    await remember('owl');
+    await walk([bank.x, bank.z + 1.3]);
     await photograph('bank');
     await uncover('bank');
     await photograph('through');
@@ -204,7 +223,9 @@ for (const [name, width, height] of [['landscape', 1180, 820], ['portrait', 820,
     await skip(2.2);
     expect(await state()).toMatchObject({ friend: true, words: ['That was a lamp.', 'Best sleep since autumn.'] });
     await photograph('friend');
-    await walk(beside(-1.4, 0.4), beside(-0.6, -1.4), [0.6, -66], [-0.7, -70.5], [0.1, -74.2]);
+    await walk(beside(-1.4, 0.4), beside(-0.6, -1.4), [-3.5, -65.9]);
+    await remember('scarecrow');
+    await walk([0.6, -66], [-0.7, -70.5], [0.1, -74.2]);
     await skip(4);
     await photograph('creek');
     await skip(8);

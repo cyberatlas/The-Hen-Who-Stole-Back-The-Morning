@@ -79,12 +79,14 @@ Starts once Stage 2 has passed. The story and the rules are in "Chapter 2, step 
 | 3.9 | The stub, the round dent, Wick's hints and the way out to the creek | 3.8 |
 | 3.10 | The first tall tale, as shadow puppets on the coop wall | 2.13, 3.9 |
 
-The music can start from Tiptoe, in the songbook. The painted egg and the sledding game come after the crossing is fun.
+The music can start from Tiptoe, in the songbook. The sledding game comes after the crossing is fun.
+
+The painted eggs of Chapters 1 and 2 and the shelf in the coop are built. To add one: its words in `src/story/mornings.ts`, its paint in `src/rooms/mornings/egg.ts`, the paper in its lid in `trinketBox.ts`, its scene in `scenes.ts` and its hiding place in `places.ts`. The shelf already has its window. Found and shelved eggs are saved as their own part, `mornings`, and a new egg needs nothing for that.
 
 ## Later stages: story threads to remember
 
 Not tasks yet. See "The threads underneath" in [GAME.md](GAME.md).
 
-- Stage 3: the tall tales as shadow puppets on the coop wall, the egg shelf with one window that stays dark, and flutter for the high places.
+- Stage 3: the tall tales as shadow puppets on the coop wall, and flutter for the high places.
 - Stage 4: the list of late mornings, and the market candle whose gold drifts away.
 - Stage 5: Tallow's spoon and his blank egg, the candles going out on the hill, and the blank egg filling in.

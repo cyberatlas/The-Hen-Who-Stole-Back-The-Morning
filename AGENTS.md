@@ -24,6 +24,7 @@ Address options: `?test=1` exposes `window.__game` and holds the flame still,
 `?debug=1` shows the graphics path and the sound's state, `?webgl=1` forces WebGL 2,
 `?field=1` starts in Chapter 2's field (`src/rooms/stubble/`),
 `?home=1` starts in the coop, just back from the field, as the Aunties begin their tall tale,
+`?eggs=1` starts in the coop with every painted egg found and none on the shelf yet,
 `?compare=1` adds buttons for movement and, in the field, for the Owl's temper (always on in previews).
 
 On a preview, a paper tag says whether its browser tests are still running, passed or failed (`src/core/testTag.ts`).
@@ -33,7 +34,7 @@ Three pages beside the game are for choosing: `maude.html` (her look), `steps.ht
 ## Layout
 
 `src/core/` loop, input, saving · `src/puppet/` joints, poses, stepped animation ·
-`src/light/` lantern, warmth, fog · `src/rooms/<place>/` one folder per place, and `digging/` for snow that can be dug anywhere ·
+`src/light/` lantern, warmth, fog · `src/rooms/<place>/` one folder per place, `digging/` for snow that can be dug anywhere, and `mornings/` for the painted eggs ·
 `src/story/` dialogue and events · `src/music/` tunes and instruments · `src/footsteps/` what her feet sound like · `src/foley/` every other small noise · `public/` sounds and textures · `tests/`
 
 Levels and dialogue are data, separate from code. Keep dependencies few and

@@ -166,6 +166,19 @@ Brood is not a new button. It is the sitting she has done as a joke since Chapte
 
 **Collectibles: remembered mornings.** Painted wooden eggs are hidden in every chapter. Each one opens into a tiny paper scene of a morning somebody misses. Back at the coop, each egg lights one small window, so the hub grows brighter as you play. One window stays dark until the end: the one for Tallow’s blank egg, which is part of the story and can’t be missed. This also makes a natural gallery for making-of art.
 
+- **Finding them.** Two to a chapter, never on the way to anything. A near one rocks and knocks by itself, and that is the only pointer. With a full beak she bumps into it; with an empty one she opens it. While it is open the rest of the game waits, the Owl too.
+- **Inside.** Whose morning it was, in two short lines, and layers of cut paper with one or two things that move. The sun is never there: where it was, somebody has cut it out, and the hole has the shape of an egg. Nobody remarks on it.
+- **The egg itself.** Turned limewood, painted outside. The lid is lined with paper that somebody printed with a cut potato: fish for Soot, little suns for Reginald, stars for the Owl, corn for the scarecrow. It is night in there when it opens; then the morning comes up, and a little of it falls on the table.
+- **Carrying them.** She tucks them under her, as hens do, so they don't count against her one beak.
+- **The shelf.** A little cardboard house on the coop's back wall, between the roost and the door: six columns, one for each chapter with eggs, and one bigger window in the gable, which stays dark. A peck puts up what she has brought, one window after the other. After that a peck opens them again, in turn.
+
+| Egg | Where | The morning |
+| --- | --- | --- |
+| Soot | In the hole of the old tire | A square of sun on the barn floor, which he follows round |
+| Reginald | Stuck in the snow past the log, to be scratched out | He crowed, and up it came |
+| The Owl | Behind the second bundle of corn | The last star goes out, and so does the Owl. It also hints at the bedtime |
+| The scarecrow | In a fallen crows' nest beyond him | The crows all came for breakfast |
+
 **Minigames.** One short, silly game per chapter, replayable from the coop: sledding on a grain scoop, hide-and-seek in the hayloft, and a cup-shuffling game against Pockets, who cheats.
 
 ## World and chapters
@@ -311,7 +324,7 @@ Every stage ends with something you can send to a friend. If a stage doesn’t p
 
 **The goal for now:** a finished, playable Chapter 1 (Stages 0 to 2) in two days, counted from December 23, 2026. It is a goal, not a limit: quality comes first. If time runs short, cut title screen polish first, then music that changes with the cold. Keep the lantern puzzle, Soot and the handprints.
 
-Minigames and remembered mornings wait for Stage 3. Saving has arrived: a reload keeps what has been done for good (the door, the monster and Wick, Soot's move, the porch lamp), and Maude wakes by the lantern's peg. In the field she carries on in the field, behind the last bundle that hid her, or past the ice once the Owl sleeps. Where she stood and how cold she was are not kept. A tag on the title starts again, after a second tap.
+Minigames and remembered mornings wait for Stage 3. Saving has arrived: a reload keeps what has been done for good (the door, the monster and Wick, Soot's move, the porch lamp), and Maude wakes by the lantern's peg. In the field she carries on in the field, behind the last bundle that hid her, or past the ice once the Owl sleeps. Painted eggs stay found, and those on the shelf stay lit. Where she stood and how cold she was are not kept. A tag on the title starts again, after a second tap.
 
 The game is for one player. Two-player lantern mode stays parked.
 

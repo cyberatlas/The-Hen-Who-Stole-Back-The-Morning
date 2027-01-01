@@ -189,10 +189,48 @@ test('the whole chapter can be walked, from the title to the gate and home', asy
   await wait(6);
   expect(seen).toContain('Back already? I’d only just got brave.');
   expect(await page.evaluate(() => window.__game!.field())).toBeNull();
+  // The egg in the tire. Her lantern bumps into it, she puts that down, and then it opens.
+  const mornings = async () => (await state()).mornings;
+  await walk(yard(1.08, -18.68));
+  await peck();
+  expect(await mornings()).toMatchObject({ open: null, found: [] });
+  await peck();
+  expect((await state()).maude.holding).toBeNull();
+  await peck();
+  await wait(4);
+  expect(await mornings()).toMatchObject({ open: 'soot', ready: true });
+  await peck();
+  expect(await mornings()).toMatchObject({ open: null, found: ['soot'] });
+  await fetch();
+  // The one that is stuck in the snow, past the log.
+  await walk(yard(-2, -16), yard(-8.5, -16.2), yard(-10.2, -16.9));
+  await peck();
+  await peck();
+  await peck();
+  expect(await mornings()).toMatchObject({ open: null });
+  await expect(page.locator('body > .walk-hint', { hasText: 'Hold E to scratch' })).toBeVisible();
+  await page.keyboard.down('e');
+  await wait(3.4);
+  await page.keyboard.up('e');
+  // Both feet down first.
+  await wait(0.6);
+  await peck();
+  await wait(4);
+  expect(await mornings()).toMatchObject({ open: 'reginald' });
+  await peck();
+  await fetch();
   // Not too near Reginald, whom she would walk into.
-  await walk(yard(0.8, -10), yard(0, -4.4), yard(0, -1), [1.9, -1.9]);
+  await walk(yard(-8, -16), yard(-2.4, -14.4), yard(1.2, -12.5), yard(0.8, -10), yard(0, -4.4), yard(0, -1), [1.9, -1.9]);
   await wait(6);
   expect(seen).toContain('The porch lamp’s lit. You’re welcome.');
+  await wait(12);
+  expect(seen).toContain('She’s got an egg under her!');
+  // One window after the other, with the lantern still in her beak.
+  await walk([1.75, -3.15], [0.2, -3.2]);
+  await peck();
+  await wait(4);
+  expect(await mornings()).toMatchObject({ shelved: ['soot', 'reginald'], lit: 2 });
+  expect((await state()).maude.holding).toBe('lantern');
   expect((await state()).rescues).toBe(0);
 
   // Shut the page and come back: all of it is still done.

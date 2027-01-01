@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { layout as coop } from '../../src/rooms/coop/layout';
+import { places } from '../../src/rooms/mornings/places';
 import { field } from '../../src/rooms/stubble/layout';
 import { NOTHING_YET, type ChapterOne } from '../../src/story/chapterOne';
 import type { ChapterTwo } from '../../src/story/chapterTwo';
@@ -216,4 +218,58 @@ test('the tall tale starts again after a reload, until it has been told to the e
   await ready(page);
   await skip(page, 3);
   expect((await state(page)).aunties.words).toEqual([]);
+});
+
+test('painted eggs stay found, and the shelf stays lit, until she starts again', async ({ page }) => {
+  test.slow();
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  await leaveASave(page, {});
+  const savedEggs = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null')?.parts.mornings, KEY);
+  const atHerEgg = async () => {
+    await page.evaluate(([x, z]) => window.__game!.stand(x, z + 1.05, Math.PI), [soots.x, soots.z]);
+    await skip(page, 1);
+    await page.keyboard.press('e');
+    await skip(page, 0.5);
+  };
+  const [dx, , dz] = coop.door.position;
+  const soots = { x: dx + places.yard[0].at.x, z: dz + places.yard[0].at.z };
+  await page.goto('/?test=1');
+  await ready(page);
+  await atHerEgg();
+  expect((await state(page)).mornings.open).toBe('soot');
+  // Hers as soon as it opens, though the page goes before she has shut it.
+  expect(await savedEggs()).toEqual({ found: ['soot'], shelved: [] });
+
+  await page.reload();
+  await ready(page);
+  expect((await state(page)).mornings).toMatchObject({ open: null, found: ['soot'], shelved: [], lit: 0 });
+  // It is not in the tire any more.
+  await atHerEgg();
+  expect((await state(page)).mornings.open).toBeNull();
+  await page.evaluate(([x, z]) => window.__game!.stand(x, z + 0.95, Math.PI), [coop.eggShelf.position[0], coop.eggShelf.position[2]]);
+  await skip(page, 2);
+  await page.keyboard.press('e');
+  await skip(page, 3);
+  expect(await savedEggs()).toEqual({ found: ['soot'], shelved: ['soot'] });
+
+  await page.goto('/?test=1&opening=1');
+  await ready(page);
+  expect((await state(page)).mornings).toMatchObject({ shelved: ['soot'], lit: 1 });
+  const button = page.locator('.start-again');
+  await button.click();
+  const reloaded = page.waitForEvent('load');
+  await button.click();
+  await reloaded;
+  await ready(page);
+  expect((await state(page)).mornings).toMatchObject({ found: [], shelved: [], lit: 0 });
+  expect(await savedEggs()).toBeUndefined();
+
+  // A look at all the eggs leaves the save alone.
+  await page.goto('/?test=1&eggs=1');
+  await ready(page);
+  await skip(page, 2);
+  expect((await state(page)).mornings.found).toHaveLength(4);
+  expect(await savedEggs()).toBeUndefined();
+  expect(problems).toEqual([]);
 });

@@ -28,6 +28,8 @@ export interface Fixture {
   refuses?(holding: Thing | null): boolean;
   /** True for something that is only funny. Whatever matters to the story goes first. */
   readonly trifle?: boolean;
+  /** True while it still wants more of her, so that what she put down for it stays down. */
+  wantsMore?(): boolean;
   /** Returns true if it keeps what she was holding. */
   peck(holding: Thing | null): boolean;
 }
@@ -113,9 +115,10 @@ export class Beak {
       this.holding = null;
     }
     else if (peck.kind === 'use') {
-      // That was what she freed her beak for, so the next peck may take it up again.
-      if (!this.holding) this.setDown = null;
+      const free = !this.holding;
       if (peck.fixture.peck(this.holding)) this.holding = null;
+      // That was what she freed her beak for, so the next peck may take it up again.
+      if (free && !peck.fixture.wantsMore?.()) this.setDown = null;
     }
   }
 }

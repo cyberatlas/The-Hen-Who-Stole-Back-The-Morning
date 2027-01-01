@@ -15,7 +15,6 @@ import { seeded } from '../../core/random';
 import type { RoundButton } from '../../core/roundButton';
 import type { Sound } from '../../core/sound';
 import { Trifle } from '../../core/trifle';
-import { followWay } from '../../core/way';
 import { Ear } from '../../foley/ear';
 import type { Foley } from '../../foley/foley';
 import { Footfall, footAt, type Foot } from '../../footsteps/footfall';
@@ -36,11 +35,14 @@ import { NoiseCard } from '../../story/noiseCard';
 import { owlLines } from '../../story/owlLines';
 import type { Crossed } from '../../story/chapterTwo';
 import type { CardText } from '../../story/performance';
+import type { MorningName, Remembered } from '../../story/mornings';
 import { Rescue } from '../../story/rescue';
+import { ScratchHint, slipOf } from '../../story/scratchHint';
 import { goodbye, NEEDS_LIGHT, paperwork } from '../../story/trailLines';
 import { card } from '../craft';
 import { DugSnow } from '../digging/dugSnow';
 import { Spray } from '../digging/spray';
+import { HiddenEggs } from '../mornings/hiddenEggs';
 import { Tracks } from '../yard/tracks';
 import { Camp } from './camp';
 import { gooseAt } from './creek';
@@ -79,8 +81,6 @@ const NEAR = 2.6;
 const WAKENS = 3.9;
 /** Seconds by the creek between the honk, what comes after it, and the last slip. */
 const CREEK = { first: 1.3, second: 4.3, slip: 7.6 };
-/** Seconds beside buried ice before a slip says how to scratch. */
-const LEARNS = 5;
 /** Seconds on the dark ice without her lamp before Wick takes it for a question. */
 const PUZZLED = 2.5;
 /** The Owl on its branch, with her at the scarecrow: seconds before it says when it stops work, and before it says so again. */
@@ -137,6 +137,9 @@ interface Shared {
   test: boolean;
   /** Adds a tag that changes the Owl's temper, for comparing. */
   moods: boolean;
+  /** The painted eggs she has found so far, and what opens one. */
+  remembered: Remembered;
+  recall: (name: MorningName, first: boolean) => void;
   /** True once Wick has come out of his sock. */
   wick: () => boolean;
   /** Far away, a rooster. */
@@ -165,6 +168,7 @@ export class Crossing {
   private readonly dugSnow: DugSnow;
   private readonly trail: Trail;
   private readonly camp = new Camp();
+  private readonly eggs: HiddenEggs;
   private readonly trifles: Trifle[];
   private readonly wick: DitchWick;
   private readonly wickCard: PaperCard;
@@ -282,6 +286,8 @@ export class Crossing {
         },
       });
     }
+    this.eggs = new HiddenEggs('field', { x: 0, z: 0 }, height, ground, digging, shared.remembered, (noise) => foley.play(noise), (name) => shared.recall(name, true));
+    scene.add(this.eggs.group);
     this.opensBank = () => {
       for (const solid of bank) ground.solids.splice(ground.solids.indexOf(solid), 1);
       ground.solids.push(...bankSolids(true));
@@ -295,7 +301,7 @@ export class Crossing {
         if (this.wick.group.visible) this.wick.remark('stuck');
       }),
     ];
-    this.maude = new Hen(field.start, this.ground, { x: 0, z: -1 }, [lantern.prop, ditch.straw], [fence, ...tins.fixtures, ...this.trifles]);
+    this.maude = new Hen(field.start, this.ground, { x: 0, z: -1 }, [lantern.prop, ditch.straw], [fence, ...tins.fixtures, ...this.eggs.fixtures, ...this.trifles]);
     // Her lamp may stand right beside the tin she is turning.
     lantern.prop.takeable = () => !tins.closerThan(lantern.prop.spot, this.maude.motion.spot);
     this.maude.digsAt = (from) => ditch.digsAt(from) ?? digging.placeNear(from)?.spot ?? null;
@@ -453,6 +459,7 @@ export class Crossing {
     this.digging.update(step);
     this.trail.update(step);
     this.camp.update(step, shared.test);
+    this.eggs.update(spot, step);
     const alone = this.bed !== null && this.bed > 1.4 + BEDTIME.quiet && lantern.prop.left && this.woke === null;
     const fetches = alone && Math.hypot(spot.x - lantern.prop.spot.x, spot.z - lantern.prop.spot.z) > 2;
     // On the dark ice without her lamp, he comes to her, wherever she left it.
@@ -811,39 +818,6 @@ class Feathers {
     }
     this.mesh.count = Math.min(this.dropped, this.mesh.instanceMatrix.count);
     this.mesh.instanceMatrix.needsUpdate = true;
-  }
-}
-
-function slipOf(parent: HTMLElement, look: string, words = ''): HTMLElement {
-  const slip = document.createElement('p');
-  slip.className = look;
-  slip.setAttribute('role', 'status');
-  slip.hidden = true;
-  slip.textContent = words;
-  parent.append(slip);
-  paperBehind(slip, 'slip');
-  return slip;
-}
-
-/** Says how to scratch, to a player who stands beside buried ice and has not found out alone. */
-class ScratchHint {
-  learned = false;
-  private readonly slip: HTMLElement;
-  private waited = 0;
-
-  constructor(parent: HTMLElement) {
-    this.slip = slipOf(parent, 'walk-hint');
-    followWay((way) => (this.slip.textContent = way === 'touch' ? 'Hold Peck to scratch' : 'Hold E to scratch'));
-  }
-
-  update(here: boolean, seconds: number): void {
-    if (here) this.waited += seconds;
-    this.slip.hidden = this.learned || !here || this.waited < LEARNS;
-  }
-
-  /** Beside a covered part of the trail. */
-  say(): void {
-    this.slip.hidden = this.learned;
   }
 }
 

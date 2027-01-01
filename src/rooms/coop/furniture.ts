@@ -93,7 +93,7 @@ export function buildNestBoxes({ position, count, hers, width, height, depth }: 
 }
 
 /** Loose straw heaped in a ring with a hollow in the middle. */
-function strawRing(radius: number, count: number, rand: () => number): THREE.InstancedMesh {
+export function strawRing(radius: number, count: number, rand: () => number): THREE.InstancedMesh {
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.34, 0.012, 0.022), card(palette.straw), count);
   const piece = new THREE.Object3D();
   piece.rotation.order = 'YXZ';

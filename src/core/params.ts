@@ -7,6 +7,8 @@ export interface Params {
   field: boolean;
   /** `?home=1`: start in the coop, just back from Chapter 2, as the Aunties begin their tale. */
   home: boolean;
+  /** `?eggs=1`: start in the coop with every painted egg found and none on the shelf yet. */
+  eggs: boolean;
   /** `?debug=1`: show which graphics path is running, and the sound's state. */
   debug: boolean;
   /** `?webgl=1`: skip WebGPU, to compare the two paths on one device. */
@@ -21,5 +23,5 @@ export function readParams(search: string, path = ''): Params {
   const query = new URLSearchParams(search);
   const preview = path.includes('/pr-preview/');
   const on = (name: string) => query.get(name) === '1';
-  return { test: on('test'), opening: on('opening') || !(on('test') || on('field') || on('home')), field: on('field'), home: on('home'), debug: on('debug'), webgl: on('webgl'), compare: on('compare') || preview, preview };
+  return { test: on('test'), opening: on('opening') || !(on('test') || on('field') || on('home') || on('eggs')), field: on('field'), home: on('home'), eggs: on('eggs'), debug: on('debug'), webgl: on('webgl'), compare: on('compare') || preview, preview };
 }

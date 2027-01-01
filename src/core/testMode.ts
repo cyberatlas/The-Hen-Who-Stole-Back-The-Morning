@@ -1,4 +1,5 @@
 import type { CrossingState } from '../rooms/stubble/crossing';
+import type { MorningName } from '../story/mornings';
 
 export interface GameState {
   ready: boolean;
@@ -84,6 +85,8 @@ export interface GameState {
   warmth: number;
   /** How often she has been carried back. */
   rescues: number;
+  /** The painted eggs: whose is open and whether a tap would shut it, what she has found and put on the shelf, and how many windows shine. */
+  mornings: { open: string | null; ready: boolean; found: string[]; shelved: string[]; lit: number };
   yard: {
     /** How well the oil jar can be seen, from 0 to 1. */
     oilSeen: number;
@@ -107,6 +110,8 @@ export interface GameState {
 
 export interface TestTools {
   state(): GameState;
+  /** Opens a painted egg, as if she had just found it. */
+  recall(name: MorningName): void;
   /** Starts Reginald's crow. */
   crow(): boolean;
   /** Has the Aunties tell Maude about the porch lamp. With `?opening=1` they do it by themselves. */

@@ -41,6 +41,22 @@ describe('one beak', () => {
     beak.holding = thing('key', 0, 0);
     expect(beak.choose(here, 0, open()).kind).toBe('putDown');
   });
+  it('leaves what she put down where it is until the thing she put it down for has had enough', () => {
+    const lantern = thing('lantern', 0.4, 0);
+    let stuck = true;
+    const egg = { ...fixture((holding) => holding === null), wantsMore: () => stuck };
+    const beak = new Beak([lantern], [egg]);
+    beak.holding = lantern;
+    beak.finish(beak.choose(here, 0, open()));
+    for (let i = 0; i < 2; i++) {
+      const peck = beak.choose(here, 0, open());
+      expect(peck.kind).toBe('use');
+      beak.finish(peck);
+    }
+    stuck = false;
+    beak.finish(beak.choose(here, 0, open()));
+    expect(beak.choose(here, 0, open())).toMatchObject({ kind: 'pickUp', thing: lantern });
+  });
   it('hints only at what the peck will really do', () => {
     const lantern = thing('lantern', 0.9, 0);
     const beak = new Beak([lantern], [fixture((holding) => holding === null)]);

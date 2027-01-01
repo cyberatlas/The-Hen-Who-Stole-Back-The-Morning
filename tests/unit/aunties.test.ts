@@ -43,6 +43,14 @@ describe('what the Aunties say', () => {
     }
   });
 
+  it('says where an egg goes, however long the lamp takes, and once', () => {
+    const aunties = acquainted();
+    listen(aunties, 1, { outside: true, lampLit: true, egg: true });
+    const heard = listen(aunties, 40, { lampLit: true, egg: true });
+    expect(heard).toEqual([...firsts(auntieLines.lampLit), ...firsts(auntieLines.egg)]);
+    expect(listen(aunties, 10, { lampLit: true, windows: 1 })).toEqual(firsts(auntieLines.window));
+  });
+
   it('tells the tale of Chapter 2 once, all the way through', () => {
     const aunties = new Gossip();
     const tale = firsts(auntieLines.stubble);

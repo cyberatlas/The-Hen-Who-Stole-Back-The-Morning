@@ -11,6 +11,9 @@ export interface News {
   /** What she has hopped onto, and whether she has sat down on it. */
   on: string | null;
   sitting: boolean;
+  /** She has an egg under her that belongs on the shelf, and how many windows shine there. */
+  egg?: boolean;
+  windows?: number;
   /** What she has just pecked at, for no good reason. */
   pecked?: string | null;
   outside: boolean;
@@ -33,8 +36,8 @@ export interface News {
   tale?: boolean;
 }
 
-type Knock = 'potatoPecked' | 'doorknobPecked' | 'cratePecked' | 'pailPecked' | 'nestPecked' | 'reginaldPecked';
-type Remark = Knock | 'moth' | 'oldNest' | 'tookLantern' | 'clonk' | 'potato' | 'doorknob' | 'crate' | 'pail' | 'home' | 'homeCold' | 'lampLit';
+type Knock = 'potatoPecked' | 'doorknobPecked' | 'cratePecked' | 'pailPecked' | 'nestPecked' | 'reginaldPecked' | 'shelfPecked';
+type Remark = Knock | 'egg' | 'window' | 'moth' | 'oldNest' | 'tookLantern' | 'clonk' | 'potato' | 'doorknob' | 'crate' | 'pail' | 'home' | 'homeCold' | 'lampLit';
 type Hint = 'lantern' | 'latch' | 'outside' | 'lampLit';
 
 /** Seconds after which a remark has missed its moment. */
@@ -201,7 +204,14 @@ export class Gossip {
       this.noticed.add(remark);
       this.waiting = { remark, age: 0 };
     }
-    if (!this.waiting) return;
+    if (!this.waiting) {
+      // Where an egg goes is worth knowing, so that one waits its turn instead of going stale.
+      if (news.egg && !this.noticed.has('egg') && !this.talking && !news.chatter) {
+        this.noticed.add('egg');
+        this.talk.say(auntieLines.egg);
+      }
+      return;
+    }
     this.waiting.age += seconds;
     if (this.waiting.age > STALE) this.waiting = null;
     else if (!this.talking && !news.chatter) {
@@ -241,17 +251,18 @@ function hintFor({ lampLit, doorOpen, holding }: News): Hint {
 }
 
 const knocks: Record<string, Knock> = {
-  potato: 'potatoPecked', doorknob: 'doorknobPecked', crate: 'cratePecked', pail: 'pailPecked', nest: 'nestPecked', reginald: 'reginaldPecked',
+  potato: 'potatoPecked', doorknob: 'doorknobPecked', crate: 'cratePecked', pail: 'pailPecked', nest: 'nestPecked', reginald: 'reginaldPecked', shelf: 'shelfPecked',
 };
 
 /** What there is to remark on, the most remarkable first. */
-function noticing({ pecked, holding, clonk, on, sitting, warmth, lampLit, moth }: News, cameHome: boolean, rescued: boolean): Remark[] {
+function noticing({ pecked, holding, clonk, on, sitting, warmth, lampLit, moth, windows }: News, cameHome: boolean, rescued: boolean): Remark[] {
   const all: Remark[] = [];
   if (rescued || (cameHome && warmth < COLD)) all.push('homeCold');
   if (cameHome && lampLit) all.push('lampLit');
   // Before the usual greeting, which can wait for another time.
   if (cameHome && moth) all.push('moth');
   if (cameHome && !lampLit) all.push('home');
+  if (windows) all.push('window');
   if (clonk) all.push('clonk');
   if (sitting && (on === 'potato' || on === 'doorknob')) all.push(on);
   if (on === 'crate' || on === 'pail') all.push(on);

@@ -11,6 +11,8 @@ async function ready(page: Page) {
   await page.waitForFunction(() => (window.__game?.state().frame ?? 0) > 3, undefined, { timeout: 60_000 });
 }
 
+/** "Start again" waits four seconds for its second tap. A machine that draws slowly can take longer than that between two, so it stops drawing. */
+const holdStill = (page: Page) => page.evaluate(() => window.__game!.pause(true));
 const state = (page: Page) => page.evaluate(() => window.__game!.state());
 const skip = (page: Page, seconds: number) => page.evaluate((s) => window.__game!.skip(s), seconds);
 const saved = (page: Page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null')?.parts.chapter1 as ChapterOne | undefined, KEY);
@@ -45,6 +47,7 @@ test('a reload after the opening carries on, and starting again takes two taps',
 
   await page.reload();
   await ready(page);
+  await holdStill(page);
   const button = page.locator('.start-again');
   await button.click();
   await expect(button).toHaveText('Tap again to forget');
@@ -256,6 +259,7 @@ test('painted eggs stay found, and the shelf stays lit, until she starts again',
   await page.goto('/?test=1&opening=1');
   await ready(page);
   expect((await state(page)).mornings).toMatchObject({ shelved: ['soot'], lit: 1 });
+  await holdStill(page);
   const button = page.locator('.start-again');
   await button.click();
   const reloaded = page.waitForEvent('load');

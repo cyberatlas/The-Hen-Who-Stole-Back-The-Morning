@@ -162,6 +162,7 @@ What worked, what didn't, and prompts worth reusing.
 - A red cap with a white rim is Father Christmas, whatever it was meant to be. The Owl's nightcap is blue.
 - Paper layers in a hollow egg never quite fitted it, and the iPad showed the gap. Now every sheet is bigger than the egg, and the shader cuts it where the camera's line crosses the opening (`Daylight` in `src/rooms/mornings/paperCuts.ts`).
 - What makes flat shapes look like cut paper: a light edge along the top and a dark one along the bottom, a soft shadow under each piece, a white core where it was torn, and one light that reaches every layer.
+- A test that taps twice within a time limit has to stop the game's drawing first. Two taps that took under a second here took more than four on GitHub, so the second one counted as a first, and the eggs reached the public game late.
 
 ## Prompts: before and after
 

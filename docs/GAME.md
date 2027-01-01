@@ -168,6 +168,7 @@ Brood is not a new button. It is the sitting she has done as a joke since Chapte
 
 - **Finding them.** Two to a chapter, never on the way to anything. A near one rocks and knocks by itself, and that is the only pointer. With a full beak she bumps into it; with an empty one she opens it. While it is open the rest of the game waits, the Owl too.
 - **Inside.** Whose morning it was, in two short lines, and layers of cut paper with one or two things that move. The sun is never there: where it was, somebody has cut it out, and the hole has the shape of an egg. Nobody remarks on it.
+- **The egg itself.** Turned limewood, painted outside. The lid is lined with paper that somebody printed with a cut potato: fish for Soot, little suns for Reginald, stars for the Owl, corn for the scarecrow. It is night in there when it opens; then the morning comes up, and a little of it falls on the table.
 - **Carrying them.** She tucks them under her, as hens do, so they don't count against her one beak.
 - **The shelf.** A little cardboard house on the coop's back wall, between the roost and the door: six columns, one for each chapter with eggs, and one bigger window in the gable, which stays dark. A peck puts up what she has brought, one window after the other. After that a peck opens them again, in turn.
 

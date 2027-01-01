@@ -157,7 +157,8 @@ What worked, what didn't, and prompts worth reusing.
 - What she puts down for something must stay down until that something has had enough. A stuck egg needs a peck, a scratch and another peck, and in between she kept picking the lantern up again (`wantsMore` in `src/core/beak.ts`).
 - Advice may not go stale like a joke does. The Aunties' word on where an egg goes was lost behind their chat about the lamp, and only a walk through the whole chapter showed it.
 - A red cap with a white rim is Father Christmas, whatever it was meant to be. The Owl's nightcap is blue.
-- Paper layers in a hollow egg need a hollow deeper than an egg: the sheets at the back are cut by its sides, and nobody sees the outside of the back half.
+- Paper layers in a hollow egg never quite fitted it, and the iPad showed the gap. Now every sheet is bigger than the egg, and the shader cuts it where the camera's line crosses the opening (`Daylight` in `src/rooms/mornings/paperCuts.ts`).
+- What makes flat shapes look like cut paper: a light edge along the top and a dark one along the bottom, a soft shadow under each piece, a white core where it was torn, and one light that reaches every layer.
 
 ## Prompts: before and after
 

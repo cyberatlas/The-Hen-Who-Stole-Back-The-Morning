@@ -3,9 +3,9 @@ import { seeded } from '../../core/random';
 import type { MorningName } from '../../story/mornings';
 
 /** The widest an egg one unit tall is from its middle. */
-const WIDE = 0.375;
+export const WIDE = 0.375;
 /** How much narrower it gets towards the top. */
-const TAPER = 0.2;
+export const TAPER = 0.2;
 
 /** An egg's outline, `up` running from -1 at its foot to 1 at its tip: how far out, and how high above its middle. */
 export const outline = (up: number, tall = 1): [out: number, y: number] => [Math.sqrt(Math.max(0, 1 - up * up)) * (1 - TAPER * up) * WIDE * tall, (up * tall) / 2];
@@ -149,31 +149,53 @@ const coats: Record<MorningName, Coat> = {
 
 const painted = new Map<MorningName, THREE.CanvasTexture>();
 
-function coatOf(name: MorningName): THREE.CanvasTexture {
-  const old = painted.get(name);
-  if (old) return old;
+/** What a coat is painted on, in strokes. `fine` is how many dots there are to a stroke. */
+const COAT = { wide: 512, high: 384 };
+
+export function paintCoat(name: MorningName, fine: number): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  [canvas.width, canvas.height] = [512, 384];
+  [canvas.width, canvas.height] = [COAT.wide * fine, COAT.high * fine];
   const ink = canvas.getContext('2d')!;
+  ink.scale(fine, fine);
   const rand = seeded(name.length * 97 + 5);
   const coat = coats[name];
   ink.fillStyle = coat.ground;
-  ink.fillRect(0, 0, canvas.width, canvas.height);
-  coat.paint(new Brush(ink, canvas.width, canvas.height, rand), coat);
+  ink.fillRect(0, 0, COAT.wide, COAT.high);
+  coat.paint(new Brush(ink, COAT.wide, COAT.high, rand), coat);
   // The grain comes through, and the paint has worn.
   for (let i = 0; i < 260; i++) {
     ink.fillStyle = rand() < 0.5 ? 'rgb(40 28 36 / 7%)' : 'rgb(235 215 205 / 8%)';
-    ink.fillRect(rand() * canvas.width, rand() * canvas.height, 2 + rand() * 3, 20 + rand() * 90);
+    ink.fillRect(rand() * COAT.wide, rand() * COAT.high, 2 + rand() * 3, 20 + rand() * 90);
+  }
+  // Close to, there are the hairs of the brush, and chips where it has knocked about.
+  if (fine > 1) {
+    for (let i = 0; i < 2600; i++) {
+      ink.fillStyle = rand() < 0.5 ? 'rgb(40 28 36 / 9%)' : 'rgb(245 230 225 / 10%)';
+      ink.fillRect(rand() * COAT.wide, rand() * COAT.high, 6 + rand() * 26, 0.4 + rand() * 0.5);
+    }
+    for (let i = 0; i < 46; i++) {
+      ink.fillStyle = '#8d766c';
+      ink.beginPath();
+      const [x, y, size] = [rand() * COAT.wide, rand() * COAT.high, 0.7 + rand() * 1.9];
+      for (let k = 0; k < 6; k++) ink.lineTo(x + Math.cos(k) * size * (0.5 + rand()), y + Math.sin(k) * size * (0.5 + rand()));
+      ink.fill();
+    }
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
-  painted.set(name, texture);
   return texture;
 }
 
-/** The painted skin of an egg around its middle: all of it, or only the front or the back half. */
-export function eggSkin(name: MorningName, tall: number, half: 'front' | 'back' | 'whole' = 'whole', round = 40): THREE.Mesh {
+/** The coat as it looks from across the room, painted once. */
+function coatOf(name: MorningName): THREE.CanvasTexture {
+  const coat = painted.get(name) ?? paintCoat(name, 1);
+  painted.set(name, coat);
+  return coat;
+}
+
+/** The painted skin of an egg around its middle: all of it, or only the front or the back half, which are seen from close to. */
+export function eggSkin(name: MorningName, tall: number, half: 'front' | 'back' | 'whole' = 'whole', round = 40, coat = coatOf(name)): THREE.Mesh {
   const long = half === 'whole' ? Math.PI * 2 : Math.PI;
   const from = half === 'front' ? -Math.PI / 2 : Math.PI / 2;
   const shape = new THREE.LatheGeometry(halfOutline(tall, half === 'whole' ? 18 : 48), half === 'whole' ? round : 40, from, long);
@@ -181,7 +203,7 @@ export function eggSkin(name: MorningName, tall: number, half: 'front' | 'back' 
     const uv = shape.getAttribute('uv');
     for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) / 2 + (half === 'back' ? 0.5 : 0));
   }
-  const mesh = new THREE.Mesh(shape, new THREE.MeshStandardMaterial({ map: coatOf(name), roughness: 0.72, metalness: 0 }));
+  const mesh = new THREE.Mesh(shape, new THREE.MeshStandardMaterial({ map: coat, roughness: 0.72, metalness: 0 }));
   mesh.castShadow = mesh.receiveShadow = true;
   return mesh;
 }

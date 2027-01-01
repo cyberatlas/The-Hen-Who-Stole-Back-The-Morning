@@ -1,17 +1,18 @@
 import * as THREE from 'three/webgpu';
 import { framingDistance } from '../../core/camera';
 import { paperBehind } from '../../core/paper';
-import { halo } from '../../light/glow';
 import { palette } from '../../light/palette';
 import { Stepper } from '../../puppet/stepper';
 import { mornings, type MorningName } from '../../story/mornings';
-import { card } from '../craft';
-import { eggPath, eggSkin, halfOutline, outline } from './egg';
-import { INSIDE, sheet } from './paperCuts';
+import { eggPath, eggSkin, halfOutline, outline, paintCoat } from './egg';
+import { Daylight, INSIDE, sheet } from './paperCuts';
 import { scenes } from './scenes';
+import { limewood, lining } from './trinketBox';
 
 const TALL = 2;
 const FOV = 26;
+/** Halfway between the lid's far edge and the egg's. */
+const MIDDLE = -0.62;
 /** How the front swings open, one number for each pose. It sticks, gives, and swings a little too far. */
 const SWING = [0, 0, 0.05, 0.03, 0.12, 0.5, 1.05, 1.6, 2.0, 2.2, 2.12, 2.16];
 /** The poses in which it knocks before it opens. */
@@ -21,13 +22,22 @@ const DAWNS = 9;
 /** Poses before a tap may shut it again, so that the tap that opened it doesn't. */
 const HOLDS = 9;
 
-const flat = (color: number) => new THREE.MeshBasicMaterial({ color, fog: false });
-
 interface Moving {
   cards: THREE.Mesh[];
   at: (pose: number) => { x?: number; y?: number; turn?: number; card?: number };
   scale: number;
 }
+
+interface Opened {
+  name: MorningName;
+  whole: THREE.Group;
+  door: THREE.Group;
+  moving: Moving[];
+  light: Daylight;
+}
+
+/** What comes out of the egg and falls on the table, once it is light in there. */
+const SPILL = 3.2;
 
 /** A painted egg on the dark table, opened like a locket. It has a scene and a camera of its own, and the game waits meanwhile. */
 export class OpenEgg {
@@ -36,7 +46,11 @@ export class OpenEgg {
   /** Whose morning is open, or null. */
   name: MorningName | null = null;
   private readonly stepper = new Stepper();
-  private readonly built = new Map<MorningName, { whole: THREE.Group; door: THREE.Group; moving: Moving[]; back: THREE.MeshBasicMaterial; glow: THREE.Sprite }>();
+  /** Only the last one opened is kept: the paper in them is big. */
+  private built: Opened | null = null;
+  private readonly wood = new THREE.MeshStandardMaterial({ map: limewood('#a3928f'), roughness: 0.8 });
+  private readonly dark = new THREE.Fog(new THREE.Color(palette.inkBlue).multiplyScalar(0.8), 7, 14);
+  private readonly spill = new THREE.PointLight(0xffb59a, 0, 5, 1.7);
   private readonly slip = document.createElement('div');
   private readonly title = document.createElement('strong');
   private readonly words = document.createElement('span');
@@ -46,7 +60,10 @@ export class OpenEgg {
 
   constructor(parent: HTMLElement) {
     this.scene.background = new THREE.Color(palette.inkBlue).multiplyScalar(0.8);
-    const table = new THREE.Mesh(new THREE.CircleGeometry(9, 40).rotateX(-Math.PI / 2), card(0x3a3f66));
+    const boards = limewood('#3b3a5c', 29);
+    boards.repeat.set(5, 5);
+    boards.rotation = Math.PI / 2;
+    const table = new THREE.Mesh(new THREE.CircleGeometry(9, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: boards, roughness: 0.9 }));
     table.position.y = -TALL / 2 - 0.02;
     table.receiveShadow = true;
     this.scene.add(table, new THREE.HemisphereLight(palette.moonBlue, palette.inkBlue, 1.3));
@@ -58,10 +75,11 @@ export class OpenEgg {
     lamp.shadow.normalBias = 0.03;
     lamp.shadow.radius = 4;
     // The night, from the left, or nobody would see how the open half is painted.
-    const night = new THREE.DirectionalLight(palette.moonBlue, 2.6);
+    const night = new THREE.DirectionalLight(new THREE.Color(palette.moonBlue).lerp(new THREE.Color(palette.paperMoon), 0.6), 1.9);
     night.position.set(-5, 2.5, 2);
-    this.scene.add(lamp, night);
-    this.scene.fog = new THREE.Fog(new THREE.Color(palette.inkBlue).multiplyScalar(0.8), 7, 14);
+    this.spill.position.set(0, 0.1, 0.55);
+    this.scene.add(lamp, night, this.spill);
+    this.scene.fog = this.dark;
 
     this.slip.className = 'remembered';
     this.slip.setAttribute('role', 'status');
@@ -73,8 +91,6 @@ export class OpenEgg {
 
   /** Opens one. `first` is true for one she has only just found, and `shut` runs once it is closed again. */
   show(name: MorningName, first: boolean, shut: () => void = () => {}): void {
-    for (const { whole } of this.built.values()) whole.visible = false;
-    this.egg(name).whole.visible = true;
     const { whose, lines } = mornings.find((one) => one.name === name)!;
     this.title.textContent = whose;
     this.words.replaceChildren(...lines.flatMap((line, i) => (i ? [document.createElement('br'), line] : [line])));
@@ -109,17 +125,19 @@ export class OpenEgg {
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
     // On a phone held sideways the slip takes up more of the height.
-    const low = aspect > 1.9 ? 0.2 : 0;
-    const distance = framingDistance({ halfWidth: 1.8, halfHeight: 1.5 + low * 1.4, fov: FOV, aspect });
+    const low = aspect > 1.9 ? 0.2 : aspect > 1.55 ? 0.1 : 0;
+    const distance = framingDistance({ halfWidth: 1.6, halfHeight: 1.5 + low * 1.4, fov: FOV, aspect });
+    // The dark begins behind the egg, however far off the camera has to stand.
+    [this.dark.near, this.dark.far] = [distance, distance + 7];
     const sway = Math.sin(this.seconds * 0.45) * 0.075;
     // The slip lies along the bottom, so the egg stands a little above the middle.
-    camera.position.set(-0.36 + Math.sin(sway) * distance, 0.12, Math.cos(sway) * distance);
-    camera.lookAt(-0.36, -0.27 - low, 0);
+    camera.position.set(MIDDLE + Math.sin(sway) * distance, 0.12, Math.cos(sway) * distance);
+    camera.lookAt(MIDDLE, -0.27 - low, 0);
     camera.updateMatrixWorld();
   }
 
   private strike(): void {
-    const { whole, door, moving, back, glow } = this.egg(this.name!);
+    const { whole, door, moving, light } = this.egg(this.name!);
     const { pose } = this.stepper;
     whole.rotation.z = KNOCKS[pose] ?? 0;
     const open = Math.max(0, pose - KNOCKS.length);
@@ -134,64 +152,78 @@ export class OpenEgg {
         one.rotation.z = turn;
       });
     }
-    const light = Math.min(1, Math.max(0, stands) / DAWNS);
-    back.color.setRGB(0.32, 0.2, 0.34).lerp(new THREE.Color(1.5, 0.82, 0.56), light);
-    glow.material.opacity = light * (0.5 + (pose % 3) * 0.012);
+    light.up.value = Math.min(1, Math.max(0, stands) / DAWNS);
+    this.spill.intensity = SPILL * light.up.value;
     this.slip.hidden = open < SWING.length;
   }
 
-  private egg(name: MorningName) {
-    const old = this.built.get(name);
-    if (old) return old;
+  private egg(name: MorningName): Opened {
+    if (this.built?.name === name) return this.built;
+    if (this.built) this.discard(this.built);
     const whole = new THREE.Group();
-    const wood = card(0xb3a3ab);
-    wood.side = THREE.DoubleSide;
-    const inside = (from: number) => new THREE.Mesh(new THREE.LatheGeometry(halfOutline(TALL * INSIDE, 48), 40, from, Math.PI), wood);
+    const coat = paintCoat(name, 3);
     const rim = () => {
       const shape = new THREE.Shape(eggPath(TALL));
       shape.holes.push(new THREE.Path(eggPath(TALL * INSIDE)));
-      return new THREE.Mesh(new THREE.ShapeGeometry(shape), wood);
+      return new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.02, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2, curveSegments: 1 }).translate(0, 0, -0.028), this.wood);
     };
-    // Deeper than an egg is, which nobody can see, so that the sheets at the back still reach its sides.
-    const [behind, hollow] = [eggSkin(name, TALL, 'back'), inside(Math.PI / 2)];
-    behind.scale.z = hollow.scale.z = 1.7;
-    whole.add(behind, hollow, rim());
+    // The paper stands in this half, and covers all there is to see of its inside.
+    const behind = eggSkin(name, TALL, 'back', 40, coat);
+    behind.scale.z = 1.4;
+    const edge = rim();
+    edge.receiveShadow = true;
+    whole.add(behind, edge);
     // The other half turns on a pin at the left, where the egg is widest.
     const [widest] = outline(-0.19, TALL);
     const door = new THREE.Group();
     door.position.x = -widest;
     const half = new THREE.Group();
     half.position.set(widest, 0, 0.004);
-    half.add(eggSkin(name, TALL, 'front'), inside(-Math.PI / 2), rim());
+    const paper = new THREE.MeshStandardMaterial({ map: lining(name), roughness: 0.95, side: THREE.BackSide });
+    const lined = new THREE.Mesh(new THREE.LatheGeometry(halfOutline(TALL * INSIDE, 48), 40, -Math.PI / 2, Math.PI), paper);
+    lined.receiveShadow = true;
+    const lip = rim();
+    // Turned to face out of the lid and not into it.
+    lip.scale.z = -1;
+    half.add(eggSkin(name, TALL, 'front', 40, coat), lined, lip);
     door.add(half);
     whole.add(door);
 
-    const back = flat(0xffffff);
-    const light = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(eggPath(TALL * 0.8))), back);
-    light.position.z = -0.47;
-    whole.add(light);
-    const glow = halo(1.5, 0);
-    glow.position.set(0, 0.15, -0.4);
+    const { sun, layers } = scenes[name];
+    const light = new Daylight();
+    light.from.value.set(...sun);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.8), light.behind());
+    back.position.z = -0.47;
+    whole.add(back);
     const moving: Moving[] = [];
-    scenes[name].forEach(({ deep, draw, moves }, i) => {
+    layers.forEach(({ deep, draw, moves, lit, patch }, i) => {
       const drawings = Array.isArray(draw) ? draw : [draw];
+      // A little bigger the further back it stands, as if it were drawn on the opening.
+      const scale = 1 + deep / 8;
       const cards = drawings.map((one, k) => {
-        const piece = sheet(i * 7 + k + name.length * 40, !moves, one);
+        const piece = sheet(i * 7 + k + name.length * 40, light, { deep, lit, patch }, one);
         piece.position.z = -deep;
-        // A little bigger the further back it stands, or there would be a gap round it.
-        piece.scale.setScalar(1 + deep / 8);
+        piece.scale.setScalar(scale);
         piece.renderOrder = i + 1;
         whole.add(piece);
         return piece;
       });
-      if (moves) moving.push({ cards, at: moves, scale: 1 + deep / 8 });
+      if (moves) moving.push({ cards, at: moves, scale });
     });
-    // Over the sky, and behind everything that stands in front of it.
-    glow.renderOrder = 1.5;
-    whole.add(glow);
     this.scene.add(whole);
-    const egg = { whole, door, moving, back, glow };
-    this.built.set(name, egg);
-    return egg;
+    this.built = { name, whole, door, moving, light };
+    return this.built;
+  }
+
+  private discard({ whole }: Opened): void {
+    this.scene.remove(whole);
+    whole.traverse((part) => {
+      if (!(part instanceof THREE.Mesh)) return;
+      part.geometry.dispose();
+      if (part.material === this.wood) return;
+      const { map } = part.material as THREE.MeshStandardMaterial;
+      (map ?? (part.userData.map as THREE.Texture | undefined))?.dispose();
+      (part.material as THREE.Material).dispose();
+    });
   }
 }

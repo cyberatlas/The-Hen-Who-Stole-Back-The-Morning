@@ -102,10 +102,22 @@ export class PorchLamp implements Fixture {
       this.lit = true;
       return false;
     }
+    this.fill();
+    return true;
+  }
+
+  /** Puts it back as it was left on an earlier visit. */
+  resume(lit: boolean): void {
+    this.fill();
+    this.lit = lit;
+    this.burning = lit ? 1 : 0;
+    this.update(0, 1);
+  }
+
+  private fill(): void {
     this.filled = true;
     this.jar.used = true;
     this.jar.prop.hang(this.hook);
-    return true;
   }
 
   /** True for a moment after a peck with nothing in her beak. */

@@ -81,7 +81,7 @@ Starts once Stage 2 has passed. The story and the rules are in "Chapter 2, step 
 
 The music can start from Tiptoe, in the songbook. The sledding game comes after the crossing is fun.
 
-The painted eggs of Chapters 1 and 2 and the shelf in the coop are built. To add one: its words in `src/story/mornings.ts`, its paint in `src/rooms/mornings/egg.ts`, the paper in its lid in `trinketBox.ts`, its scene in `scenes.ts` and its hiding place in `places.ts`. The shelf already has its window. Saving them waits for 3.2: `Remembered` in `mornings.ts` has `progress` and `resume` for it.
+The painted eggs of Chapters 1 and 2 and the shelf in the coop are built. To add one: its words in `src/story/mornings.ts`, its paint in `src/rooms/mornings/egg.ts`, the paper in its lid in `trinketBox.ts`, its scene in `scenes.ts` and its hiding place in `places.ts`. The shelf already has its window. Found and shelved eggs are saved as their own part, `mornings`, and a new egg needs nothing for that.
 
 ## Later stages: story threads to remember
 

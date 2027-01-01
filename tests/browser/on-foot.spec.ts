@@ -232,6 +232,11 @@ test('the whole chapter can be walked, from the title to the gate and home', asy
   expect(await mornings()).toMatchObject({ shelved: ['soot', 'reginald'], lit: 2 });
   expect((await state()).maude.holding).toBe('lantern');
   expect((await state()).rescues).toBe(0);
+
+  // Shut the page and come back: all of it is still done.
+  await page.reload();
+  await page.waitForFunction(() => (window.__game?.state().frame ?? 0) > 3, undefined, { timeout: 60_000 });
+  expect(await state()).toMatchObject({ door: { open: true }, yard: { soot: 'hood', lamp: 'lit' }, monster: { unmasked: true }, wick: { state: 'free' } });
   expect(problems).toEqual([]);
 });
 

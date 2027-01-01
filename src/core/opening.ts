@@ -9,14 +9,18 @@ export class Invitation {
   /** Whether the player has yet to answer. */
   waiting = true;
 
-  constructor(private readonly sound: Pick<Sound, 'awake'>, private readonly answered: () => void) {
+  constructor(private readonly sound: Pick<Sound, 'awake'>, private readonly answered: () => void, again = false) {
     this.slip.className = 'invitation';
     this.slip.setAttribute('role', 'status');
     document.body.append(this.slip);
     paperBehind(this.slip, 'slip');
-    followWay((way) => (this.slip.textContent = way === 'touch' ? 'Tap to begin' : 'Click or press a key to begin'));
+    const to = again ? 'carry on' : 'begin';
+    followWay((way) => (this.slip.textContent = way === 'touch' ? `Tap to ${to}` : `Click or press a key to ${to}`));
     onTap(document.body, () => this.answer());
-    window.addEventListener('keydown', () => this.answer(), { once: true });
+    // Tab is only on its way to a button.
+    window.addEventListener('keydown', ({ key }) => {
+      if (key !== 'Tab' && key !== 'Shift') this.answer();
+    });
   }
 
   /** Something else may wake the sound first. */

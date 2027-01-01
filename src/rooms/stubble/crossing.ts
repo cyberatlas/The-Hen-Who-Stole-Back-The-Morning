@@ -33,6 +33,7 @@ import { PaperCard } from '../../story/card';
 import { bedtime, openLines, warning } from '../../story/ditchLines';
 import { NoiseCard } from '../../story/noiseCard';
 import { owlLines } from '../../story/owlLines';
+import type { Crossed } from '../../story/chapterTwo';
 import type { CardText } from '../../story/performance';
 import type { MorningName, Remembered } from '../../story/mornings';
 import { Rescue } from '../../story/rescue';
@@ -172,6 +173,7 @@ export class Crossing {
   private readonly wick: DitchWick;
   private readonly wickCard: PaperCard;
   private readonly scratchHint: ScratchHint;
+  private readonly opensBank: () => void;
   private readonly zz: NoiseCard;
   private readonly honk: NoiseCard;
   private readonly dark: HTMLElement;
@@ -221,6 +223,9 @@ export class Crossing {
   private stirred = 0;
   private said: { text: CardText; left: number; from: 'owl' | 'goose' } | null = null;
   private passes = 0;
+  /** She is carrying on after the Owl fell asleep, so she starts past the ice and not behind a bundle. */
+  private pastTheIce = false;
+  private ice = { changes: -1, left: '' };
   private lectures = 0;
   private seconds = 0;
 
@@ -277,14 +282,16 @@ export class Crossing {
         dug: () => {
           this.trail.find(name);
           shared.foley.play('prints');
-          if (!through) return;
-          for (const solid of bank) ground.solids.splice(ground.solids.indexOf(solid), 1);
-          ground.solids.push(...bankSolids(true));
+          if (through) this.opensBank();
         },
       });
     }
     this.eggs = new HiddenEggs('field', { x: 0, z: 0 }, height, ground, digging, shared.remembered, (noise) => foley.play(noise), (name) => shared.recall(name, true));
     scene.add(this.eggs.group);
+    this.opensBank = () => {
+      for (const solid of bank) ground.solids.splice(ground.solids.indexOf(solid), 1);
+      ground.solids.push(...bankSolids(true));
+    };
     const post = this.ground.solids.find((one) => one.kind === 'circle' && one.x === scarecrowAt.x)!;
     this.trifles = [
       new Trifle({ name: 'bucket', gripHeight: 0.3, solid: tins.solids[0] }, () => foley.play('hollow')),
@@ -333,6 +340,55 @@ export class Crossing {
     this.wick.group.visible = this.shared.wick();
     this.ui.hidden = false;
     for (const tag of this.choices) tag.hidden = false;
+    if (!this.pastTheIce) return;
+    this.pastTheIce = false;
+    this.bird.goToBed('asleep');
+    this.stand(this.tins.from);
+  }
+
+  /** What she has done on this crossing, for saving. */
+  progress(): Crossed {
+    const { ditch, tins, digging } = this;
+    const { light, straw } = ditch;
+    if (this.ice.changes !== light.changes) this.ice = { changes: light.changes, left: light.left };
+    const round = ({ x, z }: Spot): Spot => ({ x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100 });
+    return {
+      safe: field.bundles.indexOf(this.safe),
+      found: field.buried.filter(({ name }) => digging.isDug(name)).map(({ name }) => name),
+      straw: ditch.freed ? round(straw.left ? straw.spot : ditch.strawAside) : null,
+      ice: this.ice.left,
+      shown: light.shown,
+      shownFrom: light.shownFrom,
+      tins: tins.turns,
+      asleep: this.bed !== null,
+      caught: this.caught.times,
+    };
+  }
+
+  /** Puts the field back as it was left. Only once, before she first enters. */
+  resume(saved: Crossed): void {
+    const { ditch, digging, ground } = this;
+    this.safe = field.bundles[saved.safe] ?? field.start;
+    for (const { name } of field.buried) {
+      if (!saved.found.includes(name)) continue;
+      digging.clear(name);
+      this.trail.find(name);
+      if (name === 'bank') this.opensBank();
+    }
+    this.dugSnow.update();
+    if (saved.straw) {
+      const stuck = ditch.solids[0];
+      ground.solids.splice(ground.solids.indexOf(stuck), 1);
+      ditch.free();
+      this.maude.setDown(ditch.straw, saved.straw);
+    }
+    ditch.light.resume(saved.ice, saved.shown, saved.shownFrom);
+    this.tins.resume(saved.tins, saved.asleep);
+    this.caught.times = saved.caught;
+    if (!saved.asleep) return;
+    // Long past the last thing it said.
+    this.bed = 1.4 + BEDTIME.quiet;
+    this.pastTheIce = true;
   }
 
   /** There is nothing left to do here but to begin again. */

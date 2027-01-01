@@ -17,6 +17,11 @@ export class Glance {
     this.seconds ??= 0;
   }
 
+  /** It has been seen already. */
+  skip(): void {
+    this.seconds = THERE + STAY + BACK;
+  }
+
   update(seconds: number): void {
     if (this.seconds !== null) this.seconds += seconds;
   }

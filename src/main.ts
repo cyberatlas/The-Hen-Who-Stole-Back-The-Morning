@@ -12,6 +12,8 @@ import { ControlsTag } from './core/controlsTag';
 import { Input } from './core/input';
 import { frameSeconds } from './core/loop';
 import { readParams } from './core/params';
+import { openSave, SaveFile } from './core/save';
+import { addStartAgain } from './core/startAgain';
 import { keepPageStill } from './core/still';
 import { Cue } from './core/cue';
 import { Digging, EARTH } from './core/digging';
@@ -65,6 +67,8 @@ import { Tracks } from './rooms/yard/tracks';
 import { YardStory } from './rooms/yard/yardStory';
 import { PaperCard } from './story/card';
 import { ChapterEnd } from './story/chapterEnd';
+import { chapterOneFrom, further } from './story/chapterOne';
+import { chapterTwoFrom } from './story/chapterTwo';
 import type { CardText } from './story/performance';
 import { mornings, Remembered, type MorningName } from './story/mornings';
 import { Rescue } from './story/rescue';
@@ -193,8 +197,11 @@ async function start(): Promise<void> {
       return false;
     },
   };
+  // `?field=1`, `?home=1` and `?eggs=1` are looks at one part on its own, and leave the save alone.
+  const save = params.field || params.home || params.eggs ? new SaveFile('', null) : openSave();
   // The remembered mornings: painted eggs to find, and the shelf they go on at home.
   const remembered = new Remembered();
+  remembered.resume(save.read('mornings'));
   const openEgg = new OpenEgg(document.body);
   const recall = (name: MorningName, first: boolean): void => {
     foley.play('eggOpens');
@@ -242,6 +249,7 @@ async function start(): Promise<void> {
   // Chapter 2's field. It is built the first time she goes there, while the picture is dark.
   let field: Crossing | null = null;
   let inField = false;
+  const two = chapterTwoFrom(save.read('chapter2'));
   const passage = document.createElement('div');
   passage.className = 'passage';
   document.body.append(passage);
@@ -249,15 +257,18 @@ async function start(): Promise<void> {
     if (field?.over) {
       field.remove();
       field = null;
+      two.crossing = null;
     }
+    const fresh = !field;
     field ??= new Crossing({ sound, input, foley, steps, frost, peckButton, hopButton, band, programme, musicTag, corner, remembered, recall, aspect: () => camera.aspect, test: params.test, moods: params.compare, wick: () => params.field || yard.wick.state === 'free', crow: () => sound.play('farCrow', farCrow), again: () => oncemore.start(), leave: () => comingBack.start(field!.over ? { lines: ['Home again,', 'tail last.'] } : yard.wick.state === 'free' ? null : { lines: ['And back again,', 'tail last.'] }) });
+    if (fresh && two.crossing) field.resume(two.crossing);
     field.enter();
     field.warmUp(renderer);
     inField = true;
     document.body.classList.add('in-field');
   }
-  /** She has finished Chapter 2, and come home. */
-  let back = false;
+  /** She has finished Chapter 2 and come home, so there is a tale to tell. */
+  let back = two.finished && !two.taleTold;
   const comeHome = (): void => {
     back = true;
     settleAt(layout.homecoming, layout.homecoming.heading);
@@ -272,20 +283,38 @@ async function start(): Promise<void> {
     else settleAt(maude.motion.spot, 0);
   }, wickLines.back);
   const oncemore = new Rescue(passage, enterField, [{ lines: ['Once more,', 'from the fence.'] }]);
-  const between = () => goingUnder.busy || comingBack.busy || oncemore.busy;
+  // Carrying on in the field: the title gives way to it in the dark.
+  const returning = new Rescue(passage, () => {
+    title?.shot.skip();
+    title?.garland.remove();
+    enterField();
+  }, [{ lines: ['Back into the corn,', 'where she left off.'] }]);
+  const between = () => goingUnder.busy || comingBack.busy || oncemore.busy || returning.busy;
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
 
-  if (params.opening) {
+  let progress = chapterOneFrom(save.read('chapter1'));
+  /** An earlier visit got past the opening, so this one carries on from there. */
+  const resumed = progress.up;
+  const backToTheField = resumed && two.there;
+  // Set once she asks to start again, so that nothing is written after forgetting.
+  let forgotten = false;
+  const opening = params.opening && !resumed;
+  if (opening) {
     const [x, , z] = layout.nest.position;
     maude.sitOn({ ...layout.seat, spot: { x, z } }, () => room.wobbles.potato.rock());
   }
   // The game's name hangs over the coop until the first tap. Then the camera comes in, and Reginald begins.
   const title = params.opening ? { garland: new Garland(document.body), shot: new TitleShot(doorway) } : null;
   document.body.classList.toggle('on-title', title !== null);
-  const walkHint = params.opening ? new WalkHint(document.body) : null;
+  const startAgain = title && resumed ? addStartAgain(document.body, () => {
+    forgotten = true;
+    save.clear();
+    location.reload();
+  }) : null;
+  const walkHint = opening ? new WalkHint(document.body) : null;
 
   // The game opens on both of them, because he is about to crow. Tests start on Maude.
-  const attention = new Attention(params.opening ? 1 : 0);
+  const attention = new Attention(opening ? 1 : 0);
   const stage = { x: layout.reginald.position[0], z: layout.reginald.position[2] };
   const follow = new Follow(attention.between(maude.motion.spot, stage), 0.55, layout.view);
   const gossiping = new Attention(0, ROOST.reach);
@@ -354,9 +383,11 @@ async function start(): Promise<void> {
   const invitation = !title ? null : new Invitation(sound, () => {
     title.garland.hoist();
     pulledUp = true;
-    title.shot.enter();
+    if (backToTheField) returning.start();
+    else title.shot.enter();
+    startAgain?.remove();
     document.body.classList.remove('on-title');
-  });
+  }, resumed);
   // Tap him to see it again. Talking to him with a peck will replace this.
   onTap(canvas, ({ x, y }) => {
     if (openEgg.name) {
@@ -411,6 +442,64 @@ async function start(): Promise<void> {
   }
 
   let doorShut = true;
+
+  // Carrying on: she wakes by the lantern's peg, warm, with everything as she left it.
+  if (resumed) {
+    yard.resume(progress);
+    if (progress.told) aunties.resume(progress.noticed);
+    if (two.taleTold) aunties.resumeTale();
+    if (progress.lampLit) glance.skip();
+    if (progress.door) {
+      latch.fling();
+      doorShut = false;
+    }
+    if (two.gate) {
+      digging.clear('gate');
+      dugSnow.update();
+    }
+    // Out in the field, the farm waits with her just inside the gate, where she went under.
+    if (backToTheField) {
+      settleAt({ x: underGate.x, z: underGate.z + 0.8 }, 0);
+      maude.give(room.lantern.prop);
+    } else {
+      // With the tale still to come, she wakes where she can see it.
+      if (back) settleAt(layout.homecoming, layout.homecoming.heading);
+      else settleAt(yard.home.spot, yard.home.heading);
+      if (progress.lantern) maude.bring(room.lantern.prop);
+    }
+  }
+
+  let written = '';
+  /** Writes down what has been done, if anything new has. */
+  function keep(): void {
+    if (forgotten) return;
+    progress = further(progress, {
+      ...yard.progress,
+      up: maude.free,
+      told: aunties.greeted,
+      noticed: aunties.remarked,
+      door: latch.opened,
+      lantern: maude.holding === 'lantern' || room.lantern.prop.left,
+    });
+    // Until she is up there is nothing worth coming back to.
+    const now = JSON.stringify(progress);
+    two.gate ||= digging.isDug('gate');
+    two.taleTold ||= aunties.told;
+    if (field) {
+      two.crossing = field.over ? null : field.progress();
+      two.finished ||= field.over;
+    }
+    // From the creek she carries on at home.
+    two.there = field ? inField && !field.over : backToTheField;
+    const next = JSON.stringify([two, remembered.progress]);
+    // Reading storage is too slow to do every frame.
+    if (!progress.up || now + next === written) return;
+    written = now + next;
+    save.write('chapter1', progress);
+    save.write('chapter2', two);
+    save.write('mornings', remembered.progress);
+  }
+
   let tick = 0;
   let frame = 0;
   let seconds = 0;
@@ -502,7 +591,7 @@ async function start(): Promise<void> {
       invitation?.update();
       title.garland.update(step);
       title.shot.update(step);
-      if (title.shot.over) cue.ask();
+      if (title.shot.over && !resumed) cue.ask();
     }
     cue.update(step);
     const outsideStill = title?.shot.amount ?? 0;
@@ -588,6 +677,8 @@ async function start(): Promise<void> {
       const [peck, hop] = [input.takePeck(), input.takeHop()];
       if (peck || hop) openEgg.close();
       openEgg.update(step, camera.aspect);
+      // She has it from the moment it opens, even if the page is shut while it is open.
+      keep();
       return;
     }
     if (inField) field!.play(step, between());
@@ -595,8 +686,10 @@ async function start(): Promise<void> {
     goingUnder.update(step);
     comingBack.update(step);
     oncemore.update(step);
+    returning.update(step);
+    keep();
   }
-  if (params.field) enterField();
+  if (params.field || (backToTheField && !title)) enterField();
   if (params.home) comeHome();
   if (params.eggs) {
     for (const { name } of mornings) remembered.find(name);

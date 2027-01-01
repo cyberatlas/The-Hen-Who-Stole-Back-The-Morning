@@ -75,6 +75,22 @@ export class Ditch {
     this.show(1);
   }
 
+  /** True once she has had the straw out. */
+  get freed(): boolean {
+    return this.pulled;
+  }
+
+  /** She pulled it out on an earlier visit. Whoever has the props stands it somewhere. */
+  free(): void {
+    this.pulled = true;
+    this.solids.length = 0;
+  }
+
+  /** Somewhere off the ice to stand it, if she left with it in her beak. */
+  get strawAside(): Spot {
+    return this.course.beside(this.plan.plug, HALF_WIDTH + 0.5);
+  }
+
   /** One kick of her foot. True if any snow flew. */
   kick(at: Spot): boolean {
     return this.light.scratch(at, KICK);

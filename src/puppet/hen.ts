@@ -398,6 +398,12 @@ export class Hen {
     this.leave(prop, placeToPutDown(spot, heading, prop.radius, this.ground) ?? spot);
   }
 
+  /** Stands a thing that isn't in her beak somewhere, where it is in her way. */
+  setDown(prop: Prop, spot: { x: number; z: number }): void {
+    this.clear(prop);
+    this.leave(prop, spot);
+  }
+
   private leave(prop: Prop, spot: { x: number; z: number }): void {
     prop.putDown(spot, this.floorAt(spot));
     const solid: Solid = { kind: 'circle', ...spot, radius: prop.radius };

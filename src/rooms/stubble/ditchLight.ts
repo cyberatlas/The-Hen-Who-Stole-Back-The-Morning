@@ -119,6 +119,22 @@ export class DitchLight {
     }
   }
 
+  /** The snow left on the ice, a character for each square, for saving. */
+  get left(): string {
+    return Array.from(this.snow, (deep) => Math.round(deep * 35).toString(36)).join('');
+  }
+
+  /** Puts back what an earlier visit left. Snow only ever goes, so nothing gets deeper. */
+  resume(left: string, shown: number, shownFrom: number): void {
+    for (let i = 0; i < this.snow.length; i++) {
+      const deep = parseInt(left[i] ?? '', 36) / 35;
+      if (deep < this.snow[i]) this.snow[i] = deep;
+    }
+    this.shown = Math.max(this.shown, shown);
+    this.shownFrom = Math.min(this.shownFrom, shownFrom);
+    this.changes += 1;
+  }
+
   isShown(along: number): boolean {
     return along < this.shown || along > this.shownFrom;
   }

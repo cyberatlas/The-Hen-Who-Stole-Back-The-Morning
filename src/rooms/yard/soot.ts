@@ -85,6 +85,21 @@ export class Soot implements Fixture {
     this.place();
   }
 
+  /** Puts him as he was on an earlier visit. `onHood` if he has moved to the truck. */
+  resume(met: boolean, onHood: boolean, oilFound: boolean): void {
+    this.met = met || onHood;
+    if (!onHood) return;
+    const { solids } = this.ground;
+    solids.splice(solids.indexOf(this.body), 1);
+    this.spot.x = this.hood.x;
+    this.spot.z = this.hood.z;
+    this.settle();
+    // If she never found the oil, he says again where it is.
+    this.news = !oilFound;
+    this.strike();
+    this.place();
+  }
+
   /** Further off on the hood, because the truck is in between. */
   get reach(): number {
     return this.state === 'hood' ? 1.9 : 1.45;
@@ -231,11 +246,15 @@ export class Soot implements Fixture {
     this.height = at.y + 0.75 * Math.sin(through * Math.PI);
     this.heading += turnBetween(this.heading, Math.atan2(this.hood.x - this.leapFrom.x, this.hood.z - this.leapFrom.z)) * 0.2;
     if (through < 1) return;
+    this.settle();
+    this.news = true;
+  }
+
+  private settle(): void {
     wear(this.cat, 'loaf');
     this.heading = farm.truck.turn - 0.45;
     this.height = this.hood.y + 0.03;
     this.go('hood');
-    this.news = true;
   }
 
   private strike(): void {

@@ -84,6 +84,27 @@ export class Gossip {
     this.talk = new Talk(() => onCard(this.talk.words!));
   }
 
+  /** True once they have said what this is all about, and finished saying it. */
+  get greeted(): boolean {
+    return this.met && !this.talking;
+  }
+
+  /** What they have already remarked on. */
+  get remarked(): string[] {
+    return [...this.noticed];
+  }
+
+  /** They met her on an earlier visit. */
+  resume(remarked: string[]): void {
+    this.met = true;
+    for (const remark of remarked) if (remark in auntieLines) this.noticed.add(remark as Remark);
+  }
+
+  /** The tale was told on an earlier visit. */
+  resumeTale(): void {
+    this.told = true;
+  }
+
   get words(): AuntieCard | null {
     return this.talk.words;
   }

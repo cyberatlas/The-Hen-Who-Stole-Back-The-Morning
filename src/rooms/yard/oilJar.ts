@@ -47,6 +47,12 @@ export class OilJar {
     return this.found ? 1 : this.lit;
   }
 
+  /** She has had it before, so she knows where it is. */
+  remember(): void {
+    this.found = true;
+    this.paint();
+  }
+
   update(lantern: Spot, held: boolean, seconds: number): void {
     if (held) this.found = true;
     const { spot } = this.prop;

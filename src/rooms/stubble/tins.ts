@@ -86,6 +86,17 @@ export class Tins {
     this.update(false, 0);
   }
 
+  /** How often each has been turned, for saving. Eight turns are a full round. */
+  get turns(): number[] {
+    return this.tins.map((tin) => tin.pecks % 8);
+  }
+
+  /** Turns them as they were left, and remembers if the light has been where it had to go. */
+  resume(turns: number[], arrived: boolean): void {
+    this.tins.forEach((tin, i) => tin.set(turns[i] ?? 0));
+    this.arrived = arrived;
+  }
+
   /** Whether she is at a lit tin that she could turn, and closer to it than to `other`. */
   closerThan(other: Spot, maude: Spot): boolean {
     if (!this.beams.length || this.arrived) return false;
@@ -233,6 +244,12 @@ class Tin {
     this.dish.position.y = -long;
     this.dish.add(mesh, this.haze);
     this.group.add(string, this.dish);
+    this.show();
+  }
+
+  set(pecks: number): void {
+    this.pecks = pecks;
+    this.angle = this.start + pecks * TURN;
     this.show();
   }
 

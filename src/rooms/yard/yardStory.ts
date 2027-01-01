@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import type { Fixture } from '../../core/beak';
 import { seenFrom, type Ground, type Spot } from '../../core/collide';
 import type { Air } from '../../light/warmth';
+import type { ChapterOne } from '../../story/chapterOne';
 import type { Prop } from '../../puppet/prop';
 import { Handprints } from './handprints';
 import { Hood } from './hood';
@@ -67,6 +68,33 @@ export class YardStory {
     this.group.add(this.waterer.group, this.jar.group, this.jar.scenery, this.hood.group, this.soot.group, this.lamp.group, this.prints.group, this.washing.group, this.wick.group, this.oddments.group);
     this.props = [this.jar.prop];
     this.fixtures = [this.soot, this.lamp, this.washing];
+  }
+
+  /** What has been done out here, for saving. */
+  get progress() {
+    return {
+      rake: this.washing.unmasked,
+      wick: this.wick.state === 'free',
+      wickTold: this.wick.heard,
+      metSoot: this.soot.met,
+      // A warm hood is enough: he is on his way.
+      soot: this.hood.warm,
+      oil: this.oilFound,
+      jarInLamp: this.lamp.filled,
+      lampLit: this.lamp.lit,
+    };
+  }
+
+  /** Puts the yard back as it was left. Only once, before the first update. */
+  resume(saved: ChapterOne): void {
+    if (saved.rake) this.washing.resume(saved.wick);
+    if (saved.wick) this.wick.resume(saved.wickTold);
+    if (saved.soot) this.hood.keepWarm();
+    this.soot.resume(saved.metSoot, saved.soot, saved.oil);
+    this.oilFound = saved.oil;
+    if (saved.oil) this.jar.remember();
+    if (saved.jarInLamp) this.lamp.resume(saved.lampLit);
+    if (saved.lampLit) this.prints.showAll();
   }
 
   /** `flicker` is how bright a flame is at this moment. */

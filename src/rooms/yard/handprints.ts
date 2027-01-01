@@ -105,6 +105,12 @@ export class Handprints {
     return Math.max(0, Math.min(this.prints.length, Math.floor((this.seconds - FIRST) / NEXT) + 1));
   }
 
+  /** They came out on an earlier visit. */
+  showAll(): void {
+    this.seconds = 1000;
+    this.show();
+  }
+
   update(lampLit: boolean, seconds: number): void {
     if (!lampLit) return;
     this.seconds += seconds;

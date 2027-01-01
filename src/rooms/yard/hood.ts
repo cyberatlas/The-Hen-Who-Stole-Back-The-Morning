@@ -48,6 +48,12 @@ export class Hood {
     return this.heat;
   }
 
+  /** It was warmed on an earlier visit. */
+  keepWarm(): void {
+    this.heat = 1;
+    this.show();
+  }
+
   /** Only a lantern left standing warms it. In her beak it is gone again too soon. */
   update(lantern: Prop, seconds: number): void {
     this.seconds += seconds;
